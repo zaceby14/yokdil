@@ -60,6 +60,29 @@ export default async function render(root) {
     } catch { toast('Dosya okunamadı'); }
   };
 
+  // Arkadaşa gönder: salt-okur anahtar → davet bağlantısı (anahtar yalnız bu sayfada işlenir)
+  function shareBox() {
+    const ro = h('input', { type: 'password', placeholder: 'salt-okur anahtarı yapıştır', autocomplete: 'off' });
+    const out = h('div');
+    const make = () => {
+      out.innerHTML = '';
+      const t = ro.value.trim();
+      if (!t) return toast('Önce anahtarı yapıştır');
+      if (t === sync.getToken()) return toast('Bu senin kendi anahtarın. Ayrı, salt-okur bir anahtar oluştur.');
+      const link = sync.inviteLink(t);
+      out.append(h('div.row', h('button.btn.primary.grow', { onclick: async () => { try { await navigator.clipboard.writeText(link); toast('Bağlantı kopyalandı'); } catch { prompt('Kopyala:', link); } } }, 'Bağlantıyı kopyala'),
+        navigator.share ? h('button.btn', { onclick: () => navigator.share({ title: 'YÖKDİL', url: link }).catch(() => {}) }, 'Paylaş') : null));
+    };
+    return h('details.card.set-share',
+      h('summary', h('b', 'Arkadaşına gönder ▸'), h('span.small.muted', ' çıkmış sorularla, verin karışmadan')),
+      h('ol.small.steps',
+        h('li', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'Salt-okur anahtar oluştur'),
+          ': Repository access → Only select → ', h('b', 'yokdil-ozel'), ' · Permissions → Contents: ', h('b', 'Read-only'), ' · süre: sınavdan sonrası'),
+        h('li', 'Buraya yapıştır → Bağlantı oluştur'),
+        h('li', 'Bağlantıyı arkadaşına gönder. Açınca çıkmış sorular gelir; senkron kapalı, senin verine dokunmaz.')),
+      ro, h('button.btn.wide', { onclick: make }, 'Bağlantı oluştur'), out,
+      h('p.small.muted', 'Bağlantıyı yalnız ona gönder (içinde anahtar var). Kapatmak için GitHub\'da o anahtarı sil.'));
+  }
   const sw = (key, label, on, name) => h('label.switch', h('input', { type: 'checkbox', name: name || key, checked: on, onchange: e => store.setSetting(key, e.target.checked) }), h('span', label));
   // Temel: anahtar, hedef puan, tema, günlük yeni kelime. Gerisi "Gelişmiş ▸" altında (kapalı)
   root.append(
@@ -77,8 +100,10 @@ export default async function render(root) {
         sync.getToken() ? h('button.btn', { onclick: () => { sync.setToken(''); tok.value = ''; } }, 'Kapat') : null),
       stat,
       h('div.row.between', pinfo, sync.getToken() ? h('button.btn.small', { onclick: async e => { e.currentTarget.disabled = true; const r = await fetchPrivate({ force: true }); toast(r.error ? 'Hata: ' + r.error : r.changed ? 'Sorular güncellendi' : 'Sorular güncel'); drawP(); e.target.disabled = false; } }, 'Soruları güncelle') : null),
+      sync.isPackOnly() ? h('p.small.packonly', 'Bu cihaz davet bağlantısıyla açıldı: çıkmış sorular var, senkron kapalı (ilerleme yalnız bu cihazda).') : null,
       h('p.small.muted', 'Anahtar yalnız bu cihazda kalır. Soru metinleri senkrona girmez.')
     ),
+    sync.getToken() && !sync.isPackOnly() ? shareBox() : null,
     h('section.card.set-basic',
       h('h3', 'Temel'),
       h('div.field', h('span', 'Hedef puan'), tgt), h('p.small.muted', 'Deneme grafiğindeki çizgi. ', h('a', { href: '#/dersler/arac/net' }, 'Kaç doğru gerekir? ›')),

@@ -54,8 +54,9 @@ async function run(force) {
 }
 
 // Açılışta: günde en fazla bir kez
-export function dailyFetch() {
+export function dailyFetch(opts) {
   if (!getToken()) return Promise.resolve({ changed: false });
+  if (opts?.force) return fetchPrivate({ force: true });
   if (meta().day === dayKey()) return Promise.resolve({ changed: false });
   return fetchPrivate();
 }

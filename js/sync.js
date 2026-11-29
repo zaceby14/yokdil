@@ -17,11 +17,27 @@ function setStatus(state, msg = '') {
 }
 
 export const getToken = () => localStorage.getItem(TK) || '';
-export function setToken(t) {
+const PO = 'yokdil.packOnly';
+// Yalnız çıkmış sorular (arkadaş daveti): salt-okur anahtar, senkron kapalı
+export const isPackOnly = () => localStorage.getItem(PO) === '1';
+export function setToken(t, packOnly = false) {
   t = (t || '').trim();
   if (t) localStorage.setItem(TK, t); else { localStorage.removeItem(TK); localStorage.removeItem(GK); }
-  setStatus(t ? 'idle' : 'off');
+  if (t && packOnly) localStorage.setItem(PO, '1'); else localStorage.removeItem(PO);
+  setStatus(t && !packOnly ? 'idle' : 'off');
 }
+// Davet bağlantısı: #/davet/<salt-okur anahtar> → bu cihaza kaydet, adres çubuğundan sil
+export const INVITE = '#/davet/';
+export function acceptInvite(loc = location) {
+  if (!loc.hash.startsWith(INVITE)) return false;
+  const t = decodeURIComponent(loc.hash.slice(INVITE.length)).trim();
+  history.replaceState(null, '', loc.pathname + loc.search + '#/bugun');
+  if (!t) return false;
+  if (getToken() && !isPackOnly()) return 'own'; // kendi tam anahtarın varsa dokunma
+  localStorage.setItem(TK, t); localStorage.setItem(PO, '1'); localStorage.removeItem(GK);
+  return true;
+}
+export const inviteLink = (t, base = location.origin + location.pathname) => base + INVITE + encodeURIComponent((t || '').trim());
 
 async function gh(path, opts = {}) {
   const r = await fetch(API + path, {
@@ -63,7 +79,7 @@ let busy = false, again = false;
 
 // Çek + birleştir + gerekirse gönder
 export async function syncNow() {
-  if (!getToken()) { setStatus('off'); return; }
+  if (!getToken() || isPackOnly()) { setStatus('off'); return; }
   if (!navigator.onLine) { setStatus('error', 'Çevrimdışı'); return; }
   if (busy) { again = true; return; }
   busy = true; setStatus('syncing');
@@ -92,7 +108,7 @@ export async function syncNow() {
 
 let t = null;
 export function schedule() {
-  if (!getToken()) return;
+  if (!getToken() || isPackOnly()) return;
   clearTimeout(t);
   setStatus('pending');
   t = setTimeout(syncNow, 5000);
@@ -100,7 +116,7 @@ export function schedule() {
 
 export function init() {
   try { status.at = JSON.parse(localStorage.getItem(SK))?.at || null; } catch {}
-  status.state = getToken() ? 'idle' : 'off';
+  status.state = getToken() && !isPackOnly() ? 'idle' : 'off';
   store.subscribe(info => { if (!info.silent) schedule(); });
   addEventListener('online', () => getToken() && syncNow());
   document.addEventListener('visibilitychange', () => {

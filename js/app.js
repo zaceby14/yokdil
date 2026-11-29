@@ -118,6 +118,7 @@ function navigate() {
 }
 
 async function route(anim) {
+  if (location.hash.startsWith(sync.INVITE)) { const r = sync.acceptInvite(); if (r === true) return location.reload(); if (r === 'own') toast('Bu cihazda zaten kendi anahtarın var; davet bağlantısı kullanılmadı.'); }
   const [name, ...rest] = (location.hash.replace(/^#\/?/, '') || 'bugun').split('/');
   const r = routes[name] ? name : 'bugun';
   if (!routes[name] && location.hash !== '#/bugun') { history.replaceState(null, '', '#/bugun'); }
@@ -150,6 +151,7 @@ function syncDot(s) {
 }
 
 async function main() {
+  const invite = sync.acceptInvite();
   store.load();
   applyTheme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -185,7 +187,9 @@ async function main() {
   route();
   setTimeout(() => eveTip(), 25 * 60000); // uyku uyarısı açılışta değil, 25 dk çalışınca
   // Gizli soru paketi: günde en fazla bir kez (token varsa)
-  dailyFetch().then(r => { if (r?.changed && current === 'cikmis') route(); }).catch(() => {});
+  if (invite === true) toast('Çıkmış sorular yükleniyor…');
+  if (invite === 'own') toast('Bu cihazda zaten kendi anahtarın var; davet bağlantısı kullanılmadı.');
+  dailyFetch(invite === true ? { force: true } : undefined).then(r => { if (invite === true) toast(r?.error ? 'Çıkmış sorular alınamadı: ' + r.error : 'Çıkmış sorular açıldı ✓'); if (r?.changed && ['cikmis', 'bugun'].includes(current)) route(); }).catch(() => invite === true && toast('Çıkmış sorular alınamadı'));
   registerSW();
 }
 
