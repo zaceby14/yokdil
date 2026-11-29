@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { drills, grammar, passages, seedUser } from '../data.js';
 import { h, shuffle, TYPES } from '../util.js';
+import { typeLabel } from '../examfreq.js';
 import { week } from '../plan.js';
 import { answer, mistakeToday } from '../mistakes.js';
 import { runQuiz } from '../quiz.js';
@@ -42,7 +43,7 @@ export default async function render(root, [type]) {
       const pct = items.length ? Math.round(done / items.length * 100) : 0;
       return h('li' + (items.length ? '' : '.dim'), h('a', { href: items.length ? '#/alistirma/' + k : null },
         h('b', v), k === 'yakin-anlam' ? h('span.chip.small', 'YDS ek · YÖKDİL\'de yok') : null, thisWeek.has(k) ? h('span.chip.ok.small', 'bu hafta') : null, weak.has(k) && done > 0 && k !== 'yakin-anlam' ? h('span.chip.bad.small', 'zayıf') : null,
-        h('span.small.muted', `${done}/${items.length} · %${pct}`),
+        h('span.small.muted', `${typeLabel(k) ? typeLabel(k) + ' · ' : ''}${done}/${items.length} · %${pct}`),
         h('span.prog', h('i', { style: `width:${pct}%` }))));
     }))
   );

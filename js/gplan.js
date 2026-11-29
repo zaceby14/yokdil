@@ -24,8 +24,9 @@ export function topicLevels(logs) {
 
 // Saf: günlük set. ctx: {cur:Set, prev:Set, weak:Set, seen:Map(id→correct), open:Set, levels, n, rnd}
 export const TOPIC_CAP = 3, RECENT_Q_DAYS = 7;
+export const SPIRAL = 2;
 export function pickDaily(qs, ctx) {
-  const { cur = new Set(), prev = new Set(), weak = new Set(), seen = new Map(), open = new Set(), levels = {}, n = 8, rnd = Math.random, lastDay = new Map(), today = '' } = ctx;
+  const { cur = new Set(), prev = new Set(), weak = new Set(), seen = new Map(), open = new Set(), levels = {}, n = 8, rnd = Math.random, lastDay = new Map(), today = '', topicLast = null } = ctx;
   const recentQ = id => today && lastDay.get(id) && (Date.parse(today) - Date.parse(lastDay.get(id))) / 864e5 < RECENT_Q_DAYS;
   const minLv = {};
   for (const q of qs) minLv[q.topic] = Math.min(minLv[q.topic] ?? 9, q.level || 1);
@@ -45,17 +46,27 @@ export function pickDaily(qs, ctx) {
   }
   pool.sort((a, b) => b.k - a.k);
   const out = [], per = {};
+  // Sarmal tekrar: haftanın konusu dışında en uzun süredir görülmeyen 2 konudan birer soru (zaman, if… unutulmasın)
+  const spiral = [];
+  if (topicLast && n >= 6) {
+    const avail = [...new Set(pool.map(p => p.q.topic))].filter(t => !cur.has(t) && t !== 'kelime');
+    avail.sort((a, b) => (topicLast.get(a) || '').localeCompare(topicLast.get(b) || '') || (TOPIC_W[b] || 0.5) - (TOPIC_W[a] || 0.5) || a.localeCompare(b));
+    for (const t of avail.slice(0, SPIRAL)) { const p = pool.find(x => x.q.topic === t); if (p) spiral.push(p.q.id); }
+  }
+  const nMain = n - spiral.length;
   let low = 0;
   // Bir konudan en fazla TOPIC_CAP soru (zayıf konu tüm seti kaplamasın); yetmezse sınır kalkar
   for (const pass of [TOPIC_CAP, 99]) for (const { q } of pool) {
-    if (out.length >= n) break;
-    if (out.includes(q.id) || (per[q.topic] || 0) >= pass) continue;
+    if (out.length >= nMain) break;
+    if (out.includes(q.id) || spiral.includes(q.id) || (per[q.topic] || 0) >= pass) continue;
     const isLow = LOW_TOPICS.includes(q.topic) && !cur.has(q.topic);
     if (isLow && low >= 1) continue;
     if (isLow) low++;
     per[q.topic] = (per[q.topic] || 0) + 1;
     out.push(q.id);
   }
+  // sarmal sorular araya karışsın (sona yığılmasın)
+  spiral.forEach((id, i) => out.splice(Math.min(out.length, 2 + i * 3), 0, id));
   return out;
 }
 

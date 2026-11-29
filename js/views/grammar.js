@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { grammar, program, drills, passages } from '../data.js';
 import { h, dayKey, seeded, uid, toast, TOPICS, topicName, addDays, fmtDate } from '../util.js';
+import { freqLabel, TOPIC_FREQ, TOPIC_PARENT } from '../examfreq.js';
 import { week, weakTopics, dayRec, updateDay, tick } from '../plan.js';
 import { answer, openMistakes, mistakeToday, closedWeek, answerFor } from '../mistakes.js';
 import { keyOf, isType, matches, practicePick, mixPractice, typeOf } from '../warm.js';
@@ -42,9 +43,10 @@ export async function dailySet() {
   const logs = store.all('grammarLog').filter(l => l.kind === 'gramer');
   const seen = new Map();
   const lastDay = new Map();
-  for (const l of logs) { seen.set(l.q, l.correct); if (l.day && (lastDay.get(l.q) || '') < l.day) lastDay.set(l.q, l.day); }
+  const topicLast = new Map();
+  for (const l of logs) { seen.set(l.q, l.correct); if (l.day && (lastDay.get(l.q) || '') < l.day) lastDay.set(l.q, l.day); if (l.topic && l.day && (topicLast.get(l.topic) || '') < l.day) topicLast.set(l.topic, l.day); }
   const levels = topicLevels(logs.map(l => ({ ...l, level: l.level || lvOf.get(l.q) || 0 })));
-  const ids = pickDaily(qs, { cur, prev, weak, seen, open, levels, lastDay, today: dayKey(), n: store.settings().grammarCount || 8, rnd: seeded(dayKey()) });
+  const ids = pickDaily(qs, { cur, prev, weak, seen, open, levels, lastDay, topicLast, today: dayKey(), n: store.settings().grammarCount || 8, rnd: seeded(dayKey()) });
   updateDay({ gset: ids });
   return ids;
 }
@@ -314,11 +316,13 @@ async function home(root) {
     h('a.btn.primary.wide.big-btn', { href: '#/gramer/gunluk' }, r.tasks?.gramer ? 'Günün soruları ✓ (yeniden çöz)' : `Günün soruları · ${r.busy ? 3 : store.settings().grammarCount} soru`),
     hs.total ? h('a.btn.wide', { href: '#/gramer/hata' }, `Hata tekrarı · bugün ${hs.done}/${hs.total}`) : h('p.small.muted', 'Bugün hata tekrarı yok.'),
     h('h3', 'Konular'),
-    h('ul.list.compact', [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t]).map(t => {
+    h('p.small.muted', '~6,8/sınav = gerçek YÖKDİL Fen\'de ortalama soru sayısı (80 sorudan). ↳ = o konunun alt başlığı.'),
+    h('ul.list.compact', [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t])
+      .sort((a, b) => (TOPIC_FREQ[b] ?? (TOPIC_FREQ[TOPIC_PARENT[b]] ?? 0) / 3) - (TOPIC_FREQ[a] ?? (TOPIC_FREQ[TOPIC_PARENT[a]] ?? 0) / 3)).map(t => {
       const a = acc[t];
       return h('li', h('a', { href: '#/gramer/konu/' + t },
         h('b', topicName(t)), (a && a[1] >= 10 ? a[0] / a[1] < 0.6 : weak.includes(t) && a) ? h('span.chip.bad.small', 'zayıf') : null,
-        h('span.small.muted', `${cnt[t]} soru${a ? ` · %${Math.round(a[0] / a[1] * 100)}` : ''}`)));
+        h('span.small.muted', `${freqLabel(t, topicName) ? freqLabel(t, topicName) + ' · ' : ''}${cnt[t]} soru${a ? ` · %${Math.round(a[0] / a[1] * 100)}` : ''}`)));
     })),
     notes()
   );

@@ -946,3 +946,20 @@ console.log(`\n${n} test geçti`);
   const NF = await import('../js/views/newflow.js').catch(() => null);
   console.log('ok uyarlamalı yeni kelime sayısı');
 }
+
+// v46: sarmal tekrar — haftanın konusu dışında en eski 2 konudan birer soru; konu sayıları etiketi
+{
+  const GP = await import('../js/gplan.js');
+  const mkq = (t, i) => ({ id: t + i, topic: t, level: 1, q: 'x ---- y', options: ['a','b','c','d','e'], answer: 0 });
+  const qs = [...[0,1,2,3,4,5,6,7,8,9].map(i => mkq('baglac-zitlik', i)), ...[0,1].map(i => mkq('zaman-uyumu', i)), ...[0,1].map(i => mkq('kosul-wish', i)), ...[0,1].map(i => mkq('relative', i))];
+  const topicLast = new Map([['zaman-uyumu', '2026-11-01'], ['relative', '2026-11-28']]); // kosul hiç görülmedi
+  const ids = GP.pickDaily(qs, { cur: new Set(['baglac-zitlik']), n: 8, rnd: () => 0.5, topicLast });
+  const ts = ids.map(id => qs.find(q => q.id === id).topic);
+  if (!ts.includes('kosul-wish') || !ts.includes('zaman-uyumu')) throw new Error('sarmal: hiç görülmeyen ve en eski konu gelmeli ' + ts);
+  if (ids.length !== 8) throw new Error('8 soru');
+  const EF = await import('../js/examfreq.js');
+  if (EF.freqLabel('baglac-zitlik') !== '~6,8/sınav') throw new Error(EF.freqLabel('baglac-zitlik'));
+  if (EF.freqLabel('despite-although') !== '↳ baglac-zitlik') throw new Error('alt konu etiketi');
+  if (EF.typeLabel('bosluk') !== 'sınavda 20 soru') throw new Error('tip etiketi');
+  console.log('ok sarmal tekrar + sınav sayısı etiketleri');
+}
