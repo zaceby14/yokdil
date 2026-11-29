@@ -1,8 +1,8 @@
-// Gerçek YÖKDİL Fen'de (12 sınav ortalaması) konu başına soru sayısı — boşluk, cloze, cümle tamamlama, çeviri hepsi dahil.
-// Okuma soruları (paragraf, paragraf tamamlama, ilgisiz) ayrı: SEC_N.
-export const TOPIC_FREQ = { 'baglac-zitlik': 6.8, kelime: 4.1, 'edat-esdizim': 3.5, 'baglac-neden-amac': 3.4, relative: 2.1, 'zaman-uyumu': 1.7,
-  participle: 1.3, 'kosul-wish': 0.7, 'gerund-infinitive': 0.6, 'either-neither': 0.5, 'noun-clause': 0.4, passive: 0.2, karsilastirma: 0.2,
-  modal: 0.1, inversion: 0.1, referans: 0.1, quantifier: 0.1, subjunctive: 0.1 };
+// Gerçek YÖKDİL Fen'de (5 tam sınav: 2019–2021/2, 80'er soru) konu başına ortalama soru sayısı — boşluk, cloze, cümle tamamlama, çeviri hepsi dahil.
+// (Eski değerler 7'si 8 soruluk örnek set olan 12 sınava bölünmüştü; yarı yarıya düşüktü.) Okuma soruları ayrı: TYPE_FREQ.
+export const TOPIC_FREQ = { 'baglac-zitlik': 13.8, kelime: 8.4, 'edat-esdizim': 7.6, 'baglac-neden-amac': 7.4, relative: 4.4, 'zaman-uyumu': 3.4,
+  participle: 2.6, 'kosul-wish': 1.2, 'either-neither': 1.2, 'gerund-infinitive': 1, 'noun-clause': 1, passive: 0.4, karsilastirma: 0.4,
+  modal: 0.2, inversion: 0.2, referans: 0.2, quantifier: 0, subjunctive: 0 };
 // Alt konular: sınavda üst konunun içinde sayılır
 export const TOPIC_PARENT = { 'despite-although': 'baglac-zitlik', 'baglac-master': 'baglac-zitlik', 'edat-ving': 'edat-esdizim', 'sifat-fiil-edat': 'edat-esdizim',
   'as-like-such-as': 'edat-esdizim', 'zaman-ifadeleri': 'zaman-uyumu', 'preposition-which': 'relative', 'so-such-too-enough': 'baglac-neden-amac',

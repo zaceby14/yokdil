@@ -24,7 +24,7 @@ export function topicLevels(logs) {
 
 // Saf: günlük set. ctx: {cur:Set, prev:Set, weak:Set, seen:Map(id→correct), open:Set, levels, n, rnd}
 export const TOPIC_CAP = 3, RECENT_Q_DAYS = 7;
-export const SPIRAL = 2;
+export const SPIRAL = 2, NEVER_DAYS = 60;
 export function pickDaily(qs, ctx) {
   const { cur = new Set(), prev = new Set(), weak = new Set(), seen = new Map(), open = new Set(), levels = {}, n = 8, rnd = Math.random, lastDay = new Map(), today = '', topicLast = null } = ctx;
   const recentQ = id => today && lastDay.get(id) && (Date.parse(today) - Date.parse(lastDay.get(id))) / 864e5 < RECENT_Q_DAYS;
@@ -46,15 +46,22 @@ export function pickDaily(qs, ctx) {
   }
   pool.sort((a, b) => b.k - a.k);
   const out = [], per = {};
-  // Sarmal tekrar: haftanın konusu dışında en uzun süredir görülmeyen 2 konudan birer soru (zaman, if… unutulmasın)
+  // Sarmal tekrar: haftanın konusu dışında 2 konudan birer soru (zaman, if… unutulmasın).
+  // Sıra: bayatlık (gün) × sınav ağırlığı — sık çıkan konu ~haftada bir, nadir konu ~ayda bir döner; hiç görülmeyen 60 gün sayılır.
   const spiral = [];
   if (topicLast && n >= 6) {
     const avail = [...new Set(pool.map(p => p.q.topic))].filter(t => !cur.has(t) && t !== 'kelime');
-    avail.sort((a, b) => (topicLast.get(a) || '').localeCompare(topicLast.get(b) || '') || (TOPIC_W[b] || 0.5) - (TOPIC_W[a] || 0.5) || a.localeCompare(b));
+    const ref = today || [...topicLast.values()].sort().at(-1) || '';
+    const stale = t => { const d = topicLast.get(t); return !d || !ref ? NEVER_DAYS : Math.max(0, (Date.parse(ref) - Date.parse(d)) / 864e5); };
+    const wOf = t => TOPIC_W[t] || (LOW_TOPICS.includes(t) ? 0.3 : 0.5);
+    avail.sort((a, b) => stale(b) * wOf(b) - stale(a) * wOf(a) || wOf(b) - wOf(a) || a.localeCompare(b));
     for (const t of avail.slice(0, SPIRAL)) { const p = pool.find(x => x.q.topic === t); if (p) spiral.push(p.q.id); }
   }
+  // Kelime sorusu her gün 1 (sınavda en çok soru çıkan konulardan: ~8/sınav). Haftanın konusu kelimeyse normal akış.
+  if (n >= 6 && !cur.has('kelime')) { const p = pool.find(x => x.q.topic === 'kelime' && !spiral.includes(x.q.id)); if (p) spiral.push(p.q.id); }
   const nMain = n - spiral.length;
-  let low = 0;
+  const topicOf = new Map(pool.map(p => [p.q.id, p.q.topic]));
+  let low = spiral.filter(id => LOW_TOPICS.includes(topicOf.get(id)) && !cur.has(topicOf.get(id))).length;
   // Bir konudan en fazla TOPIC_CAP soru (zayıf konu tüm seti kaplamasın); yetmezse sınır kalkar
   for (const pass of [TOPIC_CAP, 99]) for (const { q } of pool) {
     if (out.length >= nMain) break;
@@ -66,7 +73,16 @@ export function pickDaily(qs, ctx) {
     out.push(q.id);
   }
   // sarmal sorular araya karışsın (sona yığılmasın)
-  spiral.forEach((id, i) => out.splice(Math.min(out.length, 2 + i * 3), 0, id));
+  spiral.forEach((id, i) => out.splice(Math.min(out.length, 1 + i * 2), 0, id));
+  out.keep = spiral; // kısaltırken (tip/çıkmış soruya yer açarken) bunlar kalır
+  return out;
+}
+
+// Saf: listeden sondan k öğe çıkar; keep içindekiler korunur (yer yoksa sondan çıkar)
+export function trimKeep(list, k, keep = [], keyOf = x => x) {
+  const out = [...list], ks = new Set(keep);
+  for (let j = out.length - 1; j >= 0 && k > 0; j--) if (!ks.has(keyOf(out[j]))) { out.splice(j, 1); k--; }
+  while (k-- > 0 && out.length > 1) out.pop();
   return out;
 }
 

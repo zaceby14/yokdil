@@ -13,7 +13,12 @@ export const EST_DAYS = 28, EST_N = 40, PRIOR = 0.45, PRIOR_M = 6, PRACTICE_F = 
 export function estimate(logs, mocks = [], today = dayKey()) {
   const from = addDays(today, -EST_DAYS);
   const by = {};
-  for (const l of [...(logs || [])].filter(l => l && l.kind !== 'hafiza' && (l.day || '') >= from).sort((a, b) => (a.at || 0) - (b.at || 0))) {
+  // Yalnız bir sorunun İLK cevabı sayılır: hata tekrarında / yeniden çözülen soru (açıklamasını görmüşsün) ve
+  // dersin hemen ardından gelen ders testi puanı şişirir.
+  const first = new Set();
+  for (const l of [...(logs || [])].filter(l => l && l.kind !== 'hafiza').sort((a, b) => (a.at || 0) - (b.at || 0))) {
+    if (l.q) { if (first.has(l.q)) continue; first.add(l.q); }
+    if (l.kind === 'ders' || (l.day || '') < from) continue;
     const s = SEC_OF_TYPE[typeOf(l)];
     if (!s) continue;
     // Deneme içindeki cevap (src kisa/cikmis) sınav koşuluna yakın: indirim yok

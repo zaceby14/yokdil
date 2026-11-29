@@ -958,8 +958,73 @@ console.log(`\n${n} test geçti`);
   if (!ts.includes('kosul-wish') || !ts.includes('zaman-uyumu')) throw new Error('sarmal: hiç görülmeyen ve en eski konu gelmeli ' + ts);
   if (ids.length !== 8) throw new Error('8 soru');
   const EF = await import('../js/examfreq.js');
-  if (EF.freqLabel('baglac-zitlik') !== '~6,8/sınav') throw new Error(EF.freqLabel('baglac-zitlik'));
+  if (EF.freqLabel('baglac-zitlik') !== '~13,8/sınav') throw new Error(EF.freqLabel('baglac-zitlik'));
   if (EF.freqLabel('despite-although') !== '↳ baglac-zitlik') throw new Error('alt konu etiketi');
   if (EF.typeLabel('bosluk') !== 'sınavda 20 soru') throw new Error('tip etiketi');
   console.log('ok sarmal tekrar + sınav sayısı etiketleri');
+}
+
+// v48: genel denetim 2 — kelime sorusu her gün, sarmal sınav ağırlıklı, kısaltmada sarmal kalır, gerçek konu sayıları,
+// birikmiş tekrar freni, günde en çok 8 yazma, tahminde yalnız ilk cevap
+{
+  const GP = await import('../js/gplan.js');
+  const mkq = (t, i, lv = 1) => ({ id: t + i, topic: t, level: lv, q: 'x ---- y', options: ['a','b','c','d','e'], answer: 0 });
+  const qs = [...Array.from({ length: 12 }, (_, i) => mkq('baglac-zitlik', i)), ...Array.from({ length: 6 }, (_, i) => mkq('kelime', i)),
+    ...Array.from({ length: 3 }, (_, i) => mkq('zaman-uyumu', i)), ...Array.from({ length: 3 }, (_, i) => mkq('subjunctive', i)), ...Array.from({ length: 3 }, (_, i) => mkq('modal', i))];
+  // ikisi de 14 gün önce görüldü: sık çıkan (zaman) nadirden (subjunctive) önce döner
+  const topicLast = new Map([['zaman-uyumu', '2026-11-15'], ['subjunctive', '2026-11-15'], ['modal', '2026-11-28'], ['kelime', '2026-11-28']]);
+  for (let k = 0; k < 10; k++) {
+    let r = 7 + k; const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    const ids = GP.pickDaily(qs, { cur: new Set(['baglac-zitlik']), n: 8, rnd, topicLast, today: '2026-11-29' });
+    const ts = ids.map(id => qs.find(q => q.id === id).topic);
+    assert.equal(ids.length, 8);
+    assert.ok(ts.includes('kelime'), 'her gün kelime sorusu: ' + ts);
+    assert.ok(ts.includes('zaman-uyumu'), 'sık çıkan eski konu sarmalda: ' + ts);
+    assert.ok(ts.filter(t => U.LOW_TOPICS.includes(t)).length <= 1, 'düşük konu en fazla 1: ' + ts);
+    assert.ok(ids.keep && ids.keep.length === 3 && ids.keep.every(id => ids.includes(id)), 'keep: 2 sarmal + 1 kelime');
+    // tip (2) + çıkmış (1) için 3 yer açılınca sarmal/kelime kalır
+    const cut = GP.trimKeep(ids, 3, ids.keep);
+    assert.equal(cut.length, 5);
+    assert.ok(ids.keep.every(id => cut.includes(id)), 'kısaltmada sarmal kalır');
+  }
+  // haftanın konusu kelimeyse ayrı kelime yuvası yok (normal akış)
+  const ids2 = GP.pickDaily(qs, { cur: new Set(['kelime']), n: 8, rnd: () => 0.5, topicLast, today: '2026-11-29' });
+  assert.ok(!ids2.keep.some(id => id.startsWith('kelime')));
+  assert.deepEqual(GP.trimKeep(['a', 'b', 'c'], 5, ['a']), ['a']);
+  console.log('ok günlük set: kelime yuvası + sınav ağırlıklı sarmal + kısaltmada sarmal kalır');
+}
+{
+  const EF = await import('../js/examfreq.js');
+  assert.equal(EF.TOPIC_FREQ.kelime, 8.4);
+  assert.equal(EF.freqLabel('kelime'), '~8,4/sınav');
+  assert.equal(EF.freqLabel('subjunctive'), 'nadir');
+  console.log('ok konu sayıları 5 tam sınavdan (8 soruluk örnek setler bölmez)');
+}
+{
+  const PL = await import('../js/plan.js');
+  assert.equal(PL.backlogNew(12, 10), 12);
+  assert.equal(PL.backlogNew(12, 61), 5);
+  assert.equal(PL.backlogNew(3, 80), 3);
+  assert.equal(PL.backlogNew(12, 121), 0);
+  const sod = new Date(2026, 10, 29).getTime();
+  const cards = [{ state: 'review', due: sod - 1, interval: 3 }, { state: 'learning', due: sod - 5 }, { state: 'review', due: sod + 5 }, { state: 'new' }, { state: 'known', due: 1 },
+    { state: 'review', due: sod - 9, interval: 60, hist: ['g', 'g', 'g'] }];
+  assert.equal(PL.overdueCount(cards, sod), 2, 'öğrenilen (mezun) ve bugünküler sayılmaz');
+  const S = await import('../js/srs.js');
+  let w = [];
+  for (let i = 0; i < 10; i++) { const r = S.writeSlot(w, 'c' + i); assert.equal(r.ok, i < S.WRITE_MAX); w = r.wids; }
+  assert.equal(w.length, S.WRITE_MAX);
+  assert.ok(S.writeSlot(w, 'c0').ok, 'bugün yazılan kelime yine yazılı gelir');
+  console.log('ok birikmiş tekrar freni + günde en çok 8 yazma');
+}
+{
+  const ES = await import('../js/estimate.js');
+  const T = '2026-11-29';
+  const L = (q, ok, at, extra = {}) => ({ q, correct: ok, at, day: T, kind: 'gramer', ...extra });
+  // aynı soru 10 kez doğru (hata tekrarı): yalnız ilk (yanlış) cevap sayılır
+  const logs = [L('g1', false, 1), ...Array.from({ length: 10 }, (_, i) => L('g1', true, 2 + i)), ...Array.from({ length: 5 }, (_, i) => L('d' + i, true, 20 + i, { kind: 'ders' }))];
+  const e = ES.estimate(logs, [], T);
+  assert.equal(e.sec.bosluk.n, 1, 'tekrar ve ders testi sayılmaz');
+  assert.equal(e.sec.bosluk.acc, 0);
+  console.log('ok tahmini puan: yalnız ilk cevap, ders testi hariç');
 }

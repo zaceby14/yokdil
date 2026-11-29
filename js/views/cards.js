@@ -9,12 +9,12 @@ import gap, { gapPool, GAP_MIN } from './gap.js';
 import guess from './guess.js';
 import newFlow from './newflow.js';
 import freePractice, { freeBtn } from './freeprac.js';
-import { tick, adaptNew } from '../plan.js';
+import { tick, adaptNew, updateDay } from '../plan.js';
 import { enrich, wordIndex } from '../data.js';
 import memory, { EX, counts as exCounts } from './memory.js';
 import { speak, canSpeak } from '../speak.js';
 import { SPK } from '../tappable.js';
-import { inLadder, hardAgain, needWrite, writeResult } from '../srs.js';
+import { inLadder, hardAgain, needWrite, writeResult, useWrite, WRITE_MAX } from '../srs.js';
 import { typoOk, blank } from '../memory.js';
 import { setCtx } from '../ctx.js';
 import { nextTaskBtn, cardMin, NEW_VIEWS } from '../tasks.js';
@@ -68,7 +68,7 @@ async function home(root) {
       h('a.btn.wide.big-btn' + (nq && !due ? '.primary' : '') + (nq ? '' : '.disabled'), { href: '#/kartlar/yeni' }, h('span', h('b', nq ? `Yeni (${nq})` : 'Yeni yok'), h('br'), h('span.small.muted', nq ? `~${cardMin(nq * NEW_VIEWS)} dk` : 'bugünkü sayı doldu')))),
     freeBtn(!due && !nq),
     (() => { const ad = adaptNew(store.all('cards'), dayKey()); return ad.rate != null ? h('p.small.center.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null; })(),
-    (() => { const n = store.all('cards').filter(c => needWrite(c)).length; return n ? h('p.small.center.write-count', `✍ ${n} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların)`) : null; })(),
+    (() => { const n = store.all('cards').filter(c => needWrite(c)).length; return n ? h('p.small.center.write-count', `✍ ${n} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${n > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null; })(),
     h('p.small.muted.center.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
     h('div.row2',
       h('a.btn.wide', { href: '#/kartlar/tara' }, h('span', h('b', 'Kelime tara'), h('br'), h('span.small.muted', 'bildiklerini hızla ele'))),
@@ -124,7 +124,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     root.append(tabs(''));
     if (!queue.length) {
       document.body.classList.remove('qmode');
-      if (!dueCards().length && kind !== 'sec') tick('kart');
+      if (kind !== 'sec') { if (!dueCards().length) tick('kart'); if (kind === 'tekrar') updateDay({ kartAt: Date.now() }); }
       root.append(h('div.card.center.endcard', h('div.big', seenIds.size), h('p', kind === 'yeni' ? 'yeni kelime çalışıldı' : kind === 'sec' ? 'seçili kelime çalışıldı' : 'kart tekrar edildi'),
         done > seenIds.size ? h('p.small.muted', `${done - seenIds.size} tekrar gösterim`) : null,
         again.length ? h('p.small.muted', `Zorlandıkların: ${[...new Set(again)].slice(0, 8).join(', ')}`) : null));
@@ -141,7 +141,7 @@ async function session(root, kind = 'tekrar', ids = []) {
   };
   const paint = (card, en, practice, sel) => {
     setCtx({ type: 'kart', key: 'kart:' + card.id, label: 'Kart · ' + card.word });
-    const wmode = !practice && needWrite(card);
+    const wmode = !practice && useWrite(card);
     const rev = !wmode && reverseOn && card.state === 'review' && (card.reps || 0) % 2 === 1;
     // Her tekrarda başka örnek cümle (cümle değil kelime ezberlensin); aralık ≥ 7 gün → cümlesiz, sınavdaki gibi hızlı tanıma
     const sents = [card.ctx, ...(en?.ex || []).map(e => e?.en)].filter((x, i, a) => x && blank(x, card.word) && a.indexOf(x) === i);

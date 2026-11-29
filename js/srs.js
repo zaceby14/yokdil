@@ -173,6 +173,19 @@ export function needWrite(card, today = dayKey()) {
   const from = addDays(today, -WRITE_WIN);
   return (card?.agDays || []).filter(d => d >= from).length >= WRITE_DAYS && (card?.wr?.ok || 0) < WRITE_OK;
 }
+// Günde en fazla WRITE_MAX farklı kelime yazdırılır (yazma ~25 sn; 45 dk'lık akşamı yemesin). Gerisi normal kart, ertesi gün sıra gelir.
+export const WRITE_MAX = 8;
+export function writeSlot(wids = [], id, max = WRITE_MAX) {
+  if (wids.includes(id)) return { ok: true, wids };
+  return wids.length >= max ? { ok: false, wids } : { ok: true, wids: [...wids, id] };
+}
+// Bu kart bugün yazılı mı gelsin? (hak kullanılırsa gün kaydına yazılır)
+export function useWrite(card, today = dayKey()) {
+  if (!needWrite(card, today)) return false;
+  const r = dayRec(today), s = writeSlot(r.wids || [], card.id);
+  if (s.wids !== (r.wids || [])) store.put('days', { ...r, id: today, wids: s.wids }, { silent: true });
+  return s.ok;
+}
 // Saf: "Tekrar" günü kaydı (tekrarsız, son 5)
 export const addAgainDay = (card, today = dayKey()) => ({ agDays: [...new Set([...(card.agDays || []), today])].sort().slice(-5), wr: { ok: 0, day: '' } });
 // Saf: yazma sonucu (aynı gün ikinci doğru sayılmaz; yanlış → sıfır)

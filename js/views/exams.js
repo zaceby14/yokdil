@@ -12,7 +12,7 @@ import { getToken } from '../sync.js';
 import { fetchPrivate, status as pstat, resetMeta } from '../private.js';
 import { setCtx } from '../ctx.js';
 import { openLesson, openFor, findLesson } from '../side.js';
-import { updateDay, tick, week } from '../plan.js';
+import { updateDay, tick as tickTask, week } from '../plan.js';
 import { mockNote } from '../tasks.js';
 import { aids } from '../data.js';
 import { SECTION_OF, SEC_LBL, HALF_N, HALF_MIN, secClock, planRows, stepOf } from '../strategy.js';
@@ -346,7 +346,7 @@ function examMode(root, e, startSec) {
       ...(!e.kisa && !half && !e.full ? { sample: true, pct: true } : {}),
       times: { ...pr.secTime }, elapsed: pr.elapsed, ...(half ? { half: true, right, n: qs.length, pct: true } : {}), ...(e.kisa ? { kind: 'kisa', size: e.kisa.size, right, n: qs.length } : {}) });
     updateDay({ mock: true });
-    if (e.kisa) tick('kisa');
+    if (e.kisa) tickTask('kisa');
     pr = { ...pr, done: true, finishedAt: Date.now(), score, right, sections, attempts: (pr.attempts || 0) + 1 };
     pr = store.put('progress', pr);
     location.hash = baseOf(e) + '/sonuc/' + encodeURIComponent(e.id) + sfx(half);

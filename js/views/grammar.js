@@ -7,7 +7,7 @@ import { week, weakTopics, dayRec, updateDay, tick } from '../plan.js';
 import { answer, openMistakes, mistakeToday, closedWeek, answerFor } from '../mistakes.js';
 import { keyOf, isType, matches, practicePick, mixPractice, typeOf } from '../warm.js';
 import { warmGate, inProgress } from './warmup.js';
-import { topicLevels, pickDaily, levelOrder } from '../gplan.js';
+import { topicLevels, pickDaily, levelOrder, trimKeep } from '../gplan.js';
 import { runQuiz } from '../quiz.js';
 import { makeAdapter, tomorrowLine } from '../adapt.js';
 import { priorities } from '../priority.js';
@@ -47,7 +47,7 @@ export async function dailySet() {
   for (const l of logs) { seen.set(l.q, l.correct); if (l.day && (lastDay.get(l.q) || '') < l.day) lastDay.set(l.q, l.day); if (l.topic && l.day && (topicLast.get(l.topic) || '') < l.day) topicLast.set(l.topic, l.day); }
   const levels = topicLevels(logs.map(l => ({ ...l, level: l.level || lvOf.get(l.q) || 0 })));
   const ids = pickDaily(qs, { cur, prev, weak, seen, open, levels, lastDay, topicLast, today: dayKey(), n: store.settings().grammarCount || 8, rnd: seeded(dayKey()) });
-  updateDay({ gset: ids });
+  updateDay({ gset: [...ids], gkeep: ids.keep || [] });
   return ids;
 }
 
@@ -90,9 +90,6 @@ async function daily(root) {
   else {
     const tk = await dailyTypes();
     const tItems = (await Promise.all(tk.map(k => resolve(k)))).filter(Boolean);
-    // 6 boşluk + 2 tip sorusu (tipler araya dağılır)
-    items = items.slice(0, Math.max(1, items.length - tItems.length));
-    tItems.forEach((t, j) => items.splice(Math.min(items.length, 3 + j * 3), 0, t));
     // Haftanın konusundan 1 çıkmış soru (gün boyu sabit)
     let xk = r.xset;
     if (!Array.isArray(xk)) {
@@ -102,7 +99,10 @@ async function daily(root) {
       updateDay({ xset: xk });
     }
     const xItems = (await Promise.all(xk.map(k => resolve(k)))).filter(Boolean).map(it => ({ ...it, label: 'Çıkmış · ' + it.label, cikmis: true }));
-    if (xItems.length) { items = items.slice(0, Math.max(1, items.length - xItems.length)); items = sprinkle(items, xItems); }
+    // Toplam sabit: tip + çıkmış soruya yer aç; sarmal (eski konu) ve kelime soruları kalır
+    items = trimKeep(items, tItems.length + xItems.length, dayRec().gkeep || [], it => it.key);
+    tItems.forEach((t, j) => items.splice(Math.min(items.length, 3 + j * 3), 0, t));
+    if (xItems.length) items = sprinkle(items, xItems);
   }
   // Anlık uyum havuzu: gramer + alıştırma maddeleri
   const lvOf = new Map(gq.map(q => [q.id, q.level || 1]));
@@ -316,7 +316,7 @@ async function home(root) {
     h('a.btn.primary.wide.big-btn', { href: '#/gramer/gunluk' }, r.tasks?.gramer ? 'Günün soruları ✓ (yeniden çöz)' : `Günün soruları · ${r.busy ? 3 : store.settings().grammarCount} soru`),
     hs.total ? h('a.btn.wide', { href: '#/gramer/hata' }, `Hata tekrarı · bugün ${hs.done}/${hs.total}`) : h('p.small.muted', 'Bugün hata tekrarı yok.'),
     h('h3', 'Konular'),
-    h('p.small.muted', '~6,8/sınav = gerçek YÖKDİL Fen\'de ortalama soru sayısı (80 sorudan). ↳ = o konunun alt başlığı.'),
+    h('p.small.muted', '~13,8/sınav = gerçek YÖKDİL Fen\'de ortalama soru sayısı (80 sorudan). ↳ = o konunun alt başlığı.'),
     h('ul.list.compact', [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t])
       .sort((a, b) => (TOPIC_FREQ[b] ?? (TOPIC_FREQ[TOPIC_PARENT[b]] ?? 0) / 3) - (TOPIC_FREQ[a] ?? (TOPIC_FREQ[TOPIC_PARENT[a]] ?? 0) / 3)).map(t => {
       const a = acc[t];

@@ -1,8 +1,8 @@
 // Bugünün görevleri (Bugün ekranı + bitiş ekranlarındaki "Sıradaki" düğmesi ortak)
 import * as store from './store.js';
 import { h } from './util.js';
-import { week, dayRec, tick, taskList, newLimit, finalMode } from './plan.js';
-import { dueInfo, newQueue } from './srs.js';
+import { week, dayRec, tick, taskList, newLimit, finalMode, backlog, BACKLOG_SOFT } from './plan.js';
+import { dueInfo, newQueue, needWrite, WRITE_MAX } from './srs.js';
 import { mistakeToday } from './mistakes.js';
 import { kisaTitle, KISA } from './kisa.js';
 import { dayKey, parseDay, addDays } from './util.js';
@@ -12,7 +12,8 @@ import { HALF_MIN } from './strategy.js';
 export const SEC_PER_CARD = 8;           // tekrar kartı ≈ 8 sn
 export const NEW_VIEWS = 3;              // yeni kart: tanış + hatırla + pekiştir
 export const NEW_SEC = 40;               // yeni kelime akışında kelime başına ~40 sn
-export const cardMin = n => n ? Math.max(1, Math.ceil(n * SEC_PER_CARD / 60)) : 0;
+export const SEC_WRITE = 25;             // yazma kartı ≈ 25 sn
+export const cardMin = (n, w = 0) => n ? Math.max(1, Math.ceil((n * SEC_PER_CARD + Math.min(w, n) * (SEC_WRITE - SEC_PER_CARD)) / 60)) : 0;
 
 const LABEL = { kart: 'Kart tekrarı', yeni: 'Yeni kelime', gramer: 'Gramer', hata: 'Hata tekrarı', okuma: 'Okuma', deneme: 'Deneme', kisa: 'Kısa deneme' };
 const WD = { Paz: 0, Pzt: 1, Sal: 2, Çar: 3, Per: 4, Cum: 5, Cmt: 6 };
@@ -38,6 +39,7 @@ export async function todayTasks() {
   const r = dayRec();
   const busy = !!r.busy;
   const fin = await finalMode();
+  if (fin.on && fin.left === 0) return []; // sınav günü: görev yok (Bugün'de sınav günü listesi)
   const di = dueInfo(), due = di.list.length;
   const nl = busy ? 0 : await newLimit();
   const nq = busy ? 0 : (await newQueue()).length;
@@ -47,11 +49,14 @@ export async function todayTasks() {
   const tpl = Object.fromEntries((w.prog.daily?.normal || []).map(x => [x.key, x.min]).filter(([k]) => k));
   const min = { ...tpl, ...(w.min || {}) };
   const rr = dayRec();
+  // Yeni kelime akışında takılınan kelimeler (bugün tanışılan, öğreniliyor): kart tekrarı bitmiş olsa bile bir kez daha
+  const fresh = di.list.filter(c => c.intro === dayKey() && ['learning', 'relearn'].includes(c.state) && (c.lastReview || 0) > (rr.kartAt || 0)).length;
+  const brake = !busy && (store.settings().newLimit == null || store.settings().newLimit === '') && backlog().overdue > BACKLOG_SOFT;
   const kz = busy || fin.on ? null : kisaToday(w);
   const rd = busy ? null : await nextReading().catch(() => null);
   const T = {
-    kart: { sub: due ? `${due} tekrar` + (di.overflow ? ` · ${di.overflow} tanesi sonraki günlere yayıldı` : '') : 'Bekleyen yok', go: '#/kartlar/calis', min: cardMin(due) },
-    yeni: { sub: nq ? `${nq} yeni kart` : `bugünlük bitti (${rr.newDone || 0}/${nl})`, go: '#/kartlar/yeni', min: Math.ceil(nq * NEW_SEC / 60) },
+    kart: { sub: due ? (fresh ? `${fresh} yeni kelime bir kez daha` : `${due} tekrar`) + (di.overflow ? ` · ${di.overflow} tanesi sonraki günlere yayıldı` : '') : 'Bekleyen yok', go: '#/kartlar/calis', min: cardMin(due, Math.min(WRITE_MAX - (rr.wids || []).length, di.list.filter(c => needWrite(c)).length)) },
+    yeni: { sub: nq ? `${nq} yeni kart` + (brake ? ' · birikmiş tekrar var, az yeni' : '') : `bugünlük bitti (${rr.newDone || 0}/${nl})` + (brake && !nl ? ' · önce birikmiş tekrar' : ''), go: '#/kartlar/yeni', min: Math.ceil(nq * NEW_SEC / 60) },
     gramer: { sub: `${gN} soru`, go: '#/gramer/gunluk', min: gN },
     hata: { label: `Hata tekrarı (${hs.done}/${hs.total})`, sub: 'eski yanlışlar · tüm bölümler', go: '#/gramer/hata', min: Math.max(1, Math.ceil(hs.total * 0.75)) },
     okuma: rr.tasks?.okuma && rr.readTitle ? { sub: rr.readTitle + ' · okundu', go: '#/okuma', min: rd?.min || min.okuma || 20 }
@@ -61,13 +66,15 @@ export async function todayTasks() {
   };
   // Son 14 gün: hafta içi deneme görevi = mini kısa deneme (programda o gün tam/yarım çıkmış yoksa)
   const wdN = parseDay(dayKey()).getDay();
-  if (fin.on && wdN >= 1 && wdN <= 5 && !(w.mock && WD[w.mock.day] === wdN)) Object.assign(T.deneme, { label: kisaTitle('mini'), sub: 'sınav gibi · çıkmış değil', go: kisaHref('mini'), min: KISA.mini.min });
+  const progMock = !!(w.mock && w.mock.day in WD && WD[w.mock.day] === wdN);
+  const finMini = fin.on && !busy && wdN >= 1 && wdN <= 5 && !progMock;
+  if (finMini) Object.assign(T.deneme, { label: kisaTitle('mini'), sub: 'sınav gibi · çıkmış değil', go: kisaHref('mini'), min: KISA.mini.min });
   if (fin.on && rr.mock && !rr.tasks?.deneme) tick('deneme');
   const r3 = dayRec();
-  // Deneme günü (programdaki çıkmış deneme ya da kısa deneme bugün): ana liste kart tekrarı + deneme; gerisi isteğe bağlı
-  const xm = !busy && !fin.on && w.mock && w.mock.day in WD && WD[w.mock.day] === wdN ? w.mock : null;
+  // Deneme günü (programdaki çıkmış deneme — son 14 günde de —, kısa deneme ya da son 14 gün hafta içi mini): ana liste kart tekrarı + deneme; gerisi isteğe bağlı
+  const xm = !busy && progMock ? w.mock : null;
   if (xm) Object.assign(T.deneme, { label: xm.kind === 'tam' ? 'Tam deneme (180 dk)' : `Yarım deneme (${xm.n || 40} soru · ${HALF_MIN} dk)`, sub: xm.title || 'çıkmış sınav', go: mockHref(xm), min: xm.kind === 'tam' ? 180 : HALF_MIN, note: mockNote(xm) });
-  const mockDay = !!(kz || xm);
+  const mockDay = !!(kz || xm || finMini);
   // Deneme günü: kartın ilk 10 dk'sı yeter
   if (mockDay && T.kart.min > 10) Object.assign(T.kart, { min: 10, sub: T.kart.sub + ' · deneme günü: 10 dk yeter' });
   // Geri dönüş günü: yalnız kart + gramer zorunlu (~15 dk); gerisi isteğe bağlı
@@ -76,9 +83,10 @@ export async function todayTasks() {
   const yday = addDays(dayKey(), -1);
   const fm = busy ? null : store.all('mocks').find(m => m.date === yday && m.src === 'cikmis' && !m.half && !m.pct && !m.sample && m.examId);
   if (fm) T.analiz = { label: 'Deneme analizi (3 adım)', sub: 'nedenler 10 dk · en zayıf 2 bölümden 10\'ar soru · bir süre hedefi', go: '#/cikmis/sonuc/' + encodeURIComponent(fm.examId), min: 30 };
-  const keys = [...(fm ? ['analiz'] : []), ...taskList(busy, fin.on), ...(xm ? ['deneme'] : []), ...(kz ? ['kisa'] : [])].filter(k => k !== 'hata' || hs.total).filter(k => !(fin.on && k === 'yeni' && !nl));
+  const keys = [...new Set([...(fm ? ['analiz'] : []), ...taskList(busy, fin.on), ...(xm ? ['deneme'] : []), ...(kz ? ['kisa'] : [])])].filter(k => k !== 'hata' || hs.total).filter(k => !(fin.on && k === 'yeni' && !nl))
+    .filter(k => !(k === 'deneme' && fin.on && !finMini && !xm)); // son 14 gün hafta sonu, programda deneme yoksa boş "Deneme" görevi yok
   return orderMockDay(keys, mockDay).map(k => ({
-    key: k, label: T[k].label || LABEL[k], sub: T[k].sub, go: T[k].go, min: T[k].min, note: T[k].note || '', done: !!r3.tasks?.[k] || (k === 'deneme' && !!r3.mock) || (k === 'kisa' && kisaDoneThisWeek(w, kz)),
+    key: k, label: T[k].label || LABEL[k], sub: T[k].sub, go: T[k].go, min: T[k].min, note: T[k].note || '', done: (!!r3.tasks?.[k] && !(k === 'kart' && fresh)) || (k === 'deneme' && !!r3.mock) || (k === 'kisa' && kisaDoneThisWeek(w, kz)),
     optional: k !== 'analiz' && ((mockDay && !MOCK_DAY_MAIN.includes(k)) || (back && !['kart', 'gramer'].includes(k)))
   }));
 }

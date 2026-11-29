@@ -3,13 +3,16 @@ import { program, seedUser } from './data.js';
 import * as store from './store.js';
 import { dayKey, diffDays, addDays, parseDay } from './util.js';
 import { isFinal, finalNewLimit } from './strategy.js';
+import { STUDY_STATES, isGraduated } from './vocab.js';
 
 export async function week(today = dayKey()) {
   const p = await program();
   const d = diffDays(p.start, today);
   const n = Math.min(Math.max(Math.floor(d / 7) + 1, 1), Math.max(p.weeks.length, 1));
   const w = p.weeks.find(x => x.n === n) || p.weeks[n - 1] || { n, phase: 'Temel', newWords: 15, grammar: [], drills: [], goal: '' };
-  return { ...w, n, beforeStart: d < 0, daysToStart: -d, prog: p };
+  // Hafta tarihleri başlangıçtan hesaplanır (Ayarlar'da program başlangıcı değişince program.json'daki tarihler eskir)
+  const dates = [addDays(p.start, (n - 1) * 7), addDays(p.start, n * 7 - 1)];
+  return { ...w, n, dates, beforeStart: d < 0, daysToStart: -d, prog: p };
 }
 
 export async function daysToExam(today = dayKey()) {
@@ -31,7 +34,22 @@ export async function baseNewLimit() {
   const s = store.settings();
   if (s.newLimit != null && s.newLimit !== '') return Number(s.newLimit);
   const prog = (await week()).newWords ?? 15;
-  return Math.min(prog, adaptNew(store.all('cards'), dayKey()).limit);
+  return backlogNew(Math.min(prog, adaptNew(store.all('cards'), dayKey()).limit), backlog().overdue);
+}
+// Birikmiş tekrar freni: dünden kalan (vadesi geçmiş) tekrar çoksa yeni kelime azalır — önce eskiler otursun.
+// Günün ilk hesabında sabitlenir (gün içinde tekrar yaptıkça sayı oynamasın). Ayarlarda elle sayı verildiyse fren yok.
+export const BACKLOG_SOFT = 60, BACKLOG_HARD = 120, BACKLOG_NEW = 5;
+export const backlogNew = (limit, overdue) => overdue > BACKLOG_HARD ? 0 : overdue > BACKLOG_SOFT ? Math.min(limit, BACKLOG_NEW) : limit;
+export function overdueCount(cards, sod) {
+  return (cards || []).filter(c => STUDY_STATES.includes(c.state) && (c.due || 0) < sod && !isGraduated(c)).length;
+}
+export function backlog(key = dayKey()) {
+  const r = dayRec(key);
+  if (r.bklog != null) return { overdue: r.bklog };
+  const sod = parseDay(key).getTime();
+  const n = overdueCount(store.all('cards'), sod);
+  store.put('days', { ...r, id: key, bklog: n }, { silent: true });
+  return { overdue: n };
 }
 // Uyarlamalı yeni kelime sayısı: son 7 günde tanışılan kelimelerin ertesi tekrarda hatırlanma oranına göre.
 // Başlangıç 12; oran < %70 → 9 (en az 8), > %85 → 15. Az veri (< 8) → 12.

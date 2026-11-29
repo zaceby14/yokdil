@@ -1418,7 +1418,8 @@ with sync_playwright() as p:
     set_date('2027-02-20'); go('bugun', 600)
     keys = [page.locator('ul.tasks:not(.extra) li').nth(i).get_attribute('data-task') for i in range(page.locator('ul.tasks:not(.extra) li').count())]
     check(page.locator('.banner.final').count() == 1 and 'Son 8 gün' in page.inner_text('.banner.final') and 'en fazla 5' in page.inner_text('.banner.final'), f'Son 14 gün bandı ({page.inner_text(".banner.final") if page.locator(".banner.final").count() else None})')
-    check('deneme' in keys and 'okuma' not in keys and keys[:2] == ['gramer', 'kart'], f'Son 14 gün: görevler gramer + tekrar + hata + deneme ağırlıklı {keys}')
+    # v48: 20 Şubat Cumartesi programdaki 5. tam deneme günü → son 14 günde de deneme önce, kart sonra (gerisi isteğe bağlı)
+    check('deneme' in keys and 'okuma' not in keys and keys[:2] == ['deneme', 'kart'] and 'Tam deneme' in page.inner_text('li[data-task="deneme"]'), f'Son 14 gün: programdaki tam deneme günü deneme + kart {keys}')
     nq = ev("import('./js/srs.js').then(m => m.newQueue()).then(q => q.length)")
     check(nq <= 5, f'Son 14 gün: yeni kelime 15 → en fazla 5 ({nq})')
     ed0 = [g for g in aids_m['examDay'] if g.get('items')]
