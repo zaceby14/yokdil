@@ -229,6 +229,8 @@ function mnemBox(card) {
 }
 
 // Yazma yüzü: anlam + boşluklu cümle → kelimeyi yaz. Yanlışsa doğrusunu bir kez yazdırır, sonra kartı açar.
+let KNOWN = null; // yazmada "başka gerçek kelime" kontrolü için
+import('../data.js').then(d => d.wordIndex()).then(m => { KNOWN = new Set([...m.keys()].map(k => String(k).toLowerCase())); }).catch(() => {});
 function writeFront(card, en, done) {
   const sent = [card.ctx, card.ex, en?.core?.ex, ...(en?.ex || []).map(e => e.en)].map(x => blank(x, card.word)).find(Boolean);
   const w = card.word.trim();
@@ -240,7 +242,7 @@ function writeFront(card, en, done) {
   const check = (giveUp = false) => {
     const v = inp.value;
     if (phase === 'ask') {
-      if (!giveUp && typoOk(v, w)) { save(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
+      if (!giveUp && typoOk(v, w, KNOWN)) { save(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
       const t = v.trim().toLowerCase();
       // Başka harfle başlayan kelime (çoğu kez eş anlamlı) → cezasız bir hak daha
       if (!giveUp && t && !warned && t[0] !== w[0].toLowerCase()) {

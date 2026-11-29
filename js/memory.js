@@ -7,11 +7,13 @@ const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const inLadder = c => c?.ladder != null || c?.state === 'relearn';
 
 // Saf: küçük yazım toleransı (Levenshtein ≤ 1; 8+ harfte ≤ 2), büyük/küçük harf ve baş/son boşluk önemsiz
-export function typoOk(input, target) {
+export function typoOk(input, target, known) {
   const a = String(input || '').trim().toLowerCase().replace(/\s+/g, ' '), b = String(target || '').trim().toLowerCase().replace(/\s+/g, ' ');
   if (!a || !b) return false;
   if (a === b) return true;
-  const tol = b.length >= 8 ? 2 : b.length >= 4 ? 1 : 0;
+  // Başka gerçek kelime (soil ≠ coil) yazım hatası sayılmaz; kısa kelimede tolerans yok
+  if (known?.has?.(a)) return false;
+  const tol = b.length >= 9 ? 2 : b.length >= 6 ? 1 : 0;
   if (Math.abs(a.length - b.length) > tol) return false;
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
