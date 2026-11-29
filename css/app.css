@@ -1326,3 +1326,4 @@ details > summary { transition: color var(--t-fast) ease; }
 @media (min-width: 1000px) and (pointer: fine) { html { zoom: 1.2; } }
 @media (min-width: 1400px) and (pointer: fine) { html { zoom: 1.35; } }
 .write-msg.warn { color: var(--warn, #d97706); }
+.known-count { display:block; margin-top:4px; font-size:.9rem; color: var(--text); text-decoration:none; } .known-count b { color: var(--accent, #6366f1); }

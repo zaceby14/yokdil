@@ -62,7 +62,7 @@ async function home(root) {
   root.append(tabs(''),
     h('p.small.muted.screen-why', 'Kelimeleri unutmadan, tam zamanında tekrar et.'),
     h('div.stats3', h('div', h('b', due), h('span', 'tekrar')), h('div', h('b', nq), h('span', 'yeni (bugün)')),
-      h('div', h('b', store.all('cards').length), h('span', 'toplam'))),
+      h('div.known-box', { title: 'Biliyorum + öğrenildi + 21 günü geçmiş kalıcı kartlar' }, h('b', st.knowTotal || 0), h('span', `net biliyorsun / ${store.all('cards').length}`))),
     h('div.row2',
       h('a.btn.wide.big-btn' + (due || !nq ? '.primary' : '') + (due ? '' : '.disabled'), { href: '#/kartlar/calis' }, h('span', h('b', due ? `Tekrar (${due})` : 'Tekrar yok'), h('br'), h('span.small', due ? `~${cardMin(due)} dk` : 'bugünlük bitti'))),
       h('a.btn.wide.big-btn' + (nq && !due ? '.primary' : '') + (nq ? '' : '.disabled'), { href: '#/kartlar/yeni' }, h('span', h('b', nq ? `Yeni (${nq})` : 'Yeni yok'), h('br'), h('span.small.muted', nq ? `~${cardMin(nq * NEW_VIEWS)} dk` : 'bugünkü sayı doldu')))),

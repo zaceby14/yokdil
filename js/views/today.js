@@ -3,7 +3,7 @@ import * as store from '../store.js';
 import { h, dayKey, fmtDate, diffDays, addDays, topicName, typeName } from '../util.js';
 import { isStudied } from '../vocab.js';
 import { week, daysToExam, dayRec, tick, updateDay, streakInfo, weekdayHint, finalMode, newLimit, activeDay } from '../plan.js';
-import { dueCount, dueInfo } from '../srs.js';
+import { dueCount, dueInfo, stats as cardStats } from '../srs.js';
 import { openSessions } from '../quiz.js';
 import { tourCards } from '../memory.js';
 import { todayTasks, mockHref, mockNote } from '../tasks.js';
@@ -109,7 +109,8 @@ export default async function render(root) {
         h('div.hero-r',
           h('div', w.beforeStart ? `Başlangıç: ${fmtDate(w.prog.start)}` : `Hafta ${w.n}/${(w.prog.weeks || []).length || w.n} · ${w.phase}`),
           w.goal ? h('div.small.muted', w.goal) : null,
-          h('div.streak', 'Son 7 gün: ', h('b', wk7()), '/7 gün çalıştın', h('span.small.muted', ` · seri ${st.n}`), st.jokerNow ? h('span.small.muted.joker', ' · joker kullanıldı (dün)') : null)),
+          h('div.streak', 'Son 7 gün: ', h('b', wk7()), '/7 gün çalıştın', h('span.small.muted', ` · seri ${st.n}`), st.jokerNow ? h('span.small.muted.joker', ' · joker kullanıldı (dün)') : null),
+          h('a.known-count', { href: '#/kartlar' }, 'Net bildiğin: ', h('b', cardStats().knowTotal || 0), ' kelime')),
         goalLine()
       ),
       !getToken() ? h('a.banner', { href: '#/ayarlar' }, 'Çıkmış sorular + senkron için GitHub anahtarını gir → Ayarlar') : null,

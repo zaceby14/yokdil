@@ -7,7 +7,8 @@ Yöntem (her sinyal ayrı sınav sayısıyla — belge sıklığı — sayılır
   2. Bağlam: uzun şıkta (tamamlama/çeviri) ya da metin/kökte geçme, log ölçekte ve az ağırlıkla.
   3. Genelleme: ailesi (forms.json) ya da eş anlamlısı (syn) sınanmışsa pay; aynı türden kelimelerin ÖSYM'de
      sınanma oranı; tools/osym_klasik.txt (ÖSYM'nin tipik kelime sorusu kelimeleri).
-  Dağıtım: 5★ = N5 kelime (önce ÖSYM'de doğru şık olanlar, sonra ÖSYM'de çeldirici olanlar), sonra puan dilimleri.
+  Dağıtım: 5★ ≈ N5 kelime (önce ÖSYM'de şıkta olanlar), sonra puan dilimleri; ÖSYM'de şıkta olan en az 4★, iki sınavda olan 5★.
+  Ağırlıklar 2017–2025 geriye dönük testle seçildi (önceki yıllardan puanla, sonraki yılın şıklarını ne kadar yakaladığına bak).
   tools/basic_words.txt (A1–B1 temel kelime) ÖSYM'de doğru şık olmadıkça en çok 3★.
 
 Kullanım:
@@ -22,10 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OFFICIAL = {'yds', 'yokdil-fen'}
-W_KIND = {'yds': 1.0, 'yokdil-fen': 1.0, 'yayinevi': 0.35}  # sınav başına ağırlık
+W_KIND = {'yds': 1.0, 'yokdil-fen': 1.0, 'yayinevi': 0.5}  # sınav başına ağırlık
 TEST_TYPES = {'bosluk', 'cloze'}
-W_A, W_D = 10.0, 4.0     # kelime/kalıp sorusunun doğru şıkkı, çeldiricisi (sınav başına)
-W_C, H_P = 2.5, 0.5      # bağlam: W_C·log2(1 + uzun şıkta geçtiği sınav + H_P·yalnız metinde/kökte geçtiği sınav)
+W_A, W_D = 10.0, 10.0    # doğru şık = çeldirici (geriye dönük test: önceki çeldirici sonraki sınavda doğru şık kadar sık geliyor)
+W_C, H_P = 1.0, 0.5      # bağlam: W_C·log2(1 + uzun şıkta geçtiği sınav + H_P·yalnız metinde/kökte geçtiği sınav)
 F_FAM, F_SYN = 0.5, 0.3  # aile üyesi / eş anlamlısı sınanmışsa onun sınanma puanından pay
 GEN_MAX = 6.0            # bu paydan en çok (bir doğru şık kadar)
 P_KLASIK = 7.0           # tools/osym_klasik.txt: ÖSYM'nin tipik kelime sorusu kelimeleri
@@ -352,7 +353,7 @@ def stars_of(core, sc, ev, test, fam, syn, basic):
         return 5 if e.get('T_off') or test.get(k, 0) >= W_A else 4
     # ÖSYM'de doğru şık olmuş kelimeler 5★ sırasında öne geçer; sonra puan
     order = sorted(core, key=lambda k: (-sc[k], k))
-    order = [k for k in order if ev.get(k, {}).get('A_off')] + [k for k in order if not ev.get(k, {}).get('A_off')]
+    order = [k for k in order if ev.get(k, {}).get('T_off')] + [k for k in order if not ev.get(k, {}).get('T_off')]
     out = {}
     left = list(order)
     for s in (5, 4, 3, 2):
@@ -365,6 +366,12 @@ def stars_of(core, sc, ev, test, fam, syn, basic):
                 nxt.append(k)
         left = nxt
     for k in left: out[k] = 1
+    # Taban: ÖSYM'de şıkta olmuş (doğru ya da çeldirici) → en az 4★; iki ayrı sınavda → 5★ (temel kelime hariç)
+    for k in core:
+        e = ev.get(k, {}); t = e.get('T_off', 0)
+        if t and not (k in basic and not e.get('A_off')):
+            out[k] = max(out[k], 4)
+            if t >= 2 and k not in AMBIG: out[k] = 5
     return out
 
 
@@ -377,9 +384,9 @@ def base_of(w, known):
     return w
 
 
-METHOD = ('Kelimenin sınava getirisi: en çok çıkmış ÖSYM YDS/YÖKDİL kelime, kalıp ve bağlaç sorularında doğru şık ya da çeldirici olmak sayılır; '
-          'ailesi ya da eş anlamlısı sorulan ve ÖSYM\'nin sık sorduğu türden akademik kelimeler de puan alır. '
-          'Okuma parçasında geçmek az etkiler; soil, water gibi temel kelimeler en çok 3 yıldız alır.')
+METHOD = ('Kelimenin sınava getirisi: çıkmış YDS/YÖKDİL kelime, kalıp ve bağlaç sorularında şıkta olmak (doğru ya da yanlış şık, eşit) en çok sayılır; '
+          'ÖSYM\'de şıkta çıkmış kelime en az 4, iki sınavda çıkmış 5 yıldız. Ailesi/eş anlamlısı sorulanlar da puan alır; okuma parçasında geçmek az etkiler; '
+          'soil, water gibi temel kelimeler en çok 3 yıldız. Ağırlıklar 2017–2025 sınavlarıyla geriye dönük test edildi.')
 
 
 def main():
