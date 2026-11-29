@@ -767,10 +767,10 @@ const PN15 = await import('../js/views/panel.js');
 const TK15 = await import('../js/tasks.js');
 t('v15 yeni kartta Zor ≠ İyi: Zor "bugün + 1 g" (oturumda tekrar), İyi "1 g"', () => {
   const c = { state: 'new' };
-  assert.equal(S15.previewLabel(c, 'hard'), 'birazdan + 1 g');
-  assert.equal(S15.previewLabel(c, 'good'), '1 g');
+  assert.equal(S15.previewLabel(c, 'hard'), 'birazdan + yarın');
+  assert.equal(S15.previewLabel(c, 'good'), 'yarın');
   assert.ok(S15.hardAgain(c) && !S15.hardAgain({ state: 'review', interval: 5 }) && !S15.hardAgain({ state: 'learning', ladder: 0 }));
-  assert.notEqual(S15.previewLabel({ state: 'review', interval: 5, ease: 2.5 }, 'hard'), 'birazdan + 1 g');
+  assert.notEqual(S15.previewLabel({ state: 'review', interval: 5, ease: 2.5 }, 'hard'), 'birazdan + yarın');
 });
 t('v15 neden çipleri: 3 ana (Kelime · Gramer · Süre) + Diğer, kimlikler aynı', () => {
   const L = ['kelime', 'gramer', 'dikkat', 'sure', 'iki-sik', 'metin'].map(id => ({ id, label: id }));

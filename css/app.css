@@ -1325,3 +1325,4 @@ details > summary { transition: color var(--t-fast) ease; }
 /* PC: her şey küçük kalıyordu → büyüt */
 @media (min-width: 1000px) and (pointer: fine) { html { zoom: 1.2; } }
 @media (min-width: 1400px) and (pointer: fine) { html { zoom: 1.35; } }
+.write-msg.warn { color: var(--warn, #d97706); }

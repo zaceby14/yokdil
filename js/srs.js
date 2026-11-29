@@ -55,11 +55,11 @@ function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d
 export function previewLabel(card, grade) {
   const s = schedule(card, grade);
   // Yeni kartta Zor: bugün oturumda bir kez daha + yarın (İyi yalnız yarın) — düğmelerde fark görünsün
-  if (grade === 'hard' && hardAgain(card)) return 'birazdan + 1 g';
+  if (grade === 'hard' && hardAgain(card)) return 'birazdan + yarın';
   const ms = s.due - Date.now();
-  if (ms < 3600000) return Math.max(1, Math.round(ms / MIN)) + ' dk';
+  if (ms < 3600000) return 'birazdan';
   if (s.interval < 1) return Math.round(ms / 3600000) + ' sa';
-  return s.interval + ' g';
+  return s.interval === 1 ? 'yarın' : s.interval + ' gün';
 }
 
 // Bekleyen kartlar: öğrenilenler hariç; öğrenilenlerden haftalık kontrol (≤5) + oyunda yanlış çekilenler

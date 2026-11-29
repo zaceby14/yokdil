@@ -232,14 +232,22 @@ function mnemBox(card) {
 function writeFront(card, en, done) {
   const sent = [card.ctx, card.ex, en?.core?.ex, ...(en?.ex || []).map(e => e.en)].map(x => blank(x, card.word)).find(Boolean);
   const w = card.word.trim();
-  const inp = h('input.write-in', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', lang: 'en', placeholder: 'kelimeyi yaz', 'aria-label': 'Kelimeyi yaz' });
+  const inp = h('input.write-in', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', lang: 'en', placeholder: w[0] + '… ile başlayan kelime', 'aria-label': 'Kelimeyi yaz' });
   const msg = h('div.write-msg');
-  let phase = 'ask';
+  let phase = 'ask', warned = false;
+  const syns = new Set([...(card.syn || []), ...(en?.core?.syn || []), ...(en?.syn || [])].map(x => String(x || '').trim().toLowerCase()).filter(Boolean));
   const save = ok => { const cur = store.get('cards', card.id) || card; store.put('cards', { ...cur, ...writeResult(cur, ok) }); };
   const check = (giveUp = false) => {
     const v = inp.value;
     if (phase === 'ask') {
       if (!giveUp && typoOk(v, w)) { save(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
+      const t = v.trim().toLowerCase();
+      // Başka harfle başlayan kelime (çoğu kez eş anlamlı) → cezasız bir hak daha
+      if (!giveUp && t && !warned && t[0] !== w[0].toLowerCase()) {
+        warned = true; msg.className = 'write-msg warn'; msg.innerHTML = '';
+        msg.append(syns.has(t) ? `"${v.trim()}" de benzer anlamda, ama aranan kelime ` : 'Aranan kelime ', h('b', { lang: 'en' }, w[0].toUpperCase()), ` ile başlıyor (${w.length} harf). Bir daha dene.`);
+        inp.value = ''; inp.placeholder = w[0] + '…'; inp.focus(); return;
+      }
       save(false); phase = 'copy';
       msg.className = 'write-msg bad'; msg.innerHTML = ''; msg.append('Doğrusu: ', h('b', { lang: 'en' }, w), h('div.small', 'Akılda kalsın diye bir kez yaz.'), mnemBox(card));
       inp.value = ''; inp.focus(); giveBtn.remove();
@@ -256,7 +264,7 @@ function writeFront(card, en, done) {
     h('div.fword.tr', card.tr || '?'),
     sent ? h('div.ctx', { lang: 'en' }, sent) : null,
     card.mnem ? h('div.small.mnem', '💡 Çağrışımın: ' + card.mnem) : null,
-    h('div.small.muted', `İpucu: ${w[0]}${'_'.repeat(Math.max(0, w.length - 1)).split('').join(' ')} (${w.length} harf)`),
+    h('div.small.muted.write-hint', `İpucu: ${w[0]}${'_'.repeat(Math.max(0, w.length - 1)).split('').join(' ')} (${w.length} harf)`),
     inp, btns, msg);
 }
 
