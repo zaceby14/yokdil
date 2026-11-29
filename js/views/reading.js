@@ -239,7 +239,7 @@ function reader(root, doc) {
       doc.passage ? h('div.small.muted', `${topicName(doc.passage.topic || '')} · seviye ${doc.passage.level || '-'}`) :
       doc.gizli ? h('div.small.muted.priv-meta', [doc.source, isOther(doc) ? 'genel' : topicName(doc.topic), doc.level ? 'seviye ' + doc.level : ''].filter(Boolean).join(' · ')) : null,
     h('p.small.muted.read-help', 'Kelimeye dokun → anlamı. Birkaç kelime için ', h('b', 'Öbek'), '.'),
-    store.settings().readHl !== false ? h('p.small.muted.read-legend', h('span.lg-new', 'altı noktalı'), ' = yeni kelime · ', h('mark', 'sarı'), ' = kartında var') : null,
+    store.settings().readHl !== false ? h('p.small.muted.read-legend', h('span.lg-new', 'altı noktalı'), ' = yeni kelime · ', h('mark', 'sarı'), ' = zorlandığın kelime (iyi bildiklerin işaretsiz)') : null,
     gloss, body,
     doc.questions?.length ? null : h('button.btn.wide.finish', { onclick: e => { e.target.remove(); stopReading(); flush(); if (readCounts({ words: nWords, secs })) tickRead(); else speed.textContent = 'Kısa okuma: görev sayılmadı.'; showNew(); } }, 'Okumayı bitirdim'),
     speed, qsec, summary

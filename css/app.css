@@ -1327,3 +1327,7 @@ details > summary { transition: color var(--t-fast) ease; }
 @media (min-width: 1400px) and (pointer: fine) { html { zoom: 1.35; } }
 .write-msg.warn { color: var(--warn, #d97706); }
 .known-count { display:block; margin-top:4px; font-size:.9rem; color: var(--text); text-decoration:none; } .known-count b { color: var(--accent, #6366f1); }
+/* Okumada zorlandığın kelime: hafif sarı zemin + alt çizgi */
+.reader .w.weak { background: color-mix(in srgb, #f5b301 22%, transparent); box-shadow: inset 0 -2px 0 color-mix(in srgb, #f5b301 70%, transparent); }
+body[data-route^="cikmis-sinav"] .reader .w.weak, body[data-route^="deneme-sinav"] .reader .w.weak,
+body.qmode div:not(.answered) > .q .w.weak, body.qmode div:not(.answered) > .stem .w.weak, body.qmode div:not(.answered) > .opts .w.weak { background: none; box-shadow: none; }

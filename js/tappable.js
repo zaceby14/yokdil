@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { h, uid, lemmas, toast } from './util.js';
 import { local, online } from './lookup.js';
 import { enrich, wordIndex } from './data.js';
-import { coreHits, unknownHit, glossMap } from './vocab.js';
+import { coreHits, unknownHit, glossMap, level } from './vocab.js';
 const TAG_TR = { remzi: 'Remzi Hoca listesi', zafer: 'Zafer Hoca listesi' };
 import { speak, canSpeak } from './speak.js';
 import { loadStars, starsEl } from './stars.js';
@@ -49,18 +49,22 @@ export function tappable(text, opts = {}) {
   const elAt = i => body.querySelector(`.w[data-i="${i}"]`);
   const clearSel = () => body.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));
 
+  // Kartındaki kelimeler: zorlandıkların (unuttun / yazmaya düştü / öğreniliyor) daha belirgin; iyi bildiklerin işaretsiz
   function markSaved() {
-    const single = new Set(), multi = [];
+    const single = new Map(), multi = [];
     for (const c of store.all('cards')) {
       const w = (c.word || '').toLowerCase().trim();
-      if (!w) continue;
-      if (w.includes(' ')) multi.push(w.split(/\s+/)); else single.add(w);
+      if (!w || c.deleted) continue;
+      const lv = level(c);
+      if (['known', 'grad', 'mature'].includes(lv)) continue;
+      const cls = lv === 'new' ? 'saved' : (c.lapses > 0 || (c.agDays || []).length || c.state === 'relearn' || lv === 'learning') ? 'weak' : 'saved';
+      if (w.includes(' ')) multi.push([w.split(/\s+/), cls]); else if (single.get(w) !== 'weak') single.set(w, cls);
     }
     const ws = tokens.filter(t => t.w);
-    body.querySelectorAll('.saved').forEach(e => e.classList.remove('saved'));
-    for (const t of ws) if (lemmas(t.t).some(l => single.has(l))) elAt(t.i).classList.add('saved');
-    for (const ph of multi) for (let k = 0; k + ph.length <= ws.length; k++) {
-      if (ph.every((p, j) => lemmas(ws[k + j].t).includes(p))) for (let j = 0; j < ph.length; j++) elAt(ws[k + j].i).classList.add('saved');
+    body.querySelectorAll('.saved, .weak').forEach(e => e.classList.remove('saved', 'weak'));
+    for (const t of ws) { const c = lemmas(t.t).map(l => single.get(l)).find(Boolean); if (c) elAt(t.i).classList.add(c); }
+    for (const [ph, c] of multi) for (let k = 0; k + ph.length <= ws.length; k++) {
+      if (ph.every((p, j) => lemmas(ws[k + j].t).includes(p))) for (let j = 0; j < ph.length; j++) elAt(ws[k + j].i).classList.add(c);
     }
   }
 

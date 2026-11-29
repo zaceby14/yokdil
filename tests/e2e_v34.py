@@ -34,5 +34,16 @@ with sync_playwright() as p:
     due = ev("import('./js/store.js').then(m => m.get('notes', 'qN1').gcard.due)")
     T = ev("import('./js/util.js').then(u => u.dayKey())")
     check(due > T, f'sonraki tekrar ileri tarihte ({due})')
+    # Okuma: zorlandığın kelime işaretli, iyi bildiğin işaretsiz
+    pg.goto(BASE + '#/okuma/p/p001'); pg.wait_for_timeout(1500)
+    ws = pg.evaluate("[...document.querySelectorAll('.reader .w')].map(e => e.textContent.toLowerCase()).filter(w => /^[a-z]{5,}$/.test(w))")
+    a, k = ws[3], ws[8]
+    ev(f"""import('./js/store.js').then(m => {{ m.put('cards', {{ id: 'wk1', word: '{a}', tr: 'x', state: 'relearn', lapses: 2, interval: 1, reps: 4 }});
+      m.put('cards', {{ id: 'kn1', word: '{k}', tr: 'y', state: 'known' }}); }})""")
+    pg.goto(BASE + '#/bugun'); pg.goto(BASE + '#/okuma/p/p001'); pg.wait_for_timeout(1500)
+    wa = pg.evaluate(f"[...document.querySelectorAll('.reader .w')].filter(e => e.textContent.toLowerCase() === '{a}').map(e => e.className)")
+    wk = pg.evaluate(f"[...document.querySelectorAll('.reader .w')].filter(e => e.textContent.toLowerCase() === '{k}').map(e => e.className)")
+    check(wa and all('weak' in c for c in wa) and wk and not any('weak' in c or 'saved' in c for c in wk), f'okumada zorlandığın kelime işaretli ({a}: {wa[:1]}), bildiğin işaretsiz ({k}: {wk[:1]})')
+    pg.screenshot(path=f'{SH}/okuma-zayif.png')
     b.close()
 print('\nKonsol hataları:', len(errors), errors[:3]); print('Başarısız:', len(fails))
