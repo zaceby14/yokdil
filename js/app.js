@@ -68,10 +68,13 @@ function moveInd(still) {
   const a = nav.querySelector('a.active');
   const svg = a && a.offsetParent ? a.querySelector('svg') : null;
   if (!svg) { ind.classList.remove('on'); return; }
-  const nr = nav.getBoundingClientRect(), r = svg.getBoundingClientRect();
+  const nr = nav.getBoundingClientRect(), r0 = svg.getBoundingClientRect();
+  // PC'de zoom var: ekran ölçüsü ≠ CSS ölçüsü → ölçeğe böl
+  const k = nav.offsetWidth ? nr.width / nav.offsetWidth : 1;
+  const r = { width: r0.width / k, height: r0.height / k, left: r0.left / k, top: r0.top / k }; nr.l = nr.left / k; nr.t = nr.top / k;
   nav.classList.toggle('ind-still', !!still || !ind.classList.contains('on'));
   ind.style.width = r.width + 'px'; ind.style.height = r.height + 'px';
-  ind.style.setProperty('--x', (r.left - nr.left) + 'px'); ind.style.setProperty('--y', (r.top - nr.top) + 'px');
+  ind.style.setProperty('--x', (r.left - nr.l) + 'px'); ind.style.setProperty('--y', (r.top - nr.t) + 'px');
   nav.classList.add('ind-on'); ind.classList.add('on');
   if (nav.classList.contains('ind-still')) requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.remove('ind-still')));
 }
