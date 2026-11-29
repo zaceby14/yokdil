@@ -83,7 +83,13 @@ export default async function render(root) {
       h('h3', 'Temel'),
       h('div.field', h('span', 'Hedef puan'), tgt), h('p.small.muted', 'Deneme grafiğindeki çizgi. ', h('a', { href: '#/dersler/arac/net' }, 'Kaç doğru gerekir? ›')),
       h('div.field', h('span', 'Tema'), seg([['system', 'Otomatik'], ['light', 'Açık'], ['dark', 'Koyu']], s.theme, v => { store.setSetting('theme', v); applyTheme(); render2(); })),
-      h('div.field', h('span', 'Günde yeni kelime'), limit), h('p.small.muted', `Boş bırakırsan programdaki sayı (${w.newWords ?? 15}).`)
+      h('div.field', h('span', 'Günde yeni kelime'), limit), h('p.small.muted', `Boş bırakırsan programdaki sayı (${w.newWords ?? 15}).`),
+      (() => {
+        const ds = (k, v) => { const i = h('input', { type: 'date', value: v || '' }); i.onchange = () => { store.setSetting(k, i.value || null); toast('Kaydedildi · sayfa yenileniyor'); setTimeout(() => location.reload(), 600); }; return i; };
+        return h('div', h('div.field', h('span', 'Sınav tarihi'), ds('examDate', s.examDate || w.prog.exam)),
+          h('div.field', h('span', 'Program başlangıcı'), ds('progStart', s.progStart || w.prog.start)),
+          h('p.small.muted', '15 haftalık program bu tarihten başlar (1. hafta). Başka biri kullanıyorsa kendi tarihlerini girsin.'));
+      })()
     ),
     h('details.card.set-adv',
       h('summary', h('b', 'Gelişmiş ▸'), h('span.small.muted', ' kelime, soru, okuma, deneme, odak, yedek')),

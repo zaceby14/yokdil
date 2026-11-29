@@ -23,7 +23,18 @@ export const grammar = () => loadData('grammar', []);
 export const passages = () => loadData('passages', []);
 export const drills = () => loadData('drills', []);
 export const seedUser = () => loadData('seed-user', { cards: [], weakTopics: [], grammarNotes: [] });
-export const program = () => loadData('program', { start: '2026-11-16', exam: '2027-02-28', apply: ['2027-01-12', '2027-01-20'], weeks: [] });
+// Kişisel tarih: Ayarlar'daki program başlangıcı / sınav tarihi (bu cihaza özel) programın tarihlerini ezer
+let progCache = null, progKey = '';
+export const program = async () => {
+  const p = await loadData('program', { start: '2026-11-16', exam: '2027-02-28', apply: ['2027-01-12', '2027-01-20'], weeks: [] });
+  let s = {};
+  try { s = (await import('./store.js')).settings() || {}; } catch {}
+  const key = (s.progStart || '') + '|' + (s.examDate || '');
+  if (key === '|') return p;
+  if (progCache && progKey === key) return progCache;
+  progKey = key;
+  return (progCache = { ...p, start: s.progStart || p.start, exam: s.examDate || p.exam, apply: s.examDate ? [] : p.apply });
+};
 
 export const lessons = () => loadData('lessons', []);
 export const forms = () => loadData('forms', {});
