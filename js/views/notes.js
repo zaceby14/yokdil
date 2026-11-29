@@ -1,7 +1,8 @@
 // Notlar: liste, ara, düzenle, sil, Karta çevir, Tamamlandı
 import * as store from '../store.js';
-import { h, toast, fmtTime } from '../util.js';
+import { h, toast, fmtTime, fmtDate } from '../util.js';
 import { quickNotes, parseLines, noteWords, addWords, saveNote } from '../notes.js';
+import { gMake, gRemove, G_STEPS } from '../gnotes.js';
 
 export default function render(root) {
   const q = h('input', { type: 'search', placeholder: 'Notlarda ara' });
@@ -38,11 +39,31 @@ function item(n, redraw) {
       h('div.qtext', n.text),
       h('div.row',
         h('button.btn.small' + (n.done ? '.primary' : ''), { onclick: () => { store.patch('notes', n.id, { done: !n.done }); redraw(); } }, n.done ? '✓ Tamamlandı' : 'Tamamlandı'),
-        h('button.btn.small', { onclick: () => toCard(lines) }, 'Karta çevir'),
+        n.gcard ? h('button.btn.small.primary', { title: 'Gramer kartından çıkar', onclick: () => { if (confirm('Gramer kartından çıkarılsın mı? (Not kalır)')) { gRemove(n.id); n = store.get('notes', n.id); view(); } } }, '✓ Gramer kartı')
+          : h('button.btn.small', { onclick: () => choose(lines) }, 'Karta çevir'),
         h('button.btn.small', { onclick: edit }, 'Düzenle'),
         n.ctx?.route && n.ctx.route !== '#/notlar' ? h('a.btn.small', { href: n.ctx.route }, 'Git') : null,
         h('button.icon-x.small', { 'aria-label': 'sil', onclick: () => { if (confirm('Not silinsin mi?')) { store.del('notes', n.id); redraw(); } } }, '×')),
+      n.gcard ? h('div.small.muted', `Gramer çalışmasının başında sorulur · sıradaki: ${fmtDate(n.gcard.due)}`) : null,
+      undoBox(),
       picker);
+  };
+  // Bu nottan yanlışlıkla eklenmiş kelime kartları → geri al
+  const undoBox = () => {
+    const txt = String(n.text || '').toLowerCase();
+    const cs = store.all('cards').filter(c => c.source === 'Not' && (c.createdAt || 0) >= (n.createdAt || 0) - 1000 && c.word && txt.includes(c.word) && !(c.reps > 0));
+    if (!cs.length) return null;
+    return h('div.small.row', h('span.grow.muted', `Bu nottan ${cs.length} kelime kartı: ${cs.map(c => c.word).slice(0, 5).join(', ')}`),
+      h('button.btn.small', { onclick: () => { cs.forEach(c => store.del('cards', c.id)); toast(`${cs.length} kelime kartı silindi`); view(); } }, 'Kelime kartlarını sil'));
+  };
+  const gramCtx = /^#\/(dersler|gramer|sorular|alistirma)/.test(n.ctx?.route || '') || /ders|gramer/i.test(n.ctx?.type || '');
+  const choose = lines => {
+    picker.innerHTML = '';
+    const g = h('button.btn.wide' + (gramCtx || !lines ? '.primary' : ''), { onclick: () => { gMake(n.id); n = store.get('notes', n.id); toast('Gramer kartı oldu · gramer çalışmasının başında sorulacak'); view(); } },
+      h('span', h('b', 'Gramer kartı'), h('br'), h('span.small', 'Kural notu · ' + G_STEPS.slice(0, 4).join('-') + ' gün arayla sorulur')));
+    const w = h('button.btn.wide' + (gramCtx || !lines ? '' : '.primary'), { onclick: () => toCard(lines) },
+      h('span', h('b', 'Kelime kartı'), h('br'), h('span.small', 'nottaki kelimeleri kelime tekrarına ekle')));
+    picker.append(h('div.col', g, w));
   };
   const picker = h('div.picker');
   const toCard = lines => {

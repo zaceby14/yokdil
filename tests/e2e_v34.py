@@ -1,0 +1,38 @@
+# v34: gramer notu → gramer kartı; günlük gramer başında sorulur; yanlış kelime kartı geri alınır
+import os
+from playwright.sync_api import sync_playwright
+BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v34'; os.makedirs(SH, exist_ok=True)
+fails, errors = [], []
+def check(c, m):
+    print(('ok   ' if c else 'FAIL ') + m)
+    if not c: fails.append(m)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, service_workers='block')
+    c.route(lambda u: not u.startswith(BASE), lambda r: r.abort())
+    pg = c.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.goto(BASE + '#/bugun'); pg.wait_for_selector('.hero', timeout=15000); pg.wait_for_timeout(600)
+    ev = pg.evaluate
+    ev("""import('./js/store.js').then(m => { m.setSetting('warmup', false);
+      m.put('notes', { id: 'qN1', kind: 'quick', createdAt: Date.now() - 5000, text: 'so + sıfat + that\\nsuch + (a) + isim + that = o kadar ... ki', ctx: { type: 'ders', label: 'Ders · so...that', route: '#/dersler/so-such-too-enough' } });
+      m.put('cards', { id: 'cBad', word: 'such', tr: 'isim', source: 'Not', state: 'new', createdAt: Date.now() }); })""")
+    pg.goto(BASE + '#/notlar'); pg.wait_for_timeout(800)
+    check(pg.locator('button:has-text("Kelime kartlarını sil")').count() == 1, 'nottan eklenmiş kelime kartı gösterildi (geri al)')
+    pg.click('button:has-text("Kelime kartlarını sil")'); pg.wait_for_timeout(300)
+    check(ev("import('./js/store.js').then(m => !m.get('cards', 'cBad'))"), 'yanlış kelime kartı silindi')
+    pg.click('button:has-text("Karta çevir")'); pg.wait_for_timeout(200)
+    check(pg.locator('.picker .btn.primary:has-text("Gramer kartı")').count() == 1, 'ders notunda varsayılan: Gramer kartı')
+    pg.screenshot(path=f'{SH}/secim.png', full_page=True)
+    pg.click('.picker button:has-text("Gramer kartı")'); pg.wait_for_timeout(300)
+    check(pg.locator('button:has-text("✓ Gramer kartı")').count() == 1, 'not gramer kartı oldu')
+    pg.goto(BASE + '#/gramer/gunluk'); pg.wait_for_timeout(1500)
+    check(pg.locator('.gnote-card').count() == 1 and 'so + sıfat + that' in pg.inner_text('.gnote-front'), 'günlük gramer başında gramer notu soruldu')
+    pg.click('button:has-text("Notu göster")'); pg.wait_for_timeout(200)
+    pg.screenshot(path=f'{SH}/gnot.png', full_page=True)
+    pg.click('button:has-text("Hatırladım")'); pg.wait_for_timeout(800)
+    check(pg.locator('.gnote-card').count() == 0 and pg.locator('.opt').count() >= 4, 'sonra sorular başladı')
+    due = ev("import('./js/store.js').then(m => m.get('notes', 'qN1').gcard.due)")
+    T = ev("import('./js/util.js').then(u => u.dayKey())")
+    check(due > T, f'sonraki tekrar ileri tarihte ({due})')
+    b.close()
+print('\nKonsol hataları:', len(errors), errors[:3]); print('Başarısız:', len(fails))

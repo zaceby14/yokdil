@@ -13,6 +13,7 @@ import { priorities } from '../priority.js';
 import { SEC_Q, SPEED_WEEK } from '../strategy.js';
 import { gItem, dItem, pItem, xItem, resolve } from '../qbank.js';
 import { getPack } from '../pack.js';
+import { gDue, gGrade, gFace } from '../gnotes.js';
 import { soruTabs, lessonLink, emptyData } from './hub.js';
 
 export default async function render(root, [mode, arg, arg2]) {
@@ -120,7 +121,31 @@ async function daily(root) {
     onEnd: (res, el) => { tick('gramer'); const t = adapter && tomorrowLine(adapter.sum); if (t) el.querySelector('.endcard')?.append(h('p.small.tomorrow', t)); }
   });
   // Isınma: setteki zayıf konuların kural kartı (yarım oturuma dönerken gösterilmez)
-  if (inProgress(sid)) go(); else warmGate(box, items.map(it => keyOf(it.info)), go);
+  if (inProgress(sid)) go(); else noteGate(box, () => warmGate(box, items.map(it => keyOf(it.info)), go));
+}
+
+// Gramer notların: vadesi gelenler (günde ≤3) — kuralı hatırla, çevir, işaretle
+export function noteGate(box, next) {
+  const due = gDue();
+  if (!due.length) return next();
+  let i = 0;
+  const show = () => {
+    box.innerHTML = '';
+    if (i >= due.length) return next();
+    const n = due[i], f = gFace(n);
+    const back = h('div.back.hidden.gnote-back', f.back);
+    const btns = h('div.row.hidden',
+      h('button.btn.grow', { onclick: () => { gGrade(n, false); i++; show(); } }, 'Hatırlamadım'),
+      h('button.btn.primary.grow', { onclick: () => { gGrade(n, true); i++; show(); } }, 'Hatırladım'));
+    const reveal = h('button.btn.wide', { onclick: () => { back.classList.remove('hidden'); btns.classList.remove('hidden'); reveal.remove(); } }, 'Notu göster');
+    box.append(h('section.card.gnote-card',
+      h('div.small.muted', `Gramer notun · ${i + 1}/${due.length}`),
+      h('div.fword.gnote-front', f.front),
+      h('p.small.muted', 'Kuralı aklından söyle, sonra notuna bak.'),
+      back, reveal, btns),
+      h('button.btn.small.ghost', { onclick: () => { i = due.length; show(); } }, 'Atla'));
+  };
+  show();
 }
 
 // "Bu set neden böyle?": konu başına soru sayısı, neden ve seviye (cevaplarına göre)

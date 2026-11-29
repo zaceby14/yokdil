@@ -1319,3 +1319,5 @@ details > summary { transition: color var(--t-fast) ease; }
   .toolstrip { flex-wrap: wrap; overflow-x: visible; }
   .swipe-hint { display: none; }
 }
+.gnote-front { font-size: 1.25rem; white-space: pre-line; }
+.gnote-back { white-space: pre-line; margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--accent, #6366f1); }
