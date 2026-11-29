@@ -1,25 +1,41 @@
 #!/usr/bin/env python3
-"""Kelime yıldızı: çıkmış soru paketindeki geçme sıklığından 1–5 yıldız üretir.
+"""Kelime yıldızı (v2): kelimeyi öğrenmenin sınava getirisine göre 1–5 yıldız.
+
+Yöntem (her sinyal ayrı sınav sayısıyla — belge sıklığı — sayılır, tekrar sayısıyla değil):
+  1. Sınanma: kısa şıklı boşluk/cloze sorusunda (kelime, phrasal, edat, bağlaç) doğru şık W_A, çeldirici W_D.
+     Şıkların çoğunda ortak olan kelime (zaman/fiilimsi sorusunun çerçevesi) ve kalıbın içindeki tek kelime sayılmaz.
+  2. Bağlam: uzun şıkta (tamamlama/çeviri) ya da metin/kökte geçme, log ölçekte ve az ağırlıkla.
+  3. Genelleme: ailesi (forms.json) ya da eş anlamlısı (syn) sınanmışsa pay; aynı türden kelimelerin ÖSYM'de
+     sınanma oranı; tools/osym_klasik.txt (ÖSYM'nin tipik kelime sorusu kelimeleri).
+  Dağıtım: 5★ = N5 kelime (önce ÖSYM'de doğru şık olanlar, sonra ÖSYM'de çeldirici olanlar), sonra puan dilimleri.
+  tools/basic_words.txt (A1–B1 temel kelime) ÖSYM'de doğru şık olmadıkça en çok 3★.
 
 Kullanım:
-  python3 tools/build_stars.py PAKET.json [--missing RAPOR.json] [--out data/stars.json]
+  python3 tools/build_stars.py PAKET.json [EK_PAKET.json ...] [--out data/stars.json] [--missing R.json] [--debug D.json]
 
 Paket yalnızca yol argümanıyla okunur; repoya (data/stars.json) SADECE kelime → yıldız yazılır,
-soru metni / sayım / sınav adı yazılmaz. --missing raporu repo dışına yazılmalıdır.
+soru metni / sayım / sınav adı yazılmaz. --missing ve --debug çıktıları repo dışına yazılmalıdır.
 """
-import argparse, json, re, sys
+import argparse, json, math, re, sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-W_KIND = {'yds': 1.0, 'yokdil-fen': 0.8, 'yayinevi': 0.3}
-OPT_BONUS = 1.0      # şıkta geçen kelimeye ek
-ANSWER_BONUS = 3.0   # kelime sorusunun doğru şıkkına ek
+OFFICIAL = {'yds', 'yokdil-fen'}
+W_KIND = {'yds': 1.0, 'yokdil-fen': 1.0, 'yayinevi': 0.35}  # sınav başına ağırlık
+TEST_TYPES = {'bosluk', 'cloze'}
+W_A, W_D = 10.0, 4.0     # kelime/kalıp sorusunun doğru şıkkı, çeldiricisi (sınav başına)
+W_C, H_P = 2.5, 0.5      # bağlam: W_C·log2(1 + uzun şıkta geçtiği sınav + H_P·yalnız metinde/kökte geçtiği sınav)
+F_FAM, F_SYN = 0.5, 0.3  # aile üyesi / eş anlamlısı sınanmışsa onun sınanma puanından pay
+GEN_MAX = 6.0            # bu paydan en çok (bir doğru şık kadar)
+P_KLASIK = 7.0           # tools/osym_klasik.txt: ÖSYM'nin tipik kelime sorusu kelimeleri
+W_FUT = 20.0             # gelecek sınav önceliği: aynı türden (tür, AWL, yayınevi listesi) kelimelerin ÖSYM'de sınanma oranı × bu
+N5 = 300                 # 5★ sayısı: yalnız ÖSYM'de sınanmış (ya da ailesi doğru şık olmuş) ya da yayınevinde çok sınanmış olanlar
+Q4, Q3, Q2 = 0.16, 0.24, 0.27  # 4★/3★/2★ payı (çekirdek listeye oranla); kalan 1★
+AMBIG = {'found', 'means', 'lead', 'present', 'object', 'content', 'bear', 'last', 'mean'}  # başka kelimenin çekimiyle / başka anlamla karışan yüzey: en çok 4★
 SEP = {'out', 'up', 'off', 'down', 'away', 'back', 'over', 'about'}  # araya nesne girebilen parçacıklar
 SEP_GAP = 3
 CORR_GAP = 12        # "either ... or" gibi ikili bağlaçlarda en fazla ara
-# Yüzdelik eşikler (geçen kelimeler içinde): ≥ P5 → 5★, ≥ P4 → 4★, ≥ P3 → 3★, gerisi 2★; hiç geçmeyen 1★
-P5, P4, P3 = 0.90, 0.70, 0.40
 TR_CHARS = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
 TOK = re.compile(r"[a-z]+(?:[-'’][a-z]+)*|[^\sa-z]")
 VOW = set('aeiou')
@@ -148,88 +164,208 @@ def patterns(core, verb):
     return surf, pats
 
 
-def scan(text, wgt, surf, pats, score, bonus=0.0, answer_lem=None):
+def hits(text, surf, pats):
+    """Metinde geçen çekirdek lemmalar (küme). Türkçe metin atlanır."""
     if not text or TR_CHARS.search(text):
-        return
+        return set()
     toks = tokens(text)
-    words = [t for t in toks if is_word(t)]
-    seen_here = set()
-    for t in words:
-        for lem in surf.get(t, ()):
-            score[lem] += wgt * (1 + bonus); seen_here.add(lem)
+    found = set()
+    for t in toks:
+        if is_word(t):
+            found |= surf.get(t, set())
     n = len(toks)
     first = defaultdict(list)
     for i, t in enumerate(toks): first[t].append(i)
     for lem, ps in pats.items():
-        hit = 0
+        if lem in found: continue
         for kind, d in ps:
+            ok = False
             if kind == 'seq':
                 L = len(d)
-                for i in first.get(d[0], ()):
-                    if tuple(toks[i:i + L]) == d: hit += 1
+                ok = any(tuple(toks[i:i + L]) == d for i in first.get(d[0], ()))
             elif kind == 'sep':
                 heads, part = d
                 for h in heads:
                     for i in first.get(h, ()):
                         for g in range(1, SEP_GAP + 1):  # g=0 zaten 'seq'
                             j = i + 1 + g
-                            if j >= n: break
-                            if not all(is_word(x) for x in toks[i + 1:j]): break
-                            if toks[j] == part: hit += 1; break
+                            if j >= n or not all(is_word(x) for x in toks[i + 1:j]): break
+                            if toks[j] == part: ok = True; break
+                        if ok: break
+                    if ok: break
             else:
                 a, b = d
                 for i in first.get(a[0], ()):
                     if tuple(toks[i:i + len(a)]) != a: continue
                     rest = toks[i + len(a): i + len(a) + CORR_GAP + len(b)]
-                    if any(tuple(rest[k:k + len(b)]) == b for k in range(len(rest))): hit += 1
-        if hit:
-            score[lem] += wgt * (1 + bonus) * hit; seen_here.add(lem)
-    if answer_lem is not None:
-        answer_lem |= seen_here
+                    if any(tuple(rest[k:k + len(b)]) == b for k in range(len(rest))): ok = True; break
+            if ok:
+                found.add(lem); break
+    return found
 
 
-def build(pack_path):
-    core, verb = load_core()
-    surf, pats = patterns(core, verb)
-    pack = json.load(open(pack_path, encoding='utf-8'))
-    score = defaultdict(float)
-    raw = defaultdict(float)  # çekirdek dışı aday kelimeler (rapor için)
-    caps = defaultdict(lambda: [0, 0])
-    for ex in pack.get('exams', []):
-        w = W_KIND.get(ex.get('kind'), 0.3)
-        texts = [(g.get('text') or '') for g in ex.get('groups', []) or []]
-        for q in ex.get('questions', []):
-            texts.append(q.get('q') or '')
-            opts = q.get('options') or []
-            for k, o in enumerate(opts):
-                texts.append(o or '')
-                scan(o, w, surf, pats, score, OPT_BONUS)
-                if q.get('topic') == 'kelime' and k == q.get('answer'):
-                    hit = set()
-                    scan(o, w, surf, pats, defaultdict(float), 0, hit)
-                    for lem in hit: score[lem] += w * ANSWER_BONUS
-            scan(q.get('q'), w, surf, pats, score)
-        for g in ex.get('groups', []) or []:
-            scan(g.get('text'), w, surf, pats, score)
-        for t in texts:
-            if not t or TR_CHARS.search(t): continue
-            for m in re.finditer(r"(^|[.?!]\s+|\S\s+)([A-Za-z][a-z]+)", t):
-                lw = m.group(2).lower()
-                caps[lw][0] += 1
-                if m.group(2)[0].isupper() and m.group(1).strip() not in ('', '.', '?', '!') and not m.group(1).strip().endswith(('.', '?', '!')): caps[lw][1] += 1
-                raw[lw] += w
-    return core, score, raw, caps, surf
+def longest(hs):
+    """Şıkta kalıp eşleştiyse içindeki tek kelimeler sınanmış sayılmaz ("in case" → case, "provided that" → provide sayılmaz)."""
+    inner = {t for m in hs if ' ' in m or '...' in m for t in m.replace('...', ' ').split()}
+    return {m for m in hs if ' ' in m or '...' in m or not ((infl(m) | ly(m)) & inner)}
 
 
-def stars_of(core, score):
-    vals = sorted(v for k, v in score.items() if k in core and v > 0)
-    def q(p): return vals[min(len(vals) - 1, int(p * len(vals)))] if vals else 0
-    t5, t4, t3 = q(P5), q(P4), q(P3)
-    out = {}
+def is_test_q(q):
+    """Boşluk/cloze sorusu, şıklar kısa (≤4 kelime): şıklar doğrudan sınanan kelime/kalıptır."""
+    opts = [o for o in (q.get('options') or []) if o]
+    if q.get('type') not in TEST_TYPES or len(opts) < 4:
+        return False
+    return all(sum(1 for t in tokens(o) if is_word(t)) <= 4 for o in opts)
+
+
+def evidence(packs, surf, pats):
+    """Her lemma için sinyal başına ağırlıklı belge sıklığı (kaç ayrı sınavda)."""
+    ev = defaultdict(lambda: defaultdict(float))  # lem → sinyal → Σ ağırlık
+    raw = defaultdict(float); caps = defaultdict(lambda: [0, 0])
+    seen_ids = set()
+    for pack in packs:
+        for ex in pack.get('exams', []):
+            if ex.get('id') in seen_ids: continue
+            seen_ids.add(ex.get('id'))
+            kind = ex.get('kind')
+            w = W_KIND.get(kind, W_KIND['yayinevi'])
+            off = kind in OFFICIAL
+            S = {s: set() for s in ('A', 'D', 'K', 'P')}
+            texts = [(g.get('text') or '') for g in ex.get('groups', []) or []]
+            for t in texts: S['P'] |= hits(t, surf, pats)
+            for q in ex.get('questions', []):
+                opts = q.get('options') or []
+                texts += [q.get('q') or ''] + [o or '' for o in opts]
+                S['P'] |= hits(q.get('q'), surf, pats)
+                if is_test_q(q):
+                    a = q.get('answer')
+                    oh = [longest(hits(o, surf, pats)) for o in opts]
+                    # Şıkların çoğunda ortak olan kelime sorunun çerçevesidir (zaman/fiilimsi sorusu), sınanan o değil
+                    frame = {m for m in set().union(*oh) if sum(m in h for h in oh) >= 3} if oh else set()
+                    for k, hs in enumerate(oh):
+                        S['A' if k == a else 'D'] |= hs - frame
+                        S['K'] |= hs & frame
+                else:
+                    for o in opts: S['K'] |= hits(o, surf, pats)
+            S['D'] -= S['A']; S['K'] -= S['A'] | S['D']; S['P'] -= S['A'] | S['D'] | S['K']
+            for s, ls in S.items():
+                for lem in ls:
+                    ev[lem][s] += w
+                    if off and s == 'A': ev[lem]['A_off'] += 1
+                    if off and s in 'AD': ev[lem]['T_off'] += 1
+            for t in texts:
+                if not t or TR_CHARS.search(t): continue
+                for m in re.finditer(r"(^|[.?!]\s+|\S\s+)([A-Za-z][a-z]+)", t):
+                    lw = m.group(2).lower()
+                    caps[lw][0] += 1
+                    if m.group(2)[0].isupper() and m.group(1).strip() not in ('', '.', '?', '!') and not m.group(1).strip().endswith(('.', '?', '!')): caps[lw][1] += 1
+                    raw[lw] += w
+    return ev, raw, caps
+
+
+def load_meta():
+    """lemma → (etiketler, tür), komşular: aile (forms.json) ve eş anlam (words.json / seed syn)."""
+    norm = lambda s: re.sub(r'\s+', ' ', str(s or '').strip().lower().replace('’', "'"))
+    words = json.load(open(ROOT / 'data/words.json', encoding='utf-8'))
+    forms = json.load(open(ROOT / 'data/forms.json', encoding='utf-8'))
+    seed = json.load(open(ROOT / 'data/seed-user.json', encoding='utf-8'))
+    meta = {}
+    fam, syn = defaultdict(set), defaultdict(set)
+    for x in words:
+        k = norm(x.get('word'))
+        meta[k] = (set(x.get('tags') or []), x.get('pos') or '')
+        for s in x.get('syn') or []:
+            s = norm(s)
+            if s and s != k: syn[k].add(s); syn[s].add(k)
+    for c in seed.get('cards', []):
+        k = norm(c.get('word'))
+        for s in c.get('syn') or []:
+            s = norm(s)
+            if s and s != k: syn[k].add(s); syn[s].add(k)
+    for k, v in forms.items():
+        grp = {norm(k)} | {norm(m.get('w')) for m in v.get('family', []) or [] if m.get('w')}
+        for a in grp:
+            fam[a] |= grp - {a}
+    return meta, fam, syn
+
+
+def load_list(name):
+    p = ROOT / 'tools' / name
+    if not p.exists(): return set()
+    return {l.strip().lower() for l in p.read_text(encoding='utf-8').splitlines() if l.strip() and not l.startswith('#')}
+
+
+def pos_of(k, meta):
+    tags, pos = meta.get(k, (set(), ''))
+    if pos: return {'conj': 'bag', 'prep': 'bag', 'phr': 'phr'}.get(pos, pos)
+    if ' ' in k: return 'phr'
+    for suf, p in (('ly', 'adv'), ('tion', 'n'), ('sion', 'n'), ('ment', 'n'), ('ity', 'n'), ('ness', 'n'), ('ance', 'n'), ('ence', 'n'),
+                   ('ive', 'adj'), ('ous', 'adj'), ('able', 'adj'), ('ible', 'adj'), ('al', 'adj'), ('ic', 'adj'), ('ant', 'adj'), ('ent', 'adj'),
+                   ('ate', 'v'), ('ize', 'v'), ('ise', 'v'), ('ify', 'v'), ('en', 'v')):
+        if k.endswith(suf) and len(k) > len(suf) + 3: return p
+    return 'x'
+
+
+def cell_of(k, meta):
+    tags = meta.get(k, (set(), ''))[0]
+    return (pos_of(k, meta), 'awl' in tags, bool(tags & {'remzi', 'zafer'}))
+
+
+def future_rates(core, ev, meta, basic, a=10.0):
+    """Hücre (tür, AWL, yayınevi listesi) başına ÖSYM'de sınanma oranı (düzleştirilmiş): görülmemiş kelimenin gelecek şansı."""
+    n, t = defaultdict(int), defaultdict(int)
     for k in core:
-        v = score.get(k, 0)
-        out[k] = 1 if v <= 0 else 5 if v >= t5 else 4 if v >= t4 else 3 if v >= t3 else 2
-    return out, (t3, t4, t5)
+        if k in basic: continue
+        c = cell_of(k, meta); n[c] += 1; t[c] += bool(ev.get(k, {}).get('T_off'))
+    base = sum(t.values()) / max(1, sum(n.values()))
+    return {c: (t[c] + a * base) / (n[c] + a) for c in n}
+
+
+def scores(core, ev, meta, fam, syn, basic, klasik):
+    log2 = lambda x: math.log2(1 + x)
+    fut = future_rates(core, ev, meta, basic)
+    test = {k: W_A * ev[k]['A'] + W_D * ev[k]['D'] for k in core if k in ev}
+    out, parts = {}, {}
+    for k in core:
+        e = ev.get(k, {})
+        t = test.get(k, 0.0)
+        ctx = W_C * log2(e.get('K', 0) + H_P * e.get('P', 0))
+        nb_f = max((test.get(m, 0) for m in fam.get(k, ())), default=0)
+        nb_s = max((test.get(m, 0) for m in syn.get(k, ())), default=0)
+        gen = min(GEN_MAX, max(F_FAM * nb_f, F_SYN * nb_s))
+        tags, pos = meta.get(k, (set(), ''))
+        pri = (W_FUT * fut.get(cell_of(k, meta), 0) + (P_KLASIK if k in klasik else 0)) if k not in basic else 0
+        out[k] = t + ctx + gen + pri
+        parts[k] = (round(t, 1), round(ctx, 1), round(gen, 1), round(pri, 1))
+    return out, parts, test
+
+
+def stars_of(core, sc, ev, test, fam, syn, basic):
+    """Sırayla dağıt: 5★ = N5 kelime (önce ÖSYM'de doğru şık olanlar, sonra ÖSYM'de çeldirici olanlardan en yüksek puanlılar);
+    4★/3★/2★ = puana göre sonraki dilimler; kalan 1★. Temel kelime (doğru şık olmadıkça) en çok 3★, çok anlamlı yüzey en çok 4★."""
+    n = len(core)
+    quota = {5: N5, 4: round(Q4 * n), 3: round(Q3 * n), 2: round(Q2 * n)}
+    def cap(k):
+        e = ev.get(k, {})
+        if k in basic and not e.get('A_off'): return 3
+        if k in AMBIG: return 4
+        return 5 if e.get('T_off') or test.get(k, 0) >= W_A else 4
+    # ÖSYM'de doğru şık olmuş kelimeler 5★ sırasında öne geçer; sonra puan
+    order = sorted(core, key=lambda k: (-sc[k], k))
+    order = [k for k in order if ev.get(k, {}).get('A_off')] + [k for k in order if not ev.get(k, {}).get('A_off')]
+    out = {}
+    left = list(order)
+    for s in (5, 4, 3, 2):
+        if s == 4: left.sort(key=lambda k: (-sc[k], k))
+        nxt, got = [], 0
+        for k in left:
+            if got < quota[s] and cap(k) >= s and sc[k] > 0:
+                out[k] = s; got += 1
+            else:
+                nxt.append(k)
+        left = nxt
+    for k in left: out[k] = 1
+    return out
 
 
 def base_of(w, known):
@@ -241,22 +377,37 @@ def base_of(w, known):
     return w
 
 
+METHOD = ('Kelimenin sınava getirisi: en çok çıkmış ÖSYM YDS/YÖKDİL kelime, kalıp ve bağlaç sorularında doğru şık ya da çeldirici olmak sayılır; '
+          'ailesi ya da eş anlamlısı sorulan ve ÖSYM\'nin sık sorduğu türden akademik kelimeler de puan alır. '
+          'Okuma parçasında geçmek az etkiler; soil, water gibi temel kelimeler en çok 3 yıldız alır.')
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('pack')
+    ap.add_argument('packs', nargs='+', help='paket.json (ve varsa ek özel paketler)')
     ap.add_argument('--out', default=str(ROOT / 'data/stars.json'))
     ap.add_argument('--missing')
+    ap.add_argument('--debug', help='lemma başına sinyal dökümü (repo DIŞINA yazın)')
     a = ap.parse_args()
-    core, score, raw, caps, surf = build(a.pack)
-    stars, (t3, t4, t5) = stars_of(core, score)
+    core, verb = load_core()
+    surf, pats = patterns(core, verb)
+    packs = [json.load(open(p, encoding='utf-8')) for p in a.packs]
+    ev, raw, caps = evidence(packs, surf, pats)
+    meta, fam, syn = load_meta()
+    basic = load_list('basic_words.txt')
+    klasik = load_list('osym_klasik.txt')
+    sc, parts, test = scores(core, ev, meta, fam, syn, basic, klasik)
+    stars = stars_of(core, sc, ev, test, fam, syn, basic)
     dist = {s: sum(1 for v in stars.values() if v == s) for s in range(1, 6)}
-    method = ('Çıkmış ÖSYM YDS (ağırlık 1), YÖKDİL Fen (0,8) ve yayınevi (0,3) sorularında geçme sıklığı; '
-              'şıkta geçen +1, kelime sorusunun doğru şıkkı +3. Geçenler içinde yüzdelik: '
-              f'%{int(P5*100)}+ → 5, %{int(P4*100)}–{int(P5*100)} → 4, %{int(P3*100)}–{int(P4*100)} → 3, gerisi 2; hiç geçmeyen 1.')
-    Path(a.out).write_text(json.dumps({'v': 1, 'method': method, 'words': dict(sorted(stars.items()))}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print('dağılım', dist, 'eşik (puan) 3★≥%.1f 4★≥%.1f 5★≥%.1f' % (t3, t4, t5))
+    Path(a.out).write_text(json.dumps({'v': 2, 'method': METHOD, 'words': dict(sorted(stars.items()))}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    print('dağılım', dist, 'alt puan', {x: round(min(sc[k] for k in core if stars[k] == x), 1) for x in range(1, 6)})
+    if a.debug:
+        rows = {k: {'s': stars[k], 'puan': round(sc[k], 1), 'parca': parts[k], 'ev': {s: round(v, 2) for s, v in ev.get(k, {}).items()},
+                    'temel': k in basic} for k in core}
+        Path(a.debug).write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
     if a.missing:
         # Çekirdek dışı sık kelimeler: çekirdekteki herhangi bir lemmanın yüzey biçimi değil, özel isim değil
+        t4 = sorted(raw.values())[int(0.97 * len(raw))] if raw else 0
         known_surf = set(surf)
         grp = defaultdict(float)
         for w, v in raw.items():
@@ -266,10 +417,9 @@ def main():
             b = base_of(w, raw)
             if b in core or b in COMMON or not (len(b) >= 8 or (len(b) >= 6 and ACAD.search(b))): continue
             grp[b] += v
-        miss = sorted(((w, v) for w, v in grp.items() if v >= t4 and w not in core and w not in known_surf and w not in COMMON), key=lambda x: -x[1])
-        rep = {'not': 'Kaba süzgeç (uzun ya da Latince ekli, özel isim değil). Çekirdek listede olmayan, korpusta 4★ eşiği (puan ≥ %.1f) üstünde geçen kelimeler. Sayım = ağırlıklı geçme (YDS 1, YÖKDİL 0,8, yayınevi 0,3).' % t4,
-               'esik4': round(t4, 2), 'esik5': round(t5, 2),
-               'kelimeler': [{'w': w, 'puan': round(v, 1), 'yildiz': 5 if v >= t5 else 4} for w, v in miss]}
+        miss = sorted(((w, v) for w, v in grp.items() if v >= t4 and w not in core and w not in known_surf), key=lambda x: -x[1])
+        rep = {'not': 'Kaba süzgeç (uzun ya da Latince ekli, özel isim değil). Çekirdek listede olmayan, korpusta en sık %3 içinde geçen kelimeler. Sayım = ağırlıklı geçme.',
+               'kelimeler': [{'w': w, 'puan': round(v, 1)} for w, v in miss]}
         Path(a.missing).write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding='utf-8')
         print('eksik rapor:', len(miss), 'kelime →', a.missing)
     return 0

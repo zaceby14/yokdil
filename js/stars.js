@@ -2,7 +2,7 @@
 import { loadData } from './data.js';
 import { h, toast, lemmas } from './util.js';
 
-export const STAR_TIP = 'Sınavda ne sık çıktığı (çıkmış YDS/YÖKDİL sorularına göre; 5 = çok sık)';
+export const STAR_TIP = 'Sınav için önemi (çıkmış YDS/YÖKDİL kelime ve bağlaç sorularına göre; 5 = mutlaka bil)';
 let map = null;
 let loading = null;
 

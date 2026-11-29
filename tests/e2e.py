@@ -1507,7 +1507,7 @@ with sync_playwright() as p:
     check(rowh < 34, f'yıldız satırı tek satır ({rowh:.0f}px)')
     shot('v8-kart-on')
     st0.click(); page.wait_for_timeout(250)
-    check('Sınavda ne sık çıktığı' in page.locator('#toast').inner_text() and page.locator('.back.hidden').count() == 1, 'yıldıza dokun → kısa açıklama; kart açılmadı')
+    check('Sınav için önemi' in page.locator('#toast').inner_text() and page.locator('.back.hidden').count() == 1, 'yıldıza dokun → kısa açıklama; kart açılmadı')
     shot('v8-kart-aciklama')
     page.click('button:has-text("Göster")'); page.wait_for_timeout(200)
     check(page.locator('.back .stars').count() == 0, 'arka yüzde ek yıldız yok (kalabalık değil)')
@@ -1569,7 +1569,7 @@ with sync_playwright() as p:
     check(page.locator('#wordSheet:not(.hidden) .stars').count() == 1 and int(page.locator('#wordSheet .stars').get_attribute('data-n')) == star(twt), f'okuma kelime panelinde yıldız ({twt} → {star(twt)}★)')
     shot('v8-okuma-panel')
     page.locator('#wordSheet .stars').click(); page.wait_for_timeout(200)
-    check('Sınavda ne sık çıktığı' in page.locator('#toast').inner_text() and page.locator('#wordSheet:not(.hidden)').count() == 1, 'panelde yıldıza dokun → açıklama, panel açık kalır')
+    check('Sınav için önemi' in page.locator('#toast').inner_text() and page.locator('#wordSheet:not(.hidden)').count() == 1, 'panelde yıldıza dokun → açıklama, panel açık kalır')
     # Eksikler: 5★ satırı
     top5 = [w for w in WORDS if (star(w['word']) or 0) >= 4]
     go('eksikler', 700)
