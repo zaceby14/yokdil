@@ -1226,7 +1226,7 @@
     "topic": "edat-esdizim",
     "type": "bosluk",
     "level": 3,
-    "q": "Although electric cars have improved rapidly in recent years, in terms ---- energy density petrol is still far ahead of even the most advanced batteries.",
+    "q": "Although electric cars have improved rapidly in recent years, in terms ---- energy density, petrol is still far ahead of even the most advanced batteries.",
     "options": [
       "with",
       "of",
@@ -3058,7 +3058,7 @@
     "explain": "Gelecekteki bir ana ('next year') kadar sürmüş bir yolculuk var. Bu 'will have travelled' ile anlatılır.",
     "tip": "Gelecekteki an + 'for + süre' → will have + üçüncü hal.",
     "hint": "\"next year\" ve \"for six years\" birlikte: hangi perfect?",
-    "anlam": "Uzay sondası gelecek yıl sonunda Jüpiter'e ulaştığında yaklaşık altı yıldır yolda olacak ve iki milyar kilometreden fazla yol kat etmiş olacak.",
+    "anlam": "Uzay sondası gelecek yıl nihayet Jüpiter'e ulaştığında yaklaşık altı yıldır yolda olacak ve iki milyar kilometreden fazla yol kat etmiş olacak.",
     "why": [
       "'has travelled' bugüne bağlanır; referans gelecek yıl.",
       "",
@@ -4384,7 +4384,7 @@
     "explain": "Karşılaştırılan şey 'the cost' (tekil). Tekrarlamamak için 'that of' (-ninki) kullanılır.",
     "tip": "Karşılaştırmada tekil → that of; çoğul → those of.",
     "hint": "\"the cost\" tekil mi çoğul mu?",
-    "anlam": "Yeni geri dönüşüm yöntemi daha az enerji gerektirse de ekipmanı daha pahalı olduğu için toplam maliyeti geleneksel süreçinkine benzer.",
+    "anlam": "Yeni geri dönüşüm yöntemi daha az enerji gerektirse de ekipmanı daha pahalı olduğu için toplam maliyeti geleneksel sürecinkine benzer.",
     "why": [
       "'those' çoğul isim yerine geçer; 'cost' tekil.",
       "'this' bu kalıpta kullanılmaz.",
@@ -4748,7 +4748,7 @@
     "explain": "Olumsuz cümlede 'de / da' anlamı cümle sonunda 'either' ile verilir.",
     "tip": "Olumsuz cümle sonunda → either; olumlu cümle sonunda → too.",
     "hint": "Olumsuz cümlenin sonunda \"de\" anlamı?",
-    "anlam": "Son test sırasında ana motor bir yakıt sızıntısı yüzünden çalışmadı, yedek sistem de çalışmadı; bu yüzden fırlatma ertelenmek zorunda kalındı.",
+    "anlam": "Son test sırasında ana motor bir yakıt sızıntısı yüzünden çalışmadı, yedek sistem de çalışmadı; bu yüzden fırlatmanın ertelenmesi gerekti.",
     "why": [
       "'neither' olumsuz fiille birlikte kullanılmaz; çift olumsuz olur.",
       "'too' olumlu cümlelerde kullanılır; burada fiil olumsuz.",
@@ -5024,23 +5024,23 @@
     "level": 3,
     "q": "Before the main experiment began, both samples were tested in an independent laboratory, and ---- of them was found to be contaminated, so both could be used.",
     "options": [
-      "Neither",
-      "Either",
-      "None",
-      "Both",
-      "All"
+      "neither",
+      "either",
+      "none",
+      "both",
+      "all"
     ],
     "answer": 0,
-    "explain": "İki şeyden söz ediliyor ve ikisi de temiz ('both could be used'). İki şey için 'hiçbiri' anlamı 'Neither' ile verilir.",
+    "explain": "İki şeyden söz ediliyor ve ikisi de temiz ('both could be used'). İki şey için 'hiçbiri' anlamı 'neither' ile verilir.",
     "tip": "İki şey → neither / either / both; ikiden fazla → none / any / all.",
-    "hint": "\"two samples\" ve \"so both could be used\".",
+    "hint": "\"both samples\" ve \"so both could be used\".",
     "anlam": "Ana deney başlamadan önce her iki örnek de bağımsız bir laboratuvarda test edildi ve hiçbirinin kirlenmiş olmadığı görüldü; bu yüzden ikisi de kullanılabildi.",
     "why": [
       "",
-      "'Either' 'herhangi biri' demektir; 'biri kirlendi' anlamı ikisinin kullanılmasıyla çelişir.",
-      "'None' ikiden fazla şey için kullanılır; burada iki örnek var.",
-      "'Both' 'ikisi de kirlendi' anlamı verir; ikisi de kullanılabildi.",
-      "'All' ikiden fazla şey için kullanılır."
+      "'either' 'herhangi biri' demektir; 'biri kirlendi' anlamı ikisinin kullanılmasıyla çelişir.",
+      "'none' ikiden fazla şey için kullanılır; burada iki örnek var.",
+      "'both' 'ikisi de kirlendi' anlamı verir; ikisi de kullanılabildi.",
+      "'all' ikiden fazla şey için kullanılır."
     ]
   },
   {
@@ -5502,7 +5502,7 @@
     "explain": "Köprü zarar gören taraf ve bu zarar kapanıştan önce olmuş. Önce olan edilgen eylem 'Having been damaged'.",
     "tip": "Önce olan edilgen eylem → Having been + üçüncü hal.",
     "hint": "Köprü önce mi hasar gördü? Hasar veren mi gören mi?",
-    "anlam": "Altmış yılı aşkın süre yoğun trafik ve tuzlu su tarafından hasar görmüş olan nehir üzerindeki eski çelik köprü sonunda geçen ilkbaharda bütün araçlara kapatılmak zorunda kalındı.",
+    "anlam": "Altmış yılı aşkın süre yoğun trafik ve tuzlu su tarafından hasar görmüş olan nehir üzerindeki eski çelik köprü sonunda geçen ilkbaharda bütün araçlara kapatılmak zorunda kaldı.",
     "why": [
       "'Having damaged' etkendir; köprü zarar veren değil.",
       "'Damaging' etkendir; köprü bir şeye zarar vermiyor.",
@@ -6305,13 +6305,13 @@
       "they"
     ],
     "answer": 0,
-    "explain": "Gönderme yapılan 'sediment' sayılamayan ve tekil bir isim; fiil de tekil ('is'). Bu yüzden 'Much of it'.",
+    "explain": "Gönderme yapılan 'sand and mud' (kum ve çamur) sayılamayan isimlerdir ve tek bir yığın gibi düşünülür; fiil de tekil ('is'). Bu yüzden 'Much of it'.",
     "tip": "much of + it (sayılamayan); many of + them (sayılabilen).",
-    "hint": "\"sediment\" sayılabilir mi?",
+    "hint": "\"sand and mud\" sayılabilir mi? Fiil \"is\" tekil.",
     "anlam": "Nil gibi büyük nehirler dağlardan çok büyük miktarlarda kum ve çamur taşır. Bunun büyük kısmı nehrin yavaşlayıp denizle buluştuğu yerde birikir.",
     "why": [
       "",
-      "'them' çoğuldur; 'sediment' tekil ve sayılamaz.",
+      "'them' çoğuldur; 'sand' ve 'mud' sayılamaz; fiil de tekil ('is').",
       "'those' çoğuldur.",
       "'these' çoğuldur.",
       "'they' özne halidir ve edattan sonra gelmez."
@@ -6596,7 +6596,7 @@
     "hint": "Boşluktan sonra nesne yok: geçişsiz fiil mi?",
     "anlam": "Sismik etkinlik haritaları, depremlerin çoğunun yer kabuğunun büyük bloklarının birbirine dayandığı tektonik levhaların kenarları boyunca meydana geldiğini gösteriyor.",
     "why": [
-      "'emerge from' ardından kaynak ister; burada 'from' sonrası yok, 'most often along' geliyor.",
+      "'emerge from' ardından kaynak ister; burada 'from'dan sonra kaynak değil 'along' geliyor.",
       "'result in' ardından sonuç ister; burada nesne yok.",
       "'consist' 'of' ister ve anlamı uymaz.",
       "",
@@ -14525,7 +14525,7 @@
     "options": [
       "such strong",
       "too strongly",
-      "strong enough",
+      "as strongly",
       "so strongly",
       "enough strongly"
     ],
@@ -14537,7 +14537,7 @@
     "why": [
       "'such strong' yanlıştır; 'such' isim ister.",
       "'too strongly that' yanlıştır.",
-      "'strong enough that' yanlıştır; 'enough' 'to' ister.",
+      "'as strongly that' yanlıştır; 'as' karşılaştırmada ikinci bir 'as' ister, 'that' almaz.",
       "",
       "'enough strongly' yanlış sıradır."
     ]
@@ -16369,23 +16369,23 @@
     "level": 3,
     "q": "Doctors warn that ---- exposure to loud noise, even at moderate levels in factories or concerts, can cause permanent hearing loss over the years.",
     "options": [
-      "Trivial",
-      "Reluctant",
-      "Redundant",
-      "Prolonged",
-      "Habitable"
+      "trivial",
+      "reluctant",
+      "redundant",
+      "prolonged",
+      "habitable"
     ],
     "answer": 3,
-    "explain": "Kalıcı hasar uzun süreli maruz kalmadan gelir. 'Prolonged' (uzun süreli) doğrudur.",
+    "explain": "Kalıcı hasar uzun süreli maruz kalmadan gelir. 'prolonged' (uzun süreli) doğrudur.",
     "tip": "prolonged exposure / use / drought = uzun süreli ...",
     "hint": "Orta düzey ses nasıl olursa kalıcı hasar yapar?",
     "anlam": "Doktorlar, fabrikalarda ya da konserlerde orta düzeyde bile olsa yüksek sese uzun süre maruz kalmanın yıllar içinde kalıcı işitme kaybına yol açabileceği konusunda uyarıyor.",
     "why": [
-      "'Trivial' 'önemsiz' demektir; kalıcı hasarla çelişir.",
-      "'Reluctant' 'isteksiz' demektir; anlam uymuyor.",
-      "'Redundant' 'gereksiz' demektir; anlam uymuyor.",
+      "'trivial' 'önemsiz' demektir; kalıcı hasarla çelişir.",
+      "'reluctant' 'isteksiz' demektir; anlam uymuyor.",
+      "'redundant' 'gereksiz' demektir; anlam uymuyor.",
       "",
-      "'Habitable' 'yaşanabilir' demektir; anlam uymuyor."
+      "'habitable' 'yaşanabilir' demektir; anlam uymuyor."
     ]
   },
   {

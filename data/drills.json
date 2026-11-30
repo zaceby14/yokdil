@@ -1868,7 +1868,7 @@
   {
     "id": "d024",
     "type": "cumle-tamamlama",
-    "stem": "The industrial production of ammonia has greatly increased the amount of food that farmers can grow; ----.",
+    "stem": "The industrial production of ammonia, which is used to make fertilisers, has greatly increased the amount of food that farmers can grow; ----.",
     "items": [
       {
         "q": "Cümleyi en uygun şekilde tamamlayan ifadeyi seçin.",
@@ -1881,15 +1881,15 @@
         ],
         "answer": 3,
         "why": [
-          "Sonuç ilişkisi kökle çelişir.",
+          "Kök amonyağın gübre yapımında kullanıldığını söylüyor; 'farmers stopped using fertilisers' bununla çelişir ve sonuç olamaz.",
           "'in other words' aynı fikri yeniden söyler; bu şık başka bilgi.",
-          "Kökle çelişir ve sonuç ilişkisi kurulamaz.",
+          "Kökte gübre üretiminin gıdayı artırdığı söyleniyor; 'without any fertiliser' bununla çelişir.",
           "",
           "Örnek kökü örneklemiyor; zaman da uyumsuz."
         ],
         "explain": "Kök bir yarar söylüyor; doğru şık 'however' ile bir bedel ekliyor.",
         "tip": "Yarar ; however + bedel.",
-        "anlam": "Amonyağın endüstriyel üretimi çiftçilerin yetiştirebildiği gıda miktarını büyük ölçüde artırdı; ancak süreç aynı zamanda dünya enerji arzının önemli bir kısmını tüketiyor."
+        "anlam": "Gübre yapımında kullanılan amonyağın endüstriyel üretimi çiftçilerin yetiştirebildiği gıda miktarını büyük ölçüde artırdı; ancak süreç aynı zamanda dünya enerji arzının önemli bir kısmını tüketiyor."
       }
     ],
     "topic": "kimya",
@@ -2024,7 +2024,7 @@
         "q": "Cümleyi en uygun şekilde tamamlayan ifadeyi seçin.",
         "options": [
           "so that electricity companies could sell more energy to their customers at night",
-          "whereas copper wires have been used for more than a century",
+          "after they had replaced copper wires in most of the city networks in Europe",
           "unless they had been discovered by a physicist working with very cold mercury in 1911",
           "because they waste a great deal of energy as heat when current flows through them",
           "since they work only when they are kept at extremely low temperatures"
@@ -2032,7 +2032,7 @@
         "answer": 4,
         "why": [
           "Amaç ilişkisi anlamsız.",
-          "Karşılaştırma kullanılmama nedenini vermiyor.",
+          "Kökle çelişir: 'not yet used' diyor; 'after they had replaced copper wires' ise çoktan kullanıldıklarını söyler.",
           "Koşul + 'had been' anlamsız.",
           "Kökle çelişir: kayıpsız akım taşıdıkları söyleniyor.",
           ""
