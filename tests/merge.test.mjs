@@ -1148,3 +1148,17 @@ console.log(`\n${n} test geçti`);
   if (ST.get('mistakes', 'xk1').due === '2099-01-01') throw new Error('ek yanlış cevap yanlışı yarına almalı');
   console.log('ok sorular: bölümler, etiket, eski rotalar, ek set, ek hata');
 }
+
+// v54: karıştırılan çiftler (cause/cease) aynı güne düşmesin
+{
+  const SP = await import('../js/spread.js');
+  const conf = new Map([['cause', ['cease']], ['cease', ['cause']]]);
+  const c = [{ word: 'cause', tr: 'neden olmak' }, { word: 'cease', tr: 'durmak' }, { word: 'deplete', tr: 'tüketmek' }];
+  const p = SP.spreadPick(c, 2, [], undefined, conf).map(x => x.word);
+  if (p.join() !== 'cause,deplete') throw new Error('karıştırılan çift ayrılmalı ' + p);
+  const fs = await import('fs');
+  const d = JSON.parse(fs.readFileSync(new URL('../data/confusables.json', import.meta.url)));
+  const W = new Set(JSON.parse(fs.readFileSync(new URL('../data/words.json', import.meta.url))).map(w => w.word.toLowerCase()));
+  if (!(d.pairs.length >= 50 && d.pairs.every(([a, b]) => W.has(a) && W.has(b) && a !== b))) throw new Error('çiftler kelime listesinde olmalı');
+  console.log('ok karıştırılan çiftler: ayrı günler, veri geçerli');
+}

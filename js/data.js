@@ -19,6 +19,15 @@ export function loadData(name, fallback) {
 }
 
 export const words = () => loadData('words', []);
+// Karıştırılan çiftler → Map(kelime → [eşleri])
+let confMap = null;
+export async function confusables() {
+  if (confMap) return confMap;
+  const d = await loadData('confusables', { pairs: [] });
+  const m = new Map();
+  for (const [a, b] of d.pairs || []) { m.set(a, [...(m.get(a) || []), b]); m.set(b, [...(m.get(b) || []), a]); }
+  return (confMap = m);
+}
 export const grammar = () => loadData('grammar', []);
 export const passages = () => loadData('passages', []);
 export const drills = () => loadData('drills', []);

@@ -1345,3 +1345,4 @@ body.qmode div:not(.answered) > .q .w.weak, body.qmode div:not(.answered) > .ste
 .card.link.ek-link { display: block; margin-top: var(--s3, 12px); }
 .qhead .chip.qsec { max-width: 100%; white-space: normal; text-align: right; }
 .ek-btn.ek-small { margin: 0 0 var(--s3, 12px); }
+.conf-box { margin-top:6px; padding:6px 10px; border-radius:10px; background: color-mix(in srgb, #f5b301 14%, transparent); font-size:.92rem; }

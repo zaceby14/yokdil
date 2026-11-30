@@ -1,7 +1,7 @@
 // SM-2 türevi aralıklı tekrar. Durumlar: new, learning, review, relearn
 import { spreadPick } from './spread.js';
 import * as store from './store.js';
-import { words } from './data.js';
+import { words, confusables } from './data.js';
 import { endOfToday, dayKey, DAY, addDays, dayStart, parseDay } from './util.js';
 import { newLimit, bumpDay, dayRec, tick, FINAL } from './plan.js';
 import { isGraduated, weeklyChecks, counts, STUDY_STATES } from './vocab.js';
@@ -145,7 +145,7 @@ export async function newQueue() {
     // Anlamca yakın kelimeler aynı güne (ve son 3 günün kelimelerine) düşmesin
     const need = left - q.length, from = addDays(dayKey(), -3);
     const recent = [...q.map(x => x.card), ...store.all('cards').filter(c => c.intro && c.intro >= from)];
-    for (const w of spreadPick(core.slice(0, need * 8), need, recent)) q.push({ word: w });
+    for (const w of spreadPick(core.slice(0, need * 8), need, recent, undefined, await confusables())) q.push({ word: w });
   }
   return q;
 }

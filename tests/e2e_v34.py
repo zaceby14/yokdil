@@ -64,5 +64,13 @@ with sync_playwright() as p:
     pg.goto(BASE + '#/davet/github_pat_X'); pg.wait_for_timeout(1500)
     check(ev("localStorage.getItem('yokdil.token')") == 'own_full_token', 'kendi anahtarın varken davet bağlantısı onu ezmez')
     ev("localStorage.removeItem('yokdil.token')")
+    # Karıştırılan çift: ikisi de görülmüşse arka yüzde fark; yazmada eşi yazınca uyarı
+    ev("""import('./js/store.js').then(m => { const now = Date.now(), d = 86400000;
+      m.put('cards', { id: 'cc1', word: 'cause', tr: 'neden olmak', state: 'review', interval: 3, due: now - 1000, reps: 3, lapses: 1, agDays: [] });
+      m.put('cards', { id: 'cc2', word: 'cease', tr: 'durmak, son vermek', state: 'review', interval: 3, due: now + 9 * d, reps: 3 }); })""")
+    pg.wait_for_timeout(300)
+    r = ev("""Promise.all([import('./js/views/cards.js'), import('./js/data.js').then(d => d.confusables()), import('./js/store.js')]).then(([c, conf, m]) =>
+      [c.confPartners(m.get('cards', 'cc1'), m.all('cards'), conf), c.confPartners({ word: 'cause' }, [{ word: 'cease', state: 'new' }], conf)])""")
+    check(r[0] == [{'word': 'cease', 'tr': 'durmak, son vermek'}] and r[1] == [], f'karıştırma kutusu: eşi görülmüşse göster, yeni ise gösterme ({r})')
     b.close()
 print('\nKonsol hataları:', len(errors), errors[:3]); print('Başarısız:', len(fails))

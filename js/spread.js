@@ -8,9 +8,10 @@ export function trKeys(tr) {
     .filter(Boolean).map(w => w.replace(/[^a-zçğıöşü]/g, '').slice(0, 5)).filter(w => w.length >= 4));
 }
 const info = x => { const w = x.card || (x.word && typeof x.word === 'object' ? x.word : x); return { w: low(w.word), syn: new Set((w.syn || []).map(low)), tags: (w.tags || []).filter(t => GROUP_TAGS.has(t)), tr: trKeys(w.tr) }; };
-export function similar(a, b) {
+export function similar(a, b, conf = null) {
   const A = a.w !== undefined ? a : info(a), B = b.w !== undefined ? b : info(b);
   if (!A.w || !B.w || A.w === B.w) return false;
+  if (conf?.get(A.w)?.includes(B.w)) return true; // yazılışı benzer (cause/cease)
   if (A.syn.has(B.w) || B.syn.has(A.w)) return true;
   for (const s of A.syn) if (B.syn.has(s)) return true;
   if (A.tags.some(t => B.tags.includes(t))) return true;
@@ -19,12 +20,12 @@ export function similar(a, b) {
 }
 // Saf: adaylardan n tane seç; seçilenlere ve son günlerin kelimelerine (recent) benzeyenleri atla; yetmezse sırayla doldur.
 // keep(x) true olanlar (kendi eklediklerin) her zaman alınır.
-export function spreadPick(cands, n, recent = [], keep = () => false) {
+export function spreadPick(cands, n, recent = [], keep = () => false, conf = null) {
   const out = [], skipped = [], seen = recent.map(info);
   for (const c of cands) {
     if (out.length >= n) break;
     const i = info(c);
-    if (keep(c) || !seen.some(s => similar(i, s))) { out.push(c); seen.push(i); } else skipped.push(c);
+    if (keep(c) || !seen.some(s => similar(i, s, conf))) { out.push(c); seen.push(i); } else skipped.push(c);
   }
   for (const c of skipped) { if (out.length >= n) break; out.push(c); }
   return out;

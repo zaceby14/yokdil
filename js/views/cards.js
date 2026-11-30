@@ -10,7 +10,7 @@ import guess from './guess.js';
 import newFlow from './newflow.js';
 import freePractice, { freeBtn } from './freeprac.js';
 import { tick, adaptNew, updateDay } from '../plan.js';
-import { enrich, wordIndex } from '../data.js';
+import { enrich, wordIndex, confusables } from '../data.js';
 import memory, { EX, counts as exCounts } from './memory.js';
 import { speak, canSpeak } from '../speak.js';
 import { SPK } from '../tappable.js';
@@ -159,6 +159,7 @@ async function session(root, kind = 'tekrar', ids = []) {
       card.pos || card.tags?.length ? h('div.chips.centerx', card.pos ? h('span.small.muted', card.pos + ' ') : null, (card.tags || []).filter(t => t !== 'fen').map(t => h('span.chip.small', t))) : null,
       card.syn?.length ? h('div', h('b', 'Eş: '), card.syn.join(', ')) : null,
       card.coll ? h('div', h('b', 'Kalıp: '), card.coll) : null,
+      ...confPartners(card).map(p => h('div.conf-box', '⚠ Karıştırma: ', h('b', { lang: 'en' }, p.word), ' = ', p.tr)),
       (() => { const x = extra(card, en); return x ? h('details.back-more', h('summary.small', 'Diğer halleri ve örnekler ▸'), x) : null; })(),
       noteParts(card.note).own ? h('div.small', noteParts(card.note).own) : null,
       noteParts(card.note).auto ? h('div.small.muted.auto-note', 'ⓘ ' + noteParts(card.note).auto) : null,
@@ -230,6 +231,14 @@ function mnemBox(card) {
 }
 
 // Yazma yüzü: anlam + boşluklu cümle → kelimeyi yaz. Yanlışsa doğrusunu bir kez yazdırır, sonra kartı açar.
+let CONF = null; confusables().then(m => { CONF = m; }).catch(() => {});
+// Karıştırılan eş: yalnız o kelimeyi de görmüşsen (kartında var, yeni değil) → { word, tr }
+export function confPartners(card, cards = store.all('cards'), conf = CONF) {
+  const ps = conf?.get(String(card.word || '').toLowerCase().trim()) || [];
+  if (!ps.length) return [];
+  const by = new Map(cards.filter(c => c && !c.deleted && (c.state || 'new') !== 'new').map(c => [String(c.word || '').toLowerCase().trim(), c]));
+  return ps.filter(p => by.has(p)).map(p => ({ word: by.get(p).word, tr: by.get(p).tr || '' }));
+}
 let KNOWN = null; // yazmada "başka gerçek kelime" kontrolü için
 import('../data.js').then(d => d.wordIndex()).then(m => { KNOWN = new Set([...m.keys()].map(k => String(k).toLowerCase())); }).catch(() => {});
 function writeFront(card, en, done) {
@@ -245,6 +254,14 @@ function writeFront(card, en, done) {
     if (phase === 'ask') {
       if (!giveUp && typoOk(v, w, KNOWN)) { save(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
       const t = v.trim().toLowerCase();
+      // Karıştırılan eşi yazdıysa (cease yerine cause) → farkı göster, cezasız bir hak daha
+      const pr = (CONF?.get(w.toLowerCase()) || []).includes(t);
+      if (!giveUp && pr && !warned) {
+        warned = true; msg.className = 'write-msg warn'; msg.innerHTML = '';
+        const ptr = store.all('cards').find(c => String(c.word || '').toLowerCase() === t)?.tr;
+        msg.append(h('b', { lang: 'en' }, v.trim()), ptr ? ` = ${ptr}. ` : ' başka kelime. ', 'Benzer yazılışlı kelimeyle karıştırdın; aranan ', h('b', card.tr || ''), ' anlamında. Bir daha dene.');
+        inp.value = ''; inp.focus(); return;
+      }
       // Başka harfle başlayan kelime (çoğu kez eş anlamlı) → cezasız bir hak daha
       if (!giveUp && t && !warned && t[0] !== w[0].toLowerCase()) {
         warned = true; msg.className = 'write-msg warn'; msg.innerHTML = '';
