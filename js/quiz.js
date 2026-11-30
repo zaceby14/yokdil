@@ -102,7 +102,9 @@ export function runQuiz(root, items, opts = {}) {
       }
       document.body.classList.add('qmode');
       const it = items[i];
-      const ctxLabel = [opts.name || opts.title, `${i + 1}/${items.length}`, it.label].filter(Boolean).join(' · ');
+      // opts.tag: soru üstündeki etiket (tip · bölüm; cevabı ele vermez)
+      const lab = opts.tag ? opts.tag(it) : it.label;
+      const ctxLabel = [opts.name || opts.title, `${i + 1}/${items.length}`, lab].filter(Boolean).join(' · ');
       setCtx({ type: 'soru', key: it.key, label: ctxLabel });
       let answered = false;
       const src = { source: opts.source || it.label || 'Soru', note: it.info?.kind === 'cikmis' ? it.label : '' };
@@ -215,7 +217,7 @@ export function runQuiz(root, items, opts = {}) {
       const speed = picks[i] == null && opts.speed ? speedBar(opts.speed(it)) : null;
       add(root,
         h('div.qhead', h('span.muted', `${opts.title ? opts.title + ' · ' : ''}${counter(items, i)}`),
-          h('span.qtools', it.adapt ? h('span.chip.small.adapt-chip', it.adapt === 'zor' ? 'daha zor' : 'pekiştirme') : null, it.unverified ? h('span.chip.bad.small', 'cevap kesin değil') : null, it.label ? h('span.chip.qlabel', it.label) : null)),
+          h('span.qtools', it.adapt ? h('span.chip.small.adapt-chip', it.adapt === 'zor' ? 'daha zor' : 'pekiştirme') : null, it.unverified ? h('span.chip.bad.small', 'cevap kesin değil') : null, lab ? h('span.chip.qlabel' + (opts.tag ? '.qsec' : ''), lab) : null)),
         qprog(items, i),
         speed?.el || null,
         h('div.qbar', hintBtn, partsBtn, diffBtn,

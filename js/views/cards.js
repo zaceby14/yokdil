@@ -43,6 +43,7 @@ export default async function render(root, [mode, id]) {
   if (mode === 'bosluk') return gap(root, tabs(''));
   if (mode === 'tahmin') return guess(root, tabs(''));
   if (EX[mode]) return memory(root, mode, tabs(''));
+  if (mode === 'yeni' && id === 'ek') return newFlow(root, tabs, { ek: true });
   if (mode === 'yeni') return store.settings().newFlow === false ? session(root, 'yeni') : newFlow(root, tabs);
   if (mode === 'eski-yeni') return session(root, 'yeni');
   if (mode === 'serbest') return freePractice(root, tabs);

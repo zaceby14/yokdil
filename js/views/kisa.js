@@ -8,7 +8,7 @@ import { rItem } from '../qbank.js';
 import { SEC_ORDER } from '../strategy.js';
 import { gItem } from '../qbank.js';
 import { runExam, examResult, examWrong } from './exams.js';
-import { soruTabs } from './hub.js';
+import { soruTabs, ekBtn } from './hub.js';
 
 const DEF = 'kisadef:';
 export const kisaDefs = () => store.all('progress').filter(p => p.id?.startsWith(DEF));
@@ -121,6 +121,7 @@ async function home(root) {
   const mocks = store.all('mocks').filter(m => m.kind === 'kisa').sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0));
   root.append(soruTabs('deneme'), h('h2', 'Kısa deneme'),
     h('p.small.muted.screen-why', 'Sınav gibi, uygulamanın kendi sorularıyla (çıkmış değil). İpucu yok.'),
+    ekBtn(true),
     ...KISA_SIZES.map(size => {
       const c = KISA[size], o = openKisa(size), n = o ? Object.keys(o.answers || {}).length : 0;
       return h('section.card.kisa-card', { 'data-size': size },

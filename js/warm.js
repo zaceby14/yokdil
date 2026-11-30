@@ -135,7 +135,12 @@ export function ruleMatch(rules, topic, texts = []) {
   for (const r of (rules || []).filter(r => r && r.topic === topic)) {
     if (isType(topic)) return r; // soru tipi kuralı (ör. ilgisiz cümle) stratejidir: konu eşleşmesi yeter
     const ws = ruleWords(r);
-    if (!ws.size || [...ws].some(w => tok.has(w))) return r;
+    if (!ws.size) return r;
+    // Uzun şıklarda (cümle parçası) tek kısa kelime ("in", "at") tesadüfen geçer → en az 2 farklı eşleşme iste
+    const long = texts.some(t => String(t).trim().split(/\s+/).length > 5);
+    const STOP = new Set(['in', 'at', 'on', 'of', 'by', 'to', 'for', 'as', 'the', 'an', 'is', 'are', 'it', 'that', 'and', 'or', 'with', 'from', 'be', 'was', 'were', 'this', 'which']);
+    const hits = [...ws].filter(w => tok.has(w) && !(long && STOP.has(w))).length;
+    if (hits >= (long && ws.size >= 3 ? 2 : 1)) return r;
   }
   return null;
 }

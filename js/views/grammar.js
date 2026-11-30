@@ -15,10 +15,13 @@ import { SEC_Q, SPEED_WEEK } from '../strategy.js';
 import { gItem, dItem, pItem, xItem, resolve } from '../qbank.js';
 import { getPack } from '../pack.js';
 import { gDue, gGrade, gFace } from '../gnotes.js';
-import { soruTabs, lessonLink, emptyData } from './hub.js';
+import { soruTabs, soruTop, lessonLink, emptyData } from './hub.js';
+import { qTag, ekMix, isVocabTopic, sectionOfTopic, SECTIONS } from '../sections.js';
+import { typeRows, bank as typeBank } from './drills.js';
 
 export default async function render(root, [mode, arg, arg2]) {
   if (mode === 'gunluk') return daily(root);
+  if (mode === 'ek') return ekSet(root);
   if (mode === 'pratik') return practice(root, arg, arg2 === 'kural');
   if (mode === 'yanlis') return myWrongs(root, arg);
   if (mode === 'hata') return box(root);
@@ -26,7 +29,7 @@ export default async function render(root, [mode, arg, arg2]) {
   return home(root);
 }
 
-const back = () => h('a.btn.small', { href: '#/gramer' }, '‹ Gramer');
+const back = (href = '#/gramer', l = 'Sorular') => h('a.btn.small', { href }, '‹ ' + l);
 
 // Günlük set: haftanın konusu + sınav ağırlığı + seviye ilerlemesi (L1 → L2 → L3, konu bazında). Hatalar ayrı görevde.
 export async function dailySet() {
@@ -124,7 +127,7 @@ async function daily(root) {
   root.insertBefore(await whyCard(ids, qs), box);
   const spd = await speedOpt();
   const go = () => runQuiz(box, items, {
-    title: 'Günlük', extra: lessonLink, sid, name: 'Günlük gramer', source: 'Gramer', task: 'gramer', coach: true,
+    title: 'Günlük', extra: lessonLink, sid, name: 'Günün soruları', source: 'Sorular', task: 'gramer', coach: true, tag: qTag,
     onAnswer: logAns, adapt: adapter, speed: spd,
     onEnd: (res, el) => { tick('gramer'); const t = adapter && tomorrowLine(adapter.sum); if (t) el.querySelector('.endcard')?.append(h('p.small.tomorrow', t)); }
   });
@@ -188,7 +191,7 @@ async function gLevels() {
 // Konu/soru tipi havuzu: [{key, level, make}]
 export async function poolFor(k) {
   const out = [];
-  if (!isType(k) || k === 'bosluk') for (const q of await grammar()) if (k === 'bosluk' || q.topic === k) out.push({ key: q.id, level: q.level || 1, make: () => gItem(q) });
+  for (const q of await grammar()) if (isType(k) ? (q.type || 'bosluk') === k : q.topic === k) out.push({ key: q.id, level: q.level || 1, make: () => gItem(q) });
   if (k === 'paragraf') for (const p of await passages()) (p.questions || []).forEach((_, i) => out.push({ key: `${p.id}#${i}`, level: p.level || 1, make: () => pItem(p, i) }));
   for (const d of await drills()) if (isType(k) ? d.type === k : d.topic === k) (d.items || []).forEach((_, i) => out.push({ key: `${d.id}#${i}`, level: d.level || 1, make: () => dItem(d, i) }));
   return out;
@@ -257,12 +260,57 @@ async function practice(root, k, kural) {
 
 // "Yanlışlarım": hata kutusunda o konuya / tipe ait açık sorular (tüm kaynaklar)
 async function myWrongs(root, k) {
+  if (k === 'hepsi') return extraWrongs(root);
   const ms = openMistakes().filter(m => matches(m, k)).sort((a, b) => (a.due || '').localeCompare(b.due || '') || (b.wrongs || 0) - (a.wrongs || 0));
   const items = (await Promise.all(ms.slice(0, 20).map(m => resolve(m.id)))).filter(Boolean);
   const el = h('div');
   root.append(backP(), h('h2', 'Yanlışlarım · ' + topicName(k)), el);
   if (!items.length) { el.append(h('div.card', h('p', 'Bu konuda açık yanlış yok.'), h('a.btn.wide', { href: '#/gramer/pratik/' + encodeURIComponent(k) }, '5 soru çöz'))); return; }
   runQuiz(el, items.map(e => ({ ...e, label: 'Yanlış · ' + e.label })), { title: 'Yanlışlarım', extra: lessonLink, name: 'Yanlışlarım · ' + topicName(k), coach: true, onAnswer: logAns });
+}
+
+// Ek hata tekrarı: bugünkü hata setinde olmayan bekleyen yanlışlar (en eski önce, 10 soru).
+// Görevi etkilemez; doğru cevap yanlışın tekrar gününü öne almaz (yanlışsa yarın yine gelir).
+export const EK_WRONG_N = 10;
+export function extraWrongIds(list, hset = [], n = EK_WRONG_N) {
+  const skip = new Set(hset);
+  return (list || []).filter(m => m && !m.solved && m.kind !== 'hafiza' && !skip.has(m.id))
+    .sort((a, b) => (a.due || '').localeCompare(b.due || '') || (b.wrongs || 0) - (a.wrongs || 0) || String(a.id).localeCompare(String(b.id))).slice(0, n).map(m => m.id);
+}
+async function extraWrongs(root) {
+  const ids = extraWrongIds(store.all('mistakes'), mistakeToday().ids);
+  const items = (await Promise.all(ids.map(id => resolve(id)))).filter(Boolean);
+  const el = h('div');
+  root.append(back('#/ek', 'Ek çalış'), h('h2', 'Ek hata tekrarı'), h('p.small.muted.screen-why', 'Bekleyen yanlışlar. Görevi ve tekrar günlerini değiştirmez.'), el);
+  if (!items.length) { el.append(h('div.card', h('p', 'Bekleyen başka yanlış yok.'), h('a.btn.wide', { href: '#/ek' }, 'Ek çalış ›'))); return; }
+  runQuiz(el, items.map(e => ({ ...e, label: 'Yanlış · ' + e.label })), { title: 'Ek', extra: lessonLink, sid: 'ek-hata', name: 'Ek hata tekrarı', coach: true, tag: qTag,
+    onAnswer: (it, ok, k, m) => answer(it.key, ok, it.info, { ...(m || {}), ek: true }) });
+}
+
+// Ek karışık set: günün sorularına benzer (3 bölüm + 1 çıkmış), bugünkü setle çakışmaz; görevi işaretlemez
+async function ekSet(root) {
+  const el = h('div');
+  root.append(back('#/ek', 'Ek çalış'), h('h2', 'Ek karışık set'), h('p.small.muted.screen-why', 'Görev dışı: 3 bölümden karışık sorular. Bugünkü görevi etkilemez.'), el);
+  const sid = 'ek-karisik';
+  const build = async () => {
+    const r = dayRec();
+    const b = await typeBank();
+    const exclude = new Set([...(r.gset || []), ...(r.tset || []), ...(r.xset || []), ...mistakeToday().ids, ...openMistakes().map(m => m.id)]);
+    const seen = new Map(); for (const l of store.all('grammarLog')) seen.set(l.q, l.correct);
+    const picks = ekMix(b, { exclude, seen });
+    const by = new Map(Object.values(b).flat().map(x => [x.key, x]));
+    let items = picks.map(p => by.get(p.key).make());
+    const xs = (await pickX(['cumle-tamamlama', 'ilgisiz', 'paragraf-tamamlama', 'ceviri-en-tr', 'ceviri-tr-en'], 1, { exclude })).map(p => p.make());
+    return xs.length ? sprinkle(items, xs) : items;
+  };
+  const go = async () => {
+    const items = await build();
+    if (!items.length) { el.innerHTML = ''; el.append(emptyData()); return; }
+    runQuiz(el, items, { title: 'Ek', extra: lessonLink, sid, name: 'Ek karışık set', source: 'Sorular', coach: true, tag: qTag,
+      onAnswer: (it, ok, k, m) => answer(it.key, ok, it.info, { ...(m || {}), ek: !!store.get('mistakes', it.key) }),
+      onEnd: (_, box) => box.querySelector('.endnext')?.before(h('button.btn.wide.ek-again', { type: 'button', onclick: () => { store.del('sessions', sid); go(); } }, 'Bir set daha')) });
+  };
+  go();
 }
 
 // Hata tekrarı: bugün en fazla 8 soru (tüm kaynaklar)
@@ -298,7 +346,8 @@ async function box(root) {
 async function byTopic(root, topic) {
   const qs = (await grammar()).filter(q => q.topic === topic);
   const el = h('div');
-  root.append(back(), h('h2', topicName(topic)), el);
+  const sec = SECTIONS[sectionOfTopic(topic)] || SECTIONS.kg;
+  root.append(back(sec.href, sec.label), h('h2', topicName(topic)), el);
   if (!qs.length) { el.append((await grammar()).length ? h('p.muted', 'Bu konuda soru yok') : emptyData()); return; }
   const seenOk = new Set(store.all('grammarLog').filter(l => l.correct).map(l => l.q));
   const order = levelOrder(qs.filter(q => !seenOk.has(q.id))).concat(levelOrder(qs.filter(q => seenOk.has(q.id))));
@@ -306,32 +355,47 @@ async function byTopic(root, topic) {
   runQuiz(el, sprinkle(order.slice(0, 8 - xs.length).map(gItem), xs), { extra: lessonLink, sid: 'konu:' + topic, name: topicName(topic), source: 'Gramer', coach: true, onAnswer: logAns });
 }
 
+// Konu satırları (sınavdaki soru sayısına göre sıralı)
+export function topicRows(list, { cnt, acc, weak }) {
+  const w = t => TOPIC_FREQ[t] ?? (TOPIC_FREQ[TOPIC_PARENT[t]] ?? 0) / 3;
+  return h('ul.list.compact.topic-list', [...list].sort((a, b) => w(b) - w(a)).map(t => {
+    const a = acc[t];
+    return h('li', { 'data-topic': t }, h('a', { href: '#/gramer/konu/' + t },
+      h('b', topicName(t)), (a && a[1] >= 10 ? a[0] / a[1] < 0.6 : weak.includes(t) && a) ? h('span.chip.bad.small', 'zayıf') : null,
+      h('span.small.muted', `${freqLabel(t, topicName) ? freqLabel(t, topicName) + ' · ' : ''}${cnt[t]} soru${a ? ` · %${Math.round(a[0] / a[1] * 100)}` : ''}`)));
+  }));
+}
+export function topicStats(qs) {
+  const acc = {};
+  for (const l of store.all('grammarLog')) if (l.kind === 'gramer') { const a = acc[l.topic] ||= [0, 0]; a[1]++; if (l.correct) a[0]++; }
+  const cnt = {}; for (const q of qs) cnt[q.topic] = (cnt[q.topic] || 0) + 1;
+  return { acc, cnt };
+}
+
+// Kelime & Gramer: cümlede boşluk + cloze, kelime konuları, gramer konuları, kural notları
 async function home(root) {
   const w = await week();
   const qs = await grammar();
   const weak = await weakTopics();
   const hs = mistakeToday();
-  const r = dayRec();
-  const acc = {};
-  for (const l of store.all('grammarLog')) if (l.kind === 'gramer') { const a = acc[l.topic] ||= [0, 0]; a[1]++; if (l.correct) a[0]++; }
-  const cnt = {}; for (const q of qs) cnt[q.topic] = (cnt[q.topic] || 0) + 1;
+  const { acc, cnt } = topicStats(qs);
+  const all = [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t] && sectionOfTopic(t) === 'kg');
+  const st = { cnt, acc, weak };
   root.append(
     soruTabs('gramer'),
-    h('h2', 'Gramer'),
-    h('p.small.muted.screen-why', 'Her gün birkaç soru: sınavdaki boşluk sorularının kuralları.'),
+    h('h2', 'Kelime & Gramer'),
+    h('p.small.muted.screen-why', 'Sınavın ilk bölümü: cümlede boşluk ve cloze.'),
     qs.length ? null : emptyData(),
-    h('div.chips', h('span.muted.small', `Hafta ${w.n}: `), (w.grammar || []).map(t => h('span.chip.ok', topicName(t)))),
-    h('a.btn.primary.wide.big-btn', { href: '#/gramer/gunluk' }, r.tasks?.gramer ? 'Günün soruları ✓ (yeniden çöz)' : `Günün soruları · ${r.busy ? 3 : store.settings().grammarCount} soru`),
-    hs.total ? h('a.btn.wide', { href: '#/gramer/hata' }, `Hata tekrarı · bugün ${hs.done}/${hs.total}`) : h('p.small.muted', 'Bugün hata tekrarı yok.'),
-    h('h3', 'Konular'),
+    soruTop(),
+    (w.grammar || []).length ? h('div.chips', h('span.muted.small', `Hafta ${w.n}: `), (w.grammar || []).map(t => h('span.chip.ok', topicName(t)))) : null,
+    hs.total ? h('a.btn.wide.hata-btn', { href: '#/gramer/hata' }, `Hata tekrarı · bugün ${hs.done}/${hs.total}`) : h('p.small.muted', 'Bugün hata tekrarı yok.'),
+    h('h3', 'Soru tipleri'),
+    await typeRows(['bosluk', 'cloze']),
+    h('h3', 'Kelime'),
+    topicRows(all.filter(isVocabTopic), st),
+    h('h3', 'Gramer konuları'),
     h('p.small.muted', '~13,8/sınav = gerçek YÖKDİL Fen\'de ortalama soru sayısı (80 sorudan). ↳ = o konunun alt başlığı.'),
-    h('ul.list.compact', [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t])
-      .sort((a, b) => (TOPIC_FREQ[b] ?? (TOPIC_FREQ[TOPIC_PARENT[b]] ?? 0) / 3) - (TOPIC_FREQ[a] ?? (TOPIC_FREQ[TOPIC_PARENT[a]] ?? 0) / 3)).map(t => {
-      const a = acc[t];
-      return h('li', h('a', { href: '#/gramer/konu/' + t },
-        h('b', topicName(t)), (a && a[1] >= 10 ? a[0] / a[1] < 0.6 : weak.includes(t) && a) ? h('span.chip.bad.small', 'zayıf') : null,
-        h('span.small.muted', `${freqLabel(t, topicName) ? freqLabel(t, topicName) + ' · ' : ''}${cnt[t]} soru${a ? ` · %${Math.round(a[0] / a[1] * 100)}` : ''}`)));
-    })),
+    topicRows(all.filter(t => !isVocabTopic(t)), st),
     notes()
   );
 }

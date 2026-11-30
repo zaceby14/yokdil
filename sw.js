@@ -1,10 +1,10 @@
 // Service worker: uygulama kabuğu önbellekte, data/ ağ öncelikli
-const VER = 'yokdil-v50';
+const VER = 'yokdil-v52';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/util.js', 'js/merge.js', 'js/store.js', 'js/data.js', 'js/plan.js', 'js/srs.js', 'js/mistakes.js',
   'js/sync.js', 'js/lookup.js', 'js/quiz.js', 'js/charts.js', 'js/qbank.js', 'js/theme.js', 'js/tappable.js', 'js/md.js', 'js/pack.js',
-  'js/vocab.js', 'js/autocard.js', 'js/swipe.js',
+  'js/vocab.js', 'js/autocard.js', 'js/swipe.js', 'js/spread.js', 'js/examfreq.js', 'js/gnotes.js',
   'js/views/today.js', 'js/views/reading.js', 'js/views/cards.js', 'js/views/grammar.js', 'js/views/drills.js',
   'js/views/panel.js', 'js/views/settings.js', 'js/views/hub.js', 'js/views/exams.js', 'js/views/lessons.js',
   'js/views/scan.js', 'js/views/gap.js',
@@ -13,7 +13,8 @@ const SHELL = [
   'js/migrations.js', 'js/tasks.js', 'js/gplan.js', 'js/views/aids.js',
   'js/strategy.js', 'js/reasons.js', 'js/views/strategy.js', 'js/views/guess.js', 'js/stars.js',
   'js/kisa.js', 'js/readpick.js', 'js/views/kisa.js',
-  'js/warm.js', 'js/views/warmup.js', 'js/autoparts.js', 'js/priority.js', 'js/adapt.js', 'js/estimate.js', 'js/stopwatch.js', 'js/views/newflow.js', 'js/views/freeprac.js'
+  'js/warm.js', 'js/views/warmup.js', 'js/autoparts.js', 'js/priority.js', 'js/adapt.js', 'js/estimate.js', 'js/stopwatch.js', 'js/views/newflow.js', 'js/views/freeprac.js',
+  'js/sections.js', 'js/views/section.js', 'js/views/ek.js'
 ];
 
 // Yeni sürüm: önbelleği HTTP önbelleğini atlayarak doldur; sayfa "Yenile" deyince devreye gir

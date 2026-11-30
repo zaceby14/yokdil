@@ -170,12 +170,15 @@ with sync_playwright() as p:
     check(len(st()['mocks']) == 1, 'deneme kaydedildi')
 
 
-    # --- Alıştırma menüsü: tüm tipler + ilerleme
-    page.goto(BASE + '#/alistirma'); page.wait_for_timeout(400)
-    lis = page.locator('main ul.list li')
-    check(lis.count() == 9, f'alıştırma menüsünde 9 tip ({lis.count()})')
-    check('Cümlede boşluk' in page.inner_text('main') and 'Paragraf (okuma)' in page.inner_text('main'), 'bosluk + paragraf tipleri menüde')
-    check(page.locator('.prog').count() == 9, 'tip başına ilerleme çubuğu')
+    # --- Soru tipleri bölüm sekmelerinde (eski #/alistirma → Kelime & Gramer): tipler + ilerleme
+    page.goto(BASE + '#/alistirma'); page.wait_for_timeout(600)
+    check(page.url.endswith('#/gramer'), f'eski Alıştırma menüsü → Kelime & Gramer ({page.url})')
+    nt = 0
+    for r in ['gramer', 'cumle', 'paragraf']:
+        page.goto(BASE + '#/' + r); page.wait_for_timeout(500)
+        nt += page.locator('main ul.type-list li').count()
+    check(nt == 9, f'bölüm sekmelerinde toplam 9 tip ({nt})')
+    check('Paragraf (okuma)' in page.inner_text('main') and page.locator('main .type-list .prog').count() == 3, 'paragraf tipleri + ilerleme çubuğu')
     check(page.locator('.tabs a.active span').inner_text() == 'Sorular', 'alt menü: Sorular sekmesi aktif')
     page.screenshot(path=f'{SHOTS}/akis-alistirma-menu.png', full_page=True)
     page.goto(BASE + '#/alistirma/paragraf'); page.wait_for_timeout(400)
@@ -657,7 +660,7 @@ with sync_playwright() as p:
     check(page.inner_text('.qhead .muted') == qkey_label and page.locator('.opt').count() >= 2, 'not sonrası aynı soru (oturum bozulmadı)')
     s = st()
     qn = [n for n in s['notes'].values() if n.get('kind') == 'quick' and not n.get('deleted')]
-    check(len(qn) == 1 and qn[0]['ctx']['type'] == 'soru' and qn[0]['ctx']['key'] and 'Günlük' in qn[0]['ctx']['label'], f'not bağlamı: {qn[0]["ctx"] if qn else None}')
+    check(len(qn) == 1 and qn[0]['ctx']['type'] == 'soru' and qn[0]['ctx']['key'] and 'Günün soruları' in qn[0]['ctx']['label'], f'not bağlamı: {qn[0]["ctx"] if qn else None}')
     # Notlar ekranı: karta çevir (toplu), tamamlandı, düzenle, ara
     page.goto(BASE + '#/notlar'); page.wait_for_timeout(400)
     check(page.locator('.qnote').count() == 1, 'Notlar ekranında listelendi')
@@ -1498,7 +1501,7 @@ with sync_playwright() as p:
     have = set(ev("import('./js/store.js').then(m => m.all('cards').map(c => (c.word || '').toLowerCase()))"))
     base = [w['word'] for _, w in sorted(enumerate(WORDS), key=lambda x: (-(x[1].get('freq') or 0), x[0])) if w['word'].lower() not in have]
     q_off = ev("import('./js/srs.js').then(m => m.newQueue()).then(q => q.map(x => x.word ? x.word.word : '#' + x.card.word))")
-    check(q_off == base[:30], f'ayar kapalı: yeni kelime sırası değişmedi ({q_off[:4]})')
+    check(len(q_off) == 30 and q_off[0] == base[0] and set(q_off) <= set(base[:240]), f'ayar kapalı: sıklık sırası (anlamca yakınlar ayrı günlere yayılır) ({q_off[:4]})')
     # Yeni oturum: ön yüzde yıldız, dokununca açıklama, kart açılmaz
     go('kartlar/eski-yeni', 600)
     w0 = page.locator('.flash .fword').inner_text().strip()
@@ -1521,10 +1524,10 @@ with sync_playwright() as p:
     sw_.check(); page.wait_for_timeout(300)
     on = [w['word'] for _, w in sorted(enumerate(WORDS), key=lambda x: (-(star(x[1]['word']) or 0), -(x[1].get('freq') or 0), x[0])) if w['word'].lower() not in have]
     q_on = ev("import('./js/srs.js').then(m => m.newQueue()).then(q => q.map(x => x.word ? x.word.word : '#' + x.card.word))")
-    check(q_on == on[:30] and q_on != q_off and all(star(w) == 5 for w in q_on[:10]), f'ayar açık: yıldız yüksek olan önce ({q_on[:4]})')
+    check(len(q_on) == 30 and q_on != q_off and q_on[0] == on[0] and all(star(w) == 5 for w in q_on[:10]), f'ayar açık: yıldız yüksek olan önce ({q_on[:4]})')
     ev("import('./js/store.js').then(m => m.put('cards', { id: 'mine1', word: 'zzmyword', tr: 'benim', state: 'new', createdAt: Date.now(), mine: Date.now(), source: 'Okuma' }))"); page.wait_for_timeout(200)
     q2 = ev("import('./js/srs.js').then(m => m.newQueue()).then(q => q.map(x => x.word ? x.word.word : '#' + x.card.word))")
-    check(q2[0] == '#zzmyword' and q2[1:] == on[:29], 'ayar açıkken de kendi eklediğin kelime en önde')
+    check(q2[0] == '#zzmyword' and len(set(q2[1:]) & set(q_on)) >= 25, 'ayar açıkken de kendi eklediğin kelime en önde')
     go('kartlar/eski-yeni', 600)
     check(page.locator('.flash .fword').inner_text().strip() == 'zzmyword' and page.locator('.flash .stars').count() == 0, 'yıldızı olmayan (kendi) kelimede yıldız gösterilmiyor')
     page.click('button:has-text("Göster")'); page.click('.g-good'); page.wait_for_timeout(300)
@@ -1637,7 +1640,7 @@ with sync_playwright() as p:
     set_date('2026-12-06')
     # Sorular → Deneme sekmesi
     go('deneme')
-    check(page.locator('.seg a').count() == 4 and page.locator('.seg a.active').inner_text() == 'Deneme' and page.locator('.kisa-card').count() == 4, 'Sorular: Deneme sekmesi, Mini + Yarım + Okuma/Çeviri provası')
+    check(page.locator('.seg a').count() == 5 and page.locator('.seg a.active').inner_text() == 'Deneme' and page.locator('.kisa-card').count() == 4, 'Sorular: Deneme sekmesi, Mini + Yarım + Okuma/Çeviri provası')
     check('5 boşluk ~6 dk · 5 cloze ~7 dk · 3 cümle tamamlama ~6 dk · 4 çeviri ~5 dk · 1 paragraf ~3 dk · 1 ilgisiz ~2 dk · 3 okuma ~12 dk · kontrol ~5 dk' in page.inner_text('main'), 'mini dağılımı + bölüm süreleri')
     check(ev("document.documentElement.scrollWidth") <= 392, 'Deneme ekranı taşmıyor (4 sekme)')
     shot('v11-deneme-ana', True)

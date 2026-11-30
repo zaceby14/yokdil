@@ -82,7 +82,7 @@ const TIP = {
   'tr-en': 'Ana bağlacı ve zamanı eşleştir, sonra kelimeye bak.',
   okuma: 'Günde bir parça oku; önce soruları, sonra metni.',
   'yakin-anlam': 'Ana bağlacı ve zamanı eşleştir; olumsuzluğu (neither, hardly) kaçırma.',
-  bosluk: 'Günün gramer sorularını ve hata tekrarını her gün bitir.'
+  bosluk: 'Günün sorularını ve hata tekrarını her gün bitir.'
 };
 
 // Son 30 cevap üzerinden doğruluk (birikimli değil) + eğilim; toplam ayrıca tutulur

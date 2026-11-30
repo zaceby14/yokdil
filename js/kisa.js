@@ -1,4 +1,4 @@
-// Kısa deneme: özgün sorulardan (gramer / alıştırma / okuma) YÖKDİL oranında 20 ya da 40 soruluk set (saf — node ile test edilir)
+// Kısa deneme: özgün sorulardan (gramer / alıştırma / okuma) YÖKDİL oranında 22 ya da 40 soruluk set (saf — node ile test edilir)
 
 import { SECTION_OF } from './strategy.js';
 

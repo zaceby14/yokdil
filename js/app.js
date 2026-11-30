@@ -17,6 +17,9 @@ import exams from './views/exams.js';
 import kisa from './views/kisa.js';
 import lessons from './views/lessons.js';
 import notes from './views/notes.js';
+import { sectionView } from './views/section.js';
+import ek from './views/ek.js';
+import { aliasHash } from './sections.js';
 import { setCtx } from './ctx.js';
 import { initNotes } from './notes.js';
 import { initFocus, eveTip } from './focus.js';
@@ -24,8 +27,10 @@ import { initStopwatch } from './stopwatch.js';
 import { dailyFetch } from './private.js';
 import { finalMode } from './plan.js';
 
-const routes = { bugun: today, okuma: reading, kartlar: cards, gramer: grammar, alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes };
-const TAB = { gramer: 'sorular', alistirma: 'sorular', cikmis: 'sorular', deneme: 'sorular' };
+// Sorular sekmesi sınav bölümlerine göre: gramer (= Kelime & Gramer) · cumle · paragraf · cikmis · deneme. alistirma/<tip> = tip oturumu.
+const routes = { bugun: today, okuma: reading, kartlar: cards, gramer: grammar, cumle: sectionView('cumle'), paragraf: sectionView('paragraf'), alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes, ek };
+const TAB = { gramer: 'sorular', cumle: 'sorular', paragraf: 'sorular', alistirma: 'sorular', cikmis: 'sorular', deneme: 'sorular', ek: 'bugun' };
+
 const view = document.getElementById('view');
 let cleanup = null, current = '';
 
@@ -53,7 +58,7 @@ async function seed() {
 }
 
 // Üst çubuk başlığı: ekranın adı (Bugün'de tarih — "Bugün" görev listesinin başlığında)
-const TITLE = { okuma: 'Okuma', kartlar: 'Kartlar', gramer: 'Sorular', alistirma: 'Sorular', cikmis: 'Sorular', deneme: 'Sorular', dersler: 'Dersler', eksikler: 'Eksikler', ayarlar: 'Ayarlar', notlar: 'Notlar' };
+const TITLE = { okuma: 'Okuma', kartlar: 'Kartlar', gramer: 'Sorular', cumle: 'Sorular', paragraf: 'Sorular', alistirma: 'Sorular', cikmis: 'Sorular', deneme: 'Sorular', ek: 'Ek çalış', dersler: 'Dersler', eksikler: 'Eksikler', ayarlar: 'Ayarlar', notlar: 'Notlar' };
 function setTitle(name) {
   const t = document.getElementById('topTitle');
   if (!t) return;
@@ -119,6 +124,8 @@ function navigate() {
 
 async function route(anim) {
   if (location.hash.startsWith(sync.INVITE)) { const r = sync.acceptInvite(); if (r === true) return location.reload(); if (r === 'own') toast('Bu cihazda zaten kendi anahtarın var; davet bağlantısı kullanılmadı.'); }
+  const al = aliasHash(location.hash);
+  if (al) history.replaceState(null, '', al);
   const [name, ...rest] = (location.hash.replace(/^#\/?/, '') || 'bugun').split('/');
   const r = routes[name] ? name : 'bugun';
   if (!routes[name] && location.hash !== '#/bugun') { history.replaceState(null, '', '#/bugun'); }

@@ -17,6 +17,7 @@ import { priorities } from '../priority.js';
 import { estimate } from '../estimate.js';
 import { freeBtn } from './freeprac.js';
 import { normKey } from '../warm.js';
+import { SECTIONS, sectionOfType } from '../sections.js';
 
 const rr0busy = () => !!dayRec().busy;
 // Ek kartlar tek "Daha fazla" altında (yorgun akşamda seçim yükü az)
@@ -143,11 +144,12 @@ export default async function render(root) {
           onclick: () => { updateDay({ busy: !rr.busy }); draw(); }
         }, rr.busy ? 'Yoğun gün: açık' : 'Yoğun gün')
       ),
-      rr.busy ? h('p.small.muted', 'Kart tekrarı + 3 gramer. Seri bozulmaz.') : null,
-      !rr.busy && dueInfo().comeback && !tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('div.banner.comeback', h('b', 'Hoş geldin!'), ` Birikmiş tekrarları günlere böldüm. Bugün yalnız kart + gramer yeter (~15 dk).`) : null,
+      rr.busy ? h('p.small.muted', 'Kart tekrarı + 3 soru. Seri bozulmaz.') : null,
+      !rr.busy && dueInfo().comeback && !tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('div.banner.comeback', h('b', 'Hoş geldin!'), ` Birikmiş tekrarları günlere böldüm. Bugün yalnız kart + günün soruları yeter (~15 dk).`) : null,
       optT.length && tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('p.small.muted.mockday-note', 'Deneme günü: kart tekrarı + deneme yeter.') : null,
       h('ul.tasks', mainT.map(taskLi)),
       optT.length ? h('details.optional-tasks', h('summary', h('b', 'İsteğe bağlı'), h('span.small.muted', ` · ${optT.length} görev`)), h('ul.tasks', optT.map(taskLi))) : null,
+      h('a.card.link.ek-link', { href: '#/ek' }, h('b', 'Ek çalış ›'), h('span.small.muted', ' kart, kelime, soru, okuma · görevi etkilemez')),
       (rr.reviews || rr.answered || rr.focusMin) ? h('p.small.muted.daysum', `Bugün: ${rr.reviews || 0} kart · ${rr.correct || 0}/${rr.answered || 0} soru doğru · ${Math.round((rr.readSec || 0) / 60)} dk okuma${rr.focusMin ? ` · ${rr.focusMin} dk odak` : ''}`) : null,
       rTasks.length ? h('ul.tasks.extra.rule-tasks', rTasks.map(t => h('li', { 'data-rule': t.topic },
         h('span.check.ghost', { 'aria-hidden': 'true' }, '!'),
@@ -165,7 +167,7 @@ export default async function render(root) {
       fin.on && !rr.busy ? h('a.card.link', { href: '#/okuma' }, h('b', 'Okuma'), h('span.small.muted', ' isteğe bağlı · bir parça')) : null,
       left <= 21 && left > 1 && !rr.busy ? h('div.card.rehearse', h('b', 'Bölüm provası'), h('span.small.muted', ' sınav süresiyle tek bölüm'),
         h('div.row', h('a.btn.small', { href: '#/deneme/yeni/okuma' }, 'Okuma: 5 parça · 60 dk'), h('a.btn.small', { href: '#/deneme/yeni/ceviri' }, 'Çeviri: 12 soru · 15 dk'))) : null,
-      w.phase !== 'Temel' && !rr.busy ? h('a.card.link', { href: '#/alistirma' }, h('b', 'Soru tipi alıştırması'), h('span.small.muted', ' ' + ((w.drills || []).map(typeName).join(' · ') || 'karışık'))) : null,
+      w.phase !== 'Temel' && !rr.busy ? h('a.card.link.week-types', { href: (SECTIONS[sectionOfType((w.drills || [])[0])] || SECTIONS.kg).href }, h('b', 'Bu haftanın soru tipleri'), h('span.small.muted', ' ' + ((w.drills || []).map(typeName).join(' · ') || 'karışık'))) : null,
       w.mock && !T.deneme ? h('a.card.link.mock-plan', { href: mockHref(w.mock) },
         h('b', w.mock.kind === 'tam' ? 'Bu hafta tam deneme (180 dk)' : `Bu hafta yarım deneme (${w.mock.n || 40} soru · ${HALF_MIN} dk)`),
         h('span.small.muted', ' ' + [w.mock.day, w.mock.title].filter(Boolean).join(' · ')), mockNote(w.mock) ? h('div.small.task-note', mockNote(w.mock)) : null) : null,

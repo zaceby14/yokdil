@@ -1085,3 +1085,66 @@ console.log(`\n${n} test geçti`);
   assert.equal(TK.gramerMin(9), 12);
   console.log('ok tip dengesi: günde 5 tip, oranlı dönüşüm, boşluk ek sorusu ≤1');
 }
+
+// v51: uzun şıkta "in/at" tesadüfi eşleşmesi alakasız kuralı göstermesin
+{
+  const W = await import('../js/warm.js');
+  const r = [{ topic: 'edat-esdizim', rule: 'Değer → AT: at 100 °C, at a rate of, at high speed. Ama: under pressure · rise IN · increased BY 20%.', ex: 'Water boils at 100 °C.' }];
+  if (W.ruleMatch(r, 'edat-esdizim', ['in that they exist in the cyber world of computers and the Internet', 'so that the digitisation of resources enables easy access'])) throw new Error('alakasız kural eşleşti');
+  if (!W.ruleMatch(r, 'edat-esdizim', ['at', 'in'])) throw new Error('kısa şıkta kural eşleşmeli');
+  console.log('ok kural eşleşmesi: uzun şıkta işlev kelimesi sayılmaz');
+}
+
+// v51: yeni kelimede anlamca yakınlar aynı güne düşmesin
+{
+  const SP = await import('../js/spread.js');
+  const w = (word, tr, syn = [], tags = []) => ({ word, tr, syn, tags });
+  const c = [w('although', '-e rağmen', ['though'], ['zitlik']), w('despite', '-e rağmen', ['in spite of'], ['zitlik']), w('enhance', 'artırmak, geliştirmek', ['boost']),
+    w('increase', 'artırmak, artmak', ['boost']), w('deplete', 'tüketmek'), w('reluctant', 'isteksiz')];
+  const p = SP.spreadPick(c, 4).map(x => x.word);
+  if (p.join() !== 'although,enhance,deplete,reluctant') throw new Error('yayma: ' + p);
+  const p2 = SP.spreadPick(c, 3, [w('regardless of', 'bakılmaksızın', ['despite'])]).map(x => x.word);
+  if (p2.includes('despite')) throw new Error('son günlerin kelimesine benzeyen gelmemeli ' + p2);
+  console.log('ok yeni kelime: anlamca yakınlar ayrı günlere');
+}
+
+// v51: Sorular sınav bölümlerine göre (Kelime & Gramer · Cümle · Paragraf), soru etiketi cevabı ele vermez, ek çalış
+{
+  const S = await import('../js/sections.js');
+  const C = await import('../js/ctx.js');
+  const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(m + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
+  eq(['bosluk', 'cloze'].map(S.sectionOfType), ['kg', 'kg'], 'boşluk/cloze → Kelime & Gramer');
+  eq(['cumle-tamamlama', 'ceviri-en-tr', 'ceviri-tr-en', 'yakin-anlam'].map(S.sectionOfType), ['cumle', 'cumle', 'cumle', 'cumle'], 'cümle tamamlama/çeviri → Cümle');
+  eq(['paragraf', 'paragraf-tamamlama', 'ilgisiz'].map(S.sectionOfType), ['paragraf', 'paragraf', 'paragraf'], 'okuma/paragraf tamamlama/ilgisiz → Paragraf');
+  eq(S.SECTIONS.kg.types.filter(t => !['bosluk', 'cloze'].includes(t)), [], 'Kelime & Gramer içinde gramer dışı tip yok');
+  eq([S.sectionOfTopic('baglac-zitlik'), S.sectionOfTopic('kelime'), S.sectionOfTopic('cumle-tamamlama-kurallari')], ['kg', 'kg', 'cumle'], 'konu bölümü');
+  eq(S.sectionOf({ kind: 'okuma' }), 'paragraf', 'okuma sorusu → Paragraf');
+  eq(S.sectionOf({ kind: 'gramer', topic: 'cumle-tamamlama-kurallari', dtype: 'cumle-tamamlama' }), 'cumle', 'tipi cümle tamamlama olan gramer sorusu → Cümle');
+  // Etiket: tip · bölüm; boşlukta kesin kural yok (Bağlaç: zıtlık → Bağlaç)
+  eq(S.qTag({ info: { kind: 'drill', dtype: 'ilgisiz' } }), 'İlgisiz cümle · Paragraf', 'ilgisiz etiketi');
+  eq(S.qTag({ info: { kind: 'gramer', topic: 'zaman-uyumu', dtype: 'bosluk' } }), 'Zaman uyumu · Kelime & Gramer', 'zaman uyumu etiketi');
+  eq(S.qTag({ info: { kind: 'gramer', topic: 'baglac-zitlik', dtype: 'bosluk' } }), 'Bağlaç · Kelime & Gramer', 'bağlaç: anlam (zıtlık) söylenmez');
+  eq(S.qTag({ info: { kind: 'gramer', topic: 'kosul-wish', dtype: 'bosluk' } }), 'Gramer · Kelime & Gramer', 'kural adı yok');
+  eq(S.qTag({ cikmis: true, info: { kind: 'cikmis', dtype: 'ceviri-en-tr' } }), 'Çıkmış · Çeviri İng→Tr · Cümle', 'çıkmış etiketi');
+  // Eski bağlantılar
+  eq([S.aliasHash('#/alistirma'), S.aliasHash('#/sorular'), S.aliasHash('#/alistirma/cloze'), S.aliasHash('#/gramer/gunluk')], ['#/gramer', '#/gramer', null, null], 'eski rota yönlendirme');
+  eq([C.pageName('#/gramer'), C.pageName('#/alistirma/ilgisiz'), C.pageName('#/alistirma/ceviri-tr-en'), C.pageName('#/gramer/gunluk'), C.pageName('#/deneme')], ['Kelime & Gramer', 'Paragraf', 'Cümle', 'Günün soruları', 'Deneme'], 'not bağlam adları');
+  // Ek karışık set: sınav sırasıyla bölüm yuvaları, hariç tutulanlar gelmez, önce görülmemiş
+  const bank = { bosluk: ['g1', 'g2', 'g3', 'g4', 'g5'].map(key => ({ key })), cloze: [{ key: 'c1' }], 'cumle-tamamlama': [{ key: 'ct1' }, { key: 'ct2' }],
+    'ceviri-en-tr': [{ key: 'e1' }], 'ceviri-tr-en': [{ key: 't1' }], 'paragraf-tamamlama': [{ key: 'p1' }], ilgisiz: [{ key: 'i1' }] };
+  const m = S.ekMix(bank, { exclude: new Set(['g1', 'ct1']), seen: new Map([['g2', true], ['g3', false]]), rnd: () => 0.3 });
+  eq(m.map(x => x.type), ['bosluk', 'bosluk', 'bosluk', 'cloze', 'cumle-tamamlama', 'ceviri-en-tr', 'paragraf-tamamlama', 'ilgisiz'], 'ek set yuvaları');
+  eq(m.slice(0, 3).map(x => x.key).sort(), ['g3', 'g4', 'g5'], 'ek set: hariç + doğru bilinen en sona (g2 girmez)');
+  if (m.some(x => ['g1', 'ct1'].includes(x.key))) throw new Error('ek set: bugünkü setten soru geldi');
+  // Ek hata tekrarı: bugünkü sette olanlar ve çözülenler gelmez; en eski önce
+  const G = await import('../js/views/grammar.js').catch(() => null);
+  if (G) eq(G.extraWrongIds([{ id: 'a', due: '2026-12-05' }, { id: 'b', due: '2026-12-01' }, { id: 'c', due: '2026-11-30' }, { id: 'd', solved: true }, { id: 'e', kind: 'hafiza' }], ['c']), ['b', 'a'], 'ek hata seçimi');
+  // Ek hata: doğru cevap yanlışın takvimini öne almaz; yanlış yarın yine getirir
+  const ST = await import('../js/store.js'), MI = await import('../js/mistakes.js');
+  ST.put('mistakes', { id: 'xk1', stage: 0, streak: 0, due: '2099-01-01', wrongs: 1 });
+  MI.answer('xk1', true, { kind: 'drill', dtype: 'ilgisiz' }, { ek: true });
+  eq([ST.get('mistakes', 'xk1').due, ST.get('mistakes', 'xk1').streak], ['2099-01-01', 0], 'ek doğru cevap takvimi değiştirmez');
+  MI.answer('xk1', false, { kind: 'drill', dtype: 'ilgisiz' }, { ek: true });
+  if (ST.get('mistakes', 'xk1').due === '2099-01-01') throw new Error('ek yanlış cevap yanlışı yarına almalı');
+  console.log('ok sorular: bölümler, etiket, eski rotalar, ek set, ek hata');
+}

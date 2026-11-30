@@ -7,7 +7,7 @@ import { fromWrong } from '../autocard.js';
 import { runQuiz } from '../quiz.js';
 import { xItem } from '../qbank.js';
 import { tappable } from '../tappable.js';
-import { soruTabs, lessonLink } from './hub.js';
+import { soruTabs, ekBtn, lessonLink } from './hub.js';
 import { getToken } from '../sync.js';
 import { fetchPrivate, status as pstat, resetMeta } from '../private.js';
 import { setCtx } from '../ctx.js';
@@ -79,7 +79,7 @@ function uploader(onDone) {
 async function home(root) {
   const pack = await getPack();
   const redraw = () => { root.innerHTML = ''; home(root); };
-  root.append(soruTabs('cikmis'), h('h2', 'Çıkmış sorular'), h('p.small.muted.screen-why', 'Gerçek sınav soruları: tam deneme, yarım deneme ya da tipe göre.'));
+  root.append(soruTabs('cikmis'), h('h2', 'Çıkmış sorular'), h('p.small.muted.screen-why', 'Gerçek sınav soruları: tam deneme, yarım deneme ya da tipe göre.'), ekBtn(true));
   if (!pack?.exams?.length) {
     if (!getToken()) {
       root.append(

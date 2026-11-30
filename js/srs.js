@@ -1,4 +1,5 @@
 // SM-2 türevi aralıklı tekrar. Durumlar: new, learning, review, relearn
+import { spreadPick } from './spread.js';
 import * as store from './store.js';
 import { words } from './data.js';
 import { endOfToday, dayKey, DAY, addDays, dayStart, parseDay } from './util.js';
@@ -141,7 +142,25 @@ export async function newQueue() {
     const have = new Set(Object.values(store.snapshot().cards).map(c => c.wid).filter(Boolean));
     const known = new Set(store.all('cards').map(c => (c.word || '').toLowerCase()));
     const core = coreOrder((await words()).filter(w => !have.has(w.id) && !known.has(w.word.toLowerCase())), await starFirst());
-    for (const w of core.slice(0, left - q.length)) q.push({ word: w });
+    // Anlamca yakın kelimeler aynı güne (ve son 3 günün kelimelerine) düşmesin
+    const need = left - q.length, from = addDays(dayKey(), -3);
+    const recent = [...q.map(x => x.card), ...store.all('cards').filter(c => c.intro && c.intro >= from)];
+    for (const w of spreadPick(core.slice(0, need * 8), need, recent)) q.push({ word: w });
+  }
+  return q;
+}
+
+// Ek yeni kelime (Ek çalış): bugünkü kuyruktan SONRAKİ n kelime; günlük sınırı ve görevi etkilemez
+export const EK_NEW = 5;
+export async function extraQueue(n = EK_NEW) {
+  const daily = await newQueue();
+  const skipC = new Set(daily.map(q => q.card?.id).filter(Boolean)), skipW = new Set(daily.map(q => q.word?.id).filter(Boolean));
+  const q = orderNew(store.all('cards'), daily.length + n, dayStart(), 0).filter(c => !skipC.has(c.id)).slice(0, n).map(c => ({ card: c }));
+  if (q.length < n) {
+    const have = new Set(Object.values(store.snapshot().cards).map(c => c.wid).filter(Boolean));
+    const known = new Set(store.all('cards').map(c => (c.word || '').toLowerCase()));
+    const core = coreOrder((await words()).filter(w => !have.has(w.id) && !known.has(w.word.toLowerCase()) && !skipW.has(w.id)), await starFirst());
+    for (const w of core.slice(0, n - q.length)) q.push({ word: w });
   }
   return q;
 }
@@ -199,13 +218,15 @@ export function writeResult(card, ok, today = dayKey()) {
 
 // Yeni kelime akışı (Tanış → Hatırla → Pekiştir) sonucu: hepsi doğru → yarın; yanlış var → 10 dk + merdiven.
 // "Tekrar" günü sayılmaz (yazma moduna düşmez).
-export function introduce(card, ok) {
+// ek=true: Ek çalış'tan (günlük sayıya ve "yeni kelime" görevine sayılmaz)
+export function introduce(card, ok, ek = false) {
   const wasNew = (card.state || 'new') === 'new';
-  const next = { ...card, ...schedule({ ...card, state: 'new', ladder: null }, ok ? 'good' : 'again'), intro: card.intro || dayKey() };
+  const next = { ...card, ...schedule({ ...card, state: 'new', ladder: null }, ok ? 'good' : 'again'), intro: card.intro || dayKey(), ...(ek && wasNew ? { ekIntro: dayKey() } : {}) };
   if (next.ladder == null) delete next.ladder;
   store.put('cards', next);
   bumpDay('reviews');
-  if (wasNew) { const r = bumpDay('newDone'); newLimit().then(l => { if ((r.newDone || 0) >= l) tick('yeni'); }); }
+  if (wasNew && ek) bumpDay('newExtra');
+  else if (wasNew) { const r = bumpDay('newDone'); newLimit().then(l => { if ((r.newDone || 0) >= l) tick('yeni'); }); }
   return next;
 }
 // Pekiştir'de bilinemeyen: bugün 10 dk sonra tekrar, merdiven başı (Tekrar günü sayılmaz)

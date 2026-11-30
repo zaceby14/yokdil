@@ -2,7 +2,7 @@
 // Dayanak: geri çağırma (Karpicke & Roediger 2008), ilk gün tekrarlı hatırlama (Nakata 2017), başarısız tahmin (Kornell vd. 2009).
 import * as store from '../store.js';
 import { h, toast, shuffle, flip } from '../util.js';
-import { newQueue, cardFromWord, introduce, softRelearn } from '../srs.js';
+import { newQueue, extraQueue, cardFromWord, introduce, softRelearn } from '../srs.js';
 import { markKnown } from '../vocab.js';
 import { enrich, words, wordIndex } from '../data.js';
 import { buildGuess } from './guess.js';
@@ -38,8 +38,9 @@ export function redo(queue, item, shows) {
   return q;
 }
 
-export default async function newFlow(root, tabs) {
-  const qs = await newQueue();
+// opts.ek: Ek çalış → bugünkü kuyruğun ardından birkaç kelime daha (görev ve günlük sayı değişmez)
+export default async function newFlow(root, tabs, { ek = false } = {}) {
+  const qs = ek ? await extraQueue() : await newQueue();
   const pool = (await words()).filter(w => w.tr && w.word && !/\s/.test(w.word));
   const idx = await wordIndex();
   const all = [];
@@ -70,7 +71,7 @@ export default async function newFlow(root, tabs) {
   const sentFor = (x, n) => x.sents.length ? x.sents[n % x.sents.length] : null;
 
   if (!all.length) {
-    frame('Yeni kelime', '', h('div.card.center', h('p', 'Bugünlük yeni kelime bitti.'), freeBtn()));
+    frame('Yeni kelime', '', h('div.card.center', h('p', ek ? 'Eklenecek yeni kelime yok.' : 'Bugünlük yeni kelime bitti.'), freeBtn()));
     return;
   }
 
@@ -118,7 +119,7 @@ export default async function newFlow(root, tabs) {
     const shows = {};
     const step = () => {
       if (!q.length) {
-        for (const x of g) x.card = introduce(x.card, !res[x.id]?.hFail);
+        for (const x of g) x.card = introduce(x.card, !res[x.id]?.hFail, ek);
         return nextGroup();
       }
       const x = q.shift(); shows[x.id] = (shows[x.id] || 0) + 1;
@@ -162,10 +163,11 @@ export default async function newFlow(root, tabs) {
     const ok = list.filter(x => !res[x.id]?.hFail && !res[x.id]?.pFail).length;
     const slot = h('div.endnext');
     frame('Yeni kelime', '',
-      h('div.card.center.endcard', h('div.big', list.length), h('p', 'yeni kelime öğrenildi'),
+      h('div.card.center.endcard', h('div.big', list.length), h('p', ek ? 'ek yeni kelime öğrenildi' : 'yeni kelime öğrenildi'),
         h('p.small', `${ok}/${list.length} kelimeyi hiç takılmadan hatırladın. Takıldıkların 10 dk sonra kart tekrarında yine gelir.`),
         freeBtn()), slot);
-    nextTaskBtn('yeni').then(b => slot.append(b));
+    if (ek) slot.append(h('a.btn.primary.wide', { href: '#/ek' }, 'Ek çalış ›'));
+    else nextTaskBtn('yeni').then(b => slot.append(b));
   };
 
   meet(groups[0], 0);

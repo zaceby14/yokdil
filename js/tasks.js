@@ -17,7 +17,7 @@ export const gramerMin = n => Math.round(n * (0.4 * 1 + 0.6 * 1.6));
 export const SEC_WRITE = 25;             // yazma kartı ≈ 25 sn
 export const cardMin = (n, w = 0) => n ? Math.max(1, Math.ceil((n * SEC_PER_CARD + Math.min(w, n) * (SEC_WRITE - SEC_PER_CARD)) / 60)) : 0;
 
-const LABEL = { kart: 'Kart tekrarı', yeni: 'Yeni kelime', gramer: 'Gramer', hata: 'Hata tekrarı', okuma: 'Okuma', deneme: 'Deneme', kisa: 'Kısa deneme' };
+const LABEL = { kart: 'Kart tekrarı', yeni: 'Yeni kelime', gramer: 'Günün soruları', hata: 'Hata tekrarı', okuma: 'Okuma', deneme: 'Deneme', kisa: 'Kısa deneme' };
 const WD = { Paz: 0, Pzt: 1, Sal: 2, Çar: 3, Per: 4, Cum: 5, Cmt: 6 };
 // Kısa deneme bağlantısı: yarım kalan varsa ona, yoksa yeni
 const openKisa = size => store.all('progress').filter(p => p.id?.startsWith('exam:kisa') && p.kisa === size && p.startedAt && !p.done).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
@@ -52,14 +52,14 @@ export async function todayTasks() {
   const min = { ...tpl, ...(w.min || {}) };
   const rr = dayRec();
   // Yeni kelime akışında takılınan kelimeler (bugün tanışılan, öğreniliyor): kart tekrarı bitmiş olsa bile bir kez daha
-  const fresh = di.list.filter(c => c.intro === dayKey() && ['learning', 'relearn'].includes(c.state) && (c.lastReview || 0) > (rr.kartAt || 0)).length;
+  const fresh = di.list.filter(c => c.intro === dayKey() && c.ekIntro !== dayKey() && ['learning', 'relearn'].includes(c.state) && (c.lastReview || 0) > (rr.kartAt || 0)).length;
   const brake = !busy && (store.settings().newLimit == null || store.settings().newLimit === '') && backlog().overdue > BACKLOG_SOFT;
   const kz = busy || fin.on ? null : kisaToday(w);
   const rd = busy ? null : await nextReading().catch(() => null);
   const T = {
     kart: { sub: due ? (fresh ? `${fresh} yeni kelime bir kez daha` : `${due} tekrar`) + (di.overflow ? ` · ${di.overflow} tanesi sonraki günlere yayıldı` : '') : 'Bekleyen yok', go: '#/kartlar/calis', min: cardMin(due, Math.min(WRITE_MAX - (rr.wids || []).length, di.list.filter(c => needWrite(c)).length)) },
     yeni: { sub: nq ? `${nq} yeni kart` + (brake ? ' · birikmiş tekrar var, az yeni' : '') : `bugünlük bitti (${rr.newDone || 0}/${nl})` + (brake && !nl ? ' · önce birikmiş tekrar' : ''), go: '#/kartlar/yeni', min: Math.ceil(nq * NEW_SEC / 60) },
-    gramer: { sub: `${gN} soru`, go: '#/gramer/gunluk', min: busy ? gN : gramerMin(gN) },
+    gramer: { sub: `${gN} soru · 3 bölüm`, go: '#/gramer/gunluk', min: busy ? gN : gramerMin(gN) },
     hata: { label: `Hata tekrarı (${hs.done}/${hs.total})`, sub: 'eski yanlışlar · tüm bölümler', go: '#/gramer/hata', min: Math.max(1, Math.ceil(hs.total * 0.75)) },
     okuma: rr.tasks?.okuma && rr.readTitle ? { sub: rr.readTitle + ' · okundu', go: '#/okuma', min: rd?.min || min.okuma || 20 }
       : { label: rd?.micro ? 'Kısa okuma' : undefined, sub: rd ? rd.title + (rd.gizli ? ' · kaynağım' : rd.micro ? ' · 1 parça + 3 soru' : '') : 'parça + bilinmeyen kelime', go: rd?.href || '#/okuma', min: rd?.micro ? 10 : rd?.min || min.okuma || 20 },

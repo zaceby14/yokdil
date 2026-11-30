@@ -24,8 +24,11 @@ export function nextMistake(m, correct, today = dayKey()) {
 export function answer(key, correct, info, extra = {}) {
   const day = dayKey();
   const inSet = (store.get('days', day)?.hset || []).includes(key);
-  store.put('grammarLog', { id: uid('l'), q: key, correct: !!correct, at: Date.now(), day, ...info, ...(extra.hint ? { hint: true } : {}), ...(inSet ? { hset: true } : {}) });
+  // extra.ek: ek çalışma (görev dışı) — bugünkü hata setine sayılmaz; doğru cevap yanlışın takvimini öne almaz
+  const ek = !!extra.ek;
+  store.put('grammarLog', { id: uid('l'), q: key, correct: !!correct, at: Date.now(), day, ...info, ...(extra.hint ? { hint: true } : {}), ...(inSet && !ek ? { hset: true } : {}), ...(ek ? { ek: true } : {}) });
   bumpDay('answered'); if (correct) bumpDay('correct');
+  if (ek && correct) return;
   const n = nextMistake(store.get('mistakes', key), correct);
   if (n) store.put('mistakes', { ...n, id: key, kind: info.kind, topic: info.topic || '', dtype: info.dtype || '' });
 }

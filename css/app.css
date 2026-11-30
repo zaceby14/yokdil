@@ -1331,3 +1331,17 @@ details > summary { transition: color var(--t-fast) ease; }
 .reader .w.weak { background: color-mix(in srgb, #f5b301 22%, transparent); box-shadow: inset 0 -2px 0 color-mix(in srgb, #f5b301 70%, transparent); }
 body[data-route^="cikmis-sinav"] .reader .w.weak, body[data-route^="deneme-sinav"] .reader .w.weak,
 body.qmode div:not(.answered) > .q .w.weak, body.qmode div:not(.answered) > .stem .w.weak, body.qmode div:not(.answered) > .opts .w.weak { background: none; box-shadow: none; }
+/* Sorular: 5 bölüm sekmesi (Kelime & Gramer iki satıra sığar) */
+.seg.soru-tabs { gap: 2px; }
+.seg.soru-tabs > a { padding: 6px 3px; white-space: normal; line-height: 1.15; font-size: var(--fs-xs, .78rem); }
+.seg.soru-tabs > a[data-tab="gramer"] { flex: 1.45; }
+@media (min-width: 700px) { .seg.soru-tabs > a { font-size: var(--fs-sm); } }
+.soru-top { margin: 0 0 var(--s3, 12px); }
+.list li > a > .type-desc { flex-basis: 100%; color: var(--muted); margin-top: -2px; }
+.list li.yds-only { opacity: .8; }
+.yds-h { margin-top: var(--s4, 16px); }
+.ek-list li > .ek-off { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.ek-list li > .ek-off > .small.muted { flex-basis: 100%; }
+.card.link.ek-link { display: block; margin-top: var(--s3, 12px); }
+.qhead .chip.qsec { max-width: 100%; white-space: normal; text-align: right; }
+.ek-btn.ek-small { margin: 0 0 var(--s3, 12px); }

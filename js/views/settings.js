@@ -125,7 +125,7 @@ export default async function render(root) {
       sw('autoAdd', 'Yanlış cevaptaki kelimeyi karta ekle', s.autoAdd !== false),
       h('div.field', h('span', 'Kelime hedefi (sınava kadar)'), goal),
       h('h3', 'Sorular'),
-      h('div.field', h('span', 'Günlük gramer sorusu'), gc),
+      h('div.field', h('span', 'Günün soruları (sayı)'), gc),
       sw('warmup', 'Sorulardan önce zayıf konunun kural kartı', s.warmup !== false),
       sw('adapt', 'Anlık uyum: yanlışta pekiştirme sorusu, 3 doğruda daha zor soru', s.adapt !== false),
       h('div.field', h('span', 'Günlük kart tekrarı tavanı'), cap), h('p.small.muted', `Fazlası sonraki günlere yayılır (varsayılan ${REVIEW_CAP}).`),
