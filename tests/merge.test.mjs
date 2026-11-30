@@ -953,7 +953,7 @@ console.log(`\n${n} test geçti`);
   const mkq = (t, i) => ({ id: t + i, topic: t, level: 1, q: 'x ---- y', options: ['a','b','c','d','e'], answer: 0 });
   const qs = [...[0,1,2,3,4,5,6,7,8,9].map(i => mkq('baglac-zitlik', i)), ...[0,1].map(i => mkq('zaman-uyumu', i)), ...[0,1].map(i => mkq('kosul-wish', i)), ...[0,1].map(i => mkq('relative', i))];
   const topicLast = new Map([['zaman-uyumu', '2026-11-01'], ['relative', '2026-11-28']]); // kosul hiç görülmedi
-  const ids = GP.pickDaily(qs, { cur: new Set(['baglac-zitlik']), n: 8, rnd: () => 0.5, topicLast });
+  const ids = GP.pickDaily(qs, { cur: new Set(['baglac-zitlik']), n: 8, rnd: () => 0.5, topicLast, spiralN: 2 });
   const ts = ids.map(id => qs.find(q => q.id === id).topic);
   if (!ts.includes('kosul-wish') || !ts.includes('zaman-uyumu')) throw new Error('sarmal: hiç görülmeyen ve en eski konu gelmeli ' + ts);
   if (ids.length !== 8) throw new Error('8 soru');
@@ -981,7 +981,7 @@ console.log(`\n${n} test geçti`);
     assert.ok(ts.includes('kelime'), 'her gün kelime sorusu: ' + ts);
     assert.ok(ts.includes('zaman-uyumu'), 'sık çıkan eski konu sarmalda: ' + ts);
     assert.ok(ts.filter(t => U.LOW_TOPICS.includes(t)).length <= 1, 'düşük konu en fazla 1: ' + ts);
-    assert.ok(ids.keep && ids.keep.length === 3 && ids.keep.every(id => ids.includes(id)), 'keep: 2 sarmal + 1 kelime');
+    assert.ok(ids.keep && ids.keep.length === 1 + GP.SPIRAL && ids.keep.every(id => ids.includes(id)), 'keep: sarmal + 1 kelime');
     // tip (2) + çıkmış (1) için 3 yer açılınca sarmal/kelime kalır
     const cut = GP.trimKeep(ids, 3, ids.keep);
     assert.equal(cut.length, 5);
@@ -1027,4 +1027,61 @@ console.log(`\n${n} test geçti`);
   assert.equal(e.sec.bosluk.n, 1, 'tekrar ve ders testi sayılmaz');
   assert.equal(e.sec.bosluk.acc, 0);
   console.log('ok tahmini puan: yalnız ilk cevap, ders testi hariç');
+}
+
+// v49: çalışma günü 04:00'te başlar (00:30 → önceki gün, 04:30 → yeni gün); vade ve sayaçlar aynı sınırla
+{
+  const U2 = await import('../js/util.js');
+  const S2 = await import('../js/srs.js');
+  const RD = Date; let now = 0;
+  class FD extends RD { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } }
+  FD.parse = RD.parse; FD.UTC = RD.UTC;
+  globalThis.Date = FD;
+  try {
+    now = new RD(2026, 10, 30, 0, 30).getTime();
+    assert.equal(U2.dayKey(), '2026-11-29', '00:30 → önceki gün');
+    assert.equal(U2.dayKey(new RD(2026, 10, 29, 23, 50)), '2026-11-29');
+    assert.equal(U2.dayStart(), new RD(2026, 10, 29, 4).getTime());
+    assert.equal(U2.endOfToday(), new RD(2026, 10, 30, 4).getTime() - 1);
+    // 00:30'da "İyi" (1 gün) → ertesi çalışma günü sabahı (30 Kasım 04:00), iki gün sonra değil
+    const s1 = S2.schedule({ state: 'new' }, 'good', now);
+    assert.equal(s1.due, new RD(2026, 10, 30, 4).getTime());
+    assert.equal(U2.addDays('2026-11-29', 1), '2026-11-30', 'addDays takvimle');
+    now = new RD(2026, 10, 30, 4, 30).getTime();
+    assert.equal(U2.dayKey(), '2026-11-30', '04:30 → yeni gün');
+    assert.ok(s1.due <= U2.endOfToday() && s1.due >= U2.dayStart(), '04:30: dünkü kart bugün vadeli');
+    const s2 = S2.schedule({ state: 'new' }, 'good', now);
+    assert.equal(s2.due, new RD(2026, 11, 1, 4).getTime());
+    const PL = await import('../js/plan.js');
+    // seri: 00:30'daki çalışma önceki günün kaydına yazılır → seri gün atlamaz
+    const days = { '2026-11-28': { id: '2026-11-28', reviews: 10 }, '2026-11-29': { id: '2026-11-29', reviews: 10 } };
+    assert.equal(PL.streakCalc(k => days[k], '2026-11-29').n, 2);
+  } finally { globalThis.Date = RD; }
+  console.log('ok gün sınırı 04:00 (00:30 / 04:30)');
+}
+
+// v49: soru tipi dengesi — günde 5 tip sorusu sınav oranında dönüşür, boşlukta ek pekiştirme en çok 1
+{
+  const GV = await import('../js/views/grammar.js');
+  const types = ['cumle-tamamlama', 'ceviri-en-tr', 'ceviri-tr-en', 'ilgisiz', 'paragraf-tamamlama', 'cloze'];
+  const ds = types.flatMap(t => Array.from({ length: 30 }, (_, i) => ({ id: t + i, type: t, items: [{ q: 'x' }] })));
+  const cnt = {};
+  for (let d = 0; d < 16; d++) {
+    const ks = GV.typeKeysFor(20000 + d, ds, { rnd: () => 0.5 });
+    assert.equal(ks.length, GV.DAILY_TYPES);
+    assert.equal(new Set(ks.map(k => k.replace(/\d+#0$/, ''))).size, ks.length, 'aynı gün aynı tip iki kez yok');
+    for (const k of ks) { const t = k.replace(/\d+#0$/, ''); cnt[t] = (cnt[t] || 0) + 1; }
+  }
+  // 16 günde 80 tip sorusu: cümle tamamlama en çok, her tip en az 10
+  assert.ok(types.every(t => cnt[t] >= 10), JSON.stringify(cnt));
+  assert.ok(cnt['cumle-tamamlama'] >= cnt['paragraf-tamamlama'] && cnt['cumle-tamamlama'] >= cnt['ceviri-en-tr'], JSON.stringify(cnt));
+  const AD = await import('../js/adapt.js');
+  const pool = Array.from({ length: 6 }, (_, i) => ({ key: 'g' + i, k: 'edat-esdizim', level: 1, make: () => ({ key: 'g' + i, info: { kind: 'gramer', topic: 'edat-esdizim' } }) }));
+  const items = [0, 1, 2].map(i => ({ key: 'q' + i, info: { kind: 'gramer', topic: 'edat-esdizim', level: 1 } }));
+  const ad = AD.makeAdapter(pool, { gapMax: 1, keyFn: () => 'edat-esdizim' });
+  ad.after(items, 0, false); ad.after(items, 1, false);
+  assert.equal(items.filter(x => x.adapt).length, 1, 'boşlukta en çok 1 ek soru');
+  const TK = await import('../js/tasks.js');
+  assert.equal(TK.gramerMin(9), 12);
+  console.log('ok tip dengesi: günde 5 tip, oranlı dönüşüm, boşluk ek sorusu ≤1');
 }

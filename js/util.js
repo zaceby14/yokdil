@@ -4,10 +4,14 @@ export const DAY = 86400000;
 
 export function pad(n) { return String(n).padStart(2, '0'); }
 
-// Yerel gün anahtarı: YYYY-MM-DD
+// Çalışma günü 04:00'te başlar: gece yarısından sonraki çalışma (00:00–03:59) önceki güne sayılır.
+// Tek merkez: gün anahtarı, seri, günlük setler, görevler, kart vadesi, sayaçlar hep dayKey / dayStart üzerinden.
+export const DAY_START_H = 4;
+const calKey = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+// Çalışma günü anahtarı: YYYY-MM-DD (bir an → o anın çalışma günü)
 export function dayKey(d = new Date()) {
-  const x = d instanceof Date ? d : new Date(d);
-  return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  const t = d instanceof Date ? d.getTime() : new Date(d).getTime();
+  return calKey(new Date(t - DAY_START_H * 3600000));
 }
 
 export function parseDay(s) {
@@ -18,15 +22,19 @@ export function parseDay(s) {
 export function addDays(key, n) {
   const d = parseDay(key);
   d.setDate(d.getDate() + n);
-  return dayKey(d);
+  return calKey(d);
 }
 
 export function diffDays(a, b) { // b - a, gün
   return Math.round((parseDay(b) - parseDay(a)) / DAY);
 }
 
+// Çalışma gününün başı (04:00) ve sonu (ertesi gün 03:59:59)
+export function dayStart(key = dayKey()) {
+  const d = parseDay(key); d.setHours(DAY_START_H, 0, 0, 0); return d.getTime();
+}
 export function endOfToday() {
-  const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime();
+  const d = parseDay(addDays(dayKey(), 1)); d.setHours(DAY_START_H, 0, 0, 0); return d.getTime() - 1;
 }
 
 export function uid(prefix = '') {

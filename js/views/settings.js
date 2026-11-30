@@ -45,7 +45,7 @@ export default async function render(root) {
   const cap = h('input.num', { type: 'number', min: 20, max: 300, step: 10, value: s.reviewCap || REVIEW_CAP, 'aria-label': 'Günlük kart tekrarı tavanı' });
   cap.onchange = () => { store.setSetting('reviewCap', Math.min(300, Math.max(20, +cap.value || REVIEW_CAP))); toast('Kaydedildi'); };
   const gc = h('input.num', { type: 'number', min: 3, max: 20, value: s.grammarCount });
-  gc.onchange = () => { store.setSetting('grammarCount', Math.min(20, Math.max(3, +gc.value || 8))); toast('Kaydedildi'); };
+  gc.onchange = () => { store.setSetting('grammarCount', Math.min(20, Math.max(3, +gc.value || 9))); toast('Kaydedildi'); };
 
   const tgt = h('input.num', { type: 'number', min: 40, max: 100, step: 5, placeholder: '70', value: s.targetScore ?? '', 'aria-label': 'Hedef puan' });
   tgt.onchange = () => { store.setSetting('targetScore', tgt.value === '' ? null : Math.min(100, Math.max(40, +tgt.value))); toast('Kaydedildi'); };

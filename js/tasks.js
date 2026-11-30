@@ -12,6 +12,8 @@ import { HALF_MIN } from './strategy.js';
 export const SEC_PER_CARD = 8;           // tekrar kartı ≈ 8 sn
 export const NEW_VIEWS = 3;              // yeni kart: tanış + hatırla + pekiştir
 export const NEW_SEC = 40;               // yeni kelime akışında kelime başına ~40 sn
+// Günlük set: boşluk ~1 dk, tip sorusu (çeviri, cümle tamamlama, ilgisiz…) ~1,6 dk; tipler setin ~%60'ı
+export const gramerMin = n => Math.round(n * (0.4 * 1 + 0.6 * 1.6));
 export const SEC_WRITE = 25;             // yazma kartı ≈ 25 sn
 export const cardMin = (n, w = 0) => n ? Math.max(1, Math.ceil((n * SEC_PER_CARD + Math.min(w, n) * (SEC_WRITE - SEC_PER_CARD)) / 60)) : 0;
 
@@ -57,7 +59,7 @@ export async function todayTasks() {
   const T = {
     kart: { sub: due ? (fresh ? `${fresh} yeni kelime bir kez daha` : `${due} tekrar`) + (di.overflow ? ` · ${di.overflow} tanesi sonraki günlere yayıldı` : '') : 'Bekleyen yok', go: '#/kartlar/calis', min: cardMin(due, Math.min(WRITE_MAX - (rr.wids || []).length, di.list.filter(c => needWrite(c)).length)) },
     yeni: { sub: nq ? `${nq} yeni kart` + (brake ? ' · birikmiş tekrar var, az yeni' : '') : `bugünlük bitti (${rr.newDone || 0}/${nl})` + (brake && !nl ? ' · önce birikmiş tekrar' : ''), go: '#/kartlar/yeni', min: Math.ceil(nq * NEW_SEC / 60) },
-    gramer: { sub: `${gN} soru`, go: '#/gramer/gunluk', min: gN },
+    gramer: { sub: `${gN} soru`, go: '#/gramer/gunluk', min: busy ? gN : gramerMin(gN) },
     hata: { label: `Hata tekrarı (${hs.done}/${hs.total})`, sub: 'eski yanlışlar · tüm bölümler', go: '#/gramer/hata', min: Math.max(1, Math.ceil(hs.total * 0.75)) },
     okuma: rr.tasks?.okuma && rr.readTitle ? { sub: rr.readTitle + ' · okundu', go: '#/okuma', min: rd?.min || min.okuma || 20 }
       : { label: rd?.micro ? 'Kısa okuma' : undefined, sub: rd ? rd.title + (rd.gizli ? ' · kaynağım' : rd.micro ? ' · 1 parça + 3 soru' : '') : 'parça + bilinmeyen kelime', go: rd?.href || '#/okuma', min: rd?.micro ? 10 : rd?.min || min.okuma || 20 },

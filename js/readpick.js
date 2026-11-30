@@ -2,6 +2,7 @@
 import * as store from './store.js';
 import { passages } from './data.js';
 import { getPack } from './pack.js';
+import { dayKey, parseDay } from './util.js';
 
 // Okuma hızı + doğruluk → önerilen seviye (saf)
 export function suggestLevel(recs, maxL = 3) {
@@ -36,7 +37,10 @@ export function pickReading({ ps = [], rs = [], done = new Set(), recs = [], las
   const sg = suggestLevel(recs, maxL);
   const near = list => list.find(x => (+x.level || 1) === sg.level) || [...list].sort((a, b) => Math.abs((+a.level || 1) - sg.level) - Math.abs((+b.level || 1) - sg.level))[0] || null;
   const p = near(ps.filter(x => !done.has(x.id)));
-  const r = near(rs.filter(x => !isOther(x) && useful(x) && !done.has('r:' + x.id)));
+  const rsOk = rs.filter(x => !isOther(x) && useful(x) && !done.has('r:' + x.id));
+  // Hafta içi: sınav tipi sorusu (≥3) olan kaynak okuması önce (okuma sınavın %19'u); hafta sonu kendi sıran
+  const withQ = short ? rsOk.filter(x => (x.questions || []).length >= 3) : [];
+  const r = near(withQ.length ? withQ : rsOk);
   const w = sg.wpm || 120;
   const P = p && { href: '#/okuma/p/' + p.id, title: p.title, level: p.level || null, gizli: false, id: p.id, min: readMin(p, w) };
   const R = r && { href: '#/okuma/g/' + encodeURIComponent(r.id), title: r.title || r.id, level: r.level || null, gizli: true, id: 'r:' + r.id, min: readMin(r, w) };
@@ -55,7 +59,7 @@ export async function nextReading() {
   const [ps, pack] = await Promise.all([passages(), getPack().catch(() => null)]);
   const recs = readRecs();
   const last = [...recs].sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-  const wd = new Date().getDay();
+  const wd = parseDay(dayKey()).getDay(); // çalışma günü (04:00 sınırı)
   const nx = pickReading({ ps, rs: pack?.readings || [], done: await readingDone(), recs, lastGizli: !!last?.gizli, short: wd >= 1 && wd <= 5 }).next;
   return nx && wd >= 1 && wd <= 5 && !nx.gizli && (ps.find(p => p.id === nx.id)?.words || 999) <= SHORT_W ? { ...nx, micro: true } : nx;
 }

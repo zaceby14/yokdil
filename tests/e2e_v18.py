@@ -35,7 +35,7 @@ with sync_playwright() as p:
     go('gramer/gunluk', 1200)
     keys = st()['sessions'].get('gunluk:' + TODAY, {}).get('keys', [])
     dk = [k for k in keys if k.startswith('d')]
-    check(len(keys) == 8 and len(dk) == 2, f'günlük set: 8 soru, 2 tip sorusu ({keys})')
+    check(len(keys) == 9 and len(dk) == 5, f'günlük set: 9 soru, 5 tip sorusu (v49; paketsiz çıkmış yok) ({keys})')
     check('soru tipi sorusu' in page.text_content('details.why'), '"Bu set neden böyle?" tip sorularını açıklıyor')
     # 2) Yanlış → pekiştirme 2 soru sonra (görünür not)
     q0 = keys[0]
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     page.locator('.opt').nth((ans + 1) % 5).click(); page.wait_for_timeout(400)
     note = page.inner_text('.adapt-note') if page.locator('.adapt-note').count() else ''
     s1 = st()['sessions'].get('gunluk:' + TODAY, {})
-    check('pekiştirme' in note and s1.get('total') == 9, f'yanlış → pekiştirme notu, set 9 soru ({note!r}, {s1.get("total")})')
+    check('pekiştirme' in note and s1.get('total') == 10, f'yanlış → pekiştirme notu, set 10 soru ({note!r}, {s1.get("total")})')
     shot('uyum-not', True)
     check(page.locator('.explain').evaluate("e => parseFloat(getComputedStyle(e).paddingBottom)") >= 60, 'açıklamanın altında düğme payı var')
     page.click('.actbar .btn.primary'); page.wait_for_timeout(300)

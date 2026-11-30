@@ -1,7 +1,7 @@
 // SM-2 türevi aralıklı tekrar. Durumlar: new, learning, review, relearn
 import * as store from './store.js';
 import { words } from './data.js';
-import { endOfToday, dayKey, DAY, addDays } from './util.js';
+import { endOfToday, dayKey, DAY, addDays, dayStart, parseDay } from './util.js';
 import { newLimit, bumpDay, dayRec, tick, FINAL } from './plan.js';
 import { isGraduated, weeklyChecks, counts, STUDY_STATES } from './vocab.js';
 import { loadStars, starOf } from './stars.js';
@@ -50,16 +50,18 @@ export const hardAgain = c => ['new', 'learning'].includes(c?.state || 'new') &&
 // Merdivendeki kart mı?
 export const inLadder = c => c?.ladder != null || c?.state === 'relearn';
 
-function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+// Bir anın çalışma gününün takvim gece yarısı (vade = o gün + aralık, sabah 04:00)
+function startOfDay(t) { return parseDay(dayKey(new Date(t))).getTime(); }
 
 export function previewLabel(card, grade) {
   const s = schedule(card, grade);
   // Yeni kartta Zor: bugün oturumda bir kez daha + yarın (İyi yalnız yarın) — düğmelerde fark görünsün
   if (grade === 'hard' && hardAgain(card)) return 'birazdan + yarın';
+  // Gün aralığı önce: gece 03:30'da "1 gün" vadesi 04:00'te başlayan ertesi çalışma günüdür → "yarın"
+  if (s.interval >= 1) return s.interval === 1 ? 'yarın' : s.interval + ' gün';
   const ms = s.due - Date.now();
   if (ms < 3600000) return 'birazdan';
-  if (s.interval < 1) return Math.round(ms / 3600000) + ' sa';
-  return s.interval === 1 ? 'yarın' : s.interval + ' gün';
+  return Math.round(ms / 3600000) + ' sa';
 }
 
 // Bekleyen kartlar: öğrenilenler hariç; öğrenilenlerden haftalık kontrol (≤5) + oyunda yanlış çekilenler
@@ -101,7 +103,7 @@ export function dueInfo() {
     comeback = isComeback(act, today);
     if (comeback) store.put('days', { ...r, id: today, comeback: true }, { silent: true });
   }
-  const sod = new Date(); sod.setHours(0, 0, 0, 0);
+  const sod = new Date(dayStart());
   const base = +store.settings().reviewCap || REVIEW_CAP;
   const cap = comeback ? Math.min(base, COMEBACK_CAP) : base;
   const raw = rawDue();
@@ -133,7 +135,7 @@ export async function newQueue() {
   const r = dayRec();
   if (r.busy) return [];
   const left = Math.max(0, (await newLimit()) - (r.newDone || 0));
-  const sod = new Date(); sod.setHours(0, 0, 0, 0);
+  const sod = new Date(dayStart());
   const q = orderNew(store.all('cards'), left, sod.getTime(), FINAL.on ? 0 : MINE_EXTRA).map(c => ({ card: c })); // son 14 gün: limit aşılmaz
   if (q.length < left) {
     const have = new Set(Object.values(store.snapshot().cards).map(c => c.wid).filter(Boolean));
@@ -216,7 +218,7 @@ export function softRelearn(card) {
 export function review(card, grade) {
   const wasNew = (card.state || 'new') === 'new';
   if (grade === 'again') card = { ...card, ...addAgainDay(card) };
-  const sod0 = new Date(); sod0.setHours(0, 0, 0, 0);
+  const sod0 = new Date(dayStart());
   if (!wasNew && (card.lastReview || 0) < sod0.getTime()) bumpDay('dueDone'); // tavana sayılan ilk tekrar
   const next = { ...card, ...schedule(card, grade) };
   // Tanışmadan sonraki ilk gerçek tekrar: hatırlandı mı? (uyarlamalı yeni kelime sayısı için)

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '#/gramer/gunluk'); pg.wait_for_timeout(1800)
     keys = st()['sessions'].get('gunluk:' + T, {}).get('keys', [])
     xk = [k for k in keys if k.startswith(('yokdil', 'yds'))]
-    check(len(keys) == 8 and len(xk) == 1 and keys[0] != xk[0], f'günlük set: 8 soru, 1 çıkmış serpiştirildi ({keys})')
+    check(len(keys) == 9 and len(xk) == 1 and keys[0] != xk[0], f'günlük set: 9 soru, 1 çıkmış serpiştirildi ({keys})')
     pg.goto(BASE + '#/gramer/konu/baglac-zitlik'); pg.wait_for_timeout(1500)
     k2 = st()['sessions'].get('konu:baglac-zitlik', {}).get('keys', [])
     check(len(k2) == 8 and sum(k.startswith(('yokdil', 'yds')) for k in k2) == 2, f'konu seti: 2 çıkmış ({k2})')

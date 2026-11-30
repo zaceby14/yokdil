@@ -24,9 +24,9 @@ export function topicLevels(logs) {
 
 // Saf: günlük set. ctx: {cur:Set, prev:Set, weak:Set, seen:Map(id→correct), open:Set, levels, n, rnd}
 export const TOPIC_CAP = 3, RECENT_Q_DAYS = 7;
-export const SPIRAL = 2, NEVER_DAYS = 60;
+export const SPIRAL = 1, NEVER_DAYS = 60;
 export function pickDaily(qs, ctx) {
-  const { cur = new Set(), prev = new Set(), weak = new Set(), seen = new Map(), open = new Set(), levels = {}, n = 8, rnd = Math.random, lastDay = new Map(), today = '', topicLast = null } = ctx;
+  const { cur = new Set(), prev = new Set(), weak = new Set(), seen = new Map(), open = new Set(), levels = {}, n = 8, rnd = Math.random, lastDay = new Map(), today = '', topicLast = null, spiralN = SPIRAL } = ctx;
   const recentQ = id => today && lastDay.get(id) && (Date.parse(today) - Date.parse(lastDay.get(id))) / 864e5 < RECENT_Q_DAYS;
   const minLv = {};
   for (const q of qs) minLv[q.topic] = Math.min(minLv[q.topic] ?? 9, q.level || 1);
@@ -46,7 +46,7 @@ export function pickDaily(qs, ctx) {
   }
   pool.sort((a, b) => b.k - a.k);
   const out = [], per = {};
-  // Sarmal tekrar: haftanın konusu dışında 2 konudan birer soru (zaman, if… unutulmasın).
+  // Sarmal tekrar: haftanın konusu dışında SPIRAL (1) konudan birer soru (zaman, if… unutulmasın).
   // Sıra: bayatlık (gün) × sınav ağırlığı — sık çıkan konu ~haftada bir, nadir konu ~ayda bir döner; hiç görülmeyen 60 gün sayılır.
   const spiral = [];
   if (topicLast && n >= 6) {
@@ -55,7 +55,7 @@ export function pickDaily(qs, ctx) {
     const stale = t => { const d = topicLast.get(t); return !d || !ref ? NEVER_DAYS : Math.max(0, (Date.parse(ref) - Date.parse(d)) / 864e5); };
     const wOf = t => TOPIC_W[t] || (LOW_TOPICS.includes(t) ? 0.3 : 0.5);
     avail.sort((a, b) => stale(b) * wOf(b) - stale(a) * wOf(a) || wOf(b) - wOf(a) || a.localeCompare(b));
-    for (const t of avail.slice(0, SPIRAL)) { const p = pool.find(x => x.q.topic === t); if (p) spiral.push(p.q.id); }
+    for (const t of avail.slice(0, spiralN)) { const p = pool.find(x => x.q.topic === t); if (p) spiral.push(p.q.id); }
   }
   // Kelime sorusu her gün 1 (sınavda en çok soru çıkan konulardan: ~8/sınav). Haftanın konusu kelimeyse normal akış.
   if (n >= 6 && !cur.has('kelime')) { const p = pool.find(x => x.q.topic === 'kelime' && !spiral.includes(x.q.id)); if (p) spiral.push(p.q.id); }

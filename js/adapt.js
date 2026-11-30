@@ -17,8 +17,9 @@ export function pickFrom(pool, k, { minLv = 1, maxLv = 9, used = new Set(), seen
 }
 
 // Uyarlayıcı: pool + seen + levels() (cevaptan sonra konu seviyeleri) → after(items, i, ok) mutasyonu + not
-export function makeAdapter(pool, { seen = new Map(), levels = null, keyFn = it => keyOf(it?.info) } = {}) {
-  let streak = 0, extras = 0;
+// gapMax: boşluk (gramer) sorusu için en fazla ek pekiştirme (günlük sette 1: boşluk payı sınavdaki gibi kalsın; yanlış zaten hata tekrarına düşer)
+export function makeAdapter(pool, { seen = new Map(), levels = null, keyFn = it => keyOf(it?.info), gapMax = ADAPT_MAX } = {}) {
+  let streak = 0, extras = 0, gapX = 0;
   const lv0 = levels ? { ...levels() } : {};
   const sum = { up: new Set(), wrong: new Set() };
   const levelOfItem = it => it?.info?.level || pool.find(p => p.key === it?.key)?.level || 1;
@@ -36,13 +37,14 @@ export function makeAdapter(pool, { seen = new Map(), levels = null, keyFn = it 
       if (!ok) {
         streak = 0;
         if (k) sum.wrong.add(k);
-        if (k && extras < ADAPT_MAX) {
+        const isGap = it?.info?.kind === 'gramer';
+        if (k && extras < ADAPT_MAX && (!isGap || gapX < gapMax)) {
           const lv = levelOfItem(it);
           const p = pickFrom(pool, k, { maxLv: lv, used, seen }) || pickFrom(pool, k, { maxLv: lv + 1, used, seen });
           if (p) {
             const pos = Math.min(i + 1 + ADAPT_GAP, items.length);
             items.splice(pos, 0, { ...p.make(), adapt: 'pekistir' });
-            extras++;
+            extras++; if (isGap) gapX++;
             notes.push(pos < i + 1 + ADAPT_GAP ? 'Bu kuraldan bir pekiştirme sorusu sonda gelecek.' : 'Bu kuraldan bir pekiştirme sorusu 2 soru sonra gelecek.');
           }
         }

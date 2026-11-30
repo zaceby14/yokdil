@@ -29,8 +29,8 @@
    },
    {
     "key": "gramer",
-    "task": "Günlük gramer (8 soru)",
-    "min": 8
+    "task": "Günlük gramer (9 soru)",
+    "min": 12
    },
    {
     "key": "hata",

@@ -109,7 +109,8 @@ export function initFocus() {
 // Akşam ipucu: 17:00'den sonra açılışta / odak başlarken, günde bir kez (ayarla kapatılır)
 export function eveTip(force) {
   if (store.settings().eveTip === false) return;
-  if (new Date().getHours() < 17 || localStorage.getItem(TK) === dayKey()) return;
+  const hr = new Date().getHours();
+  if ((hr < 17 && hr >= 4) || localStorage.getItem(TK) === dayKey()) return;
   if (!force && document.querySelector('.evetip')) return;
   localStorage.setItem(TK, dayKey());
   const b = h('div.evetip', h('span.grow', 'Uykun mu geldi? 2 dk ayağa kalk, su iç.'),

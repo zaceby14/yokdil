@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '#/gramer/gunluk'); pg.wait_for_selector('.opt', timeout=15000); pg.wait_for_timeout(500)
     r = ev("""Promise.all([import('./js/plan.js'), fetch('data/grammar.json').then(r => r.json())]).then(([P, G]) => { const d = P.dayRec(); const t = new Map(G.map(q => [q.id, q.topic]));
       return { keep: d.gkeep || [], gset: d.gset || [], kel: (d.gkeep || []).filter(id => t.get(id) === 'kelime').length }; })""")
-    check(len(r['keep']) == 3 and r['kel'] == 1 and all(k in r['gset'] for k in r['keep']), f"günlük set: 2 sarmal + 1 kelime ({r['keep']})")
+    check(len(r['keep']) == 2 and r['kel'] == 1 and all(k in r['gset'] for k in r['keep']), f"günlük set: 1 sarmal + 1 kelime, kısaltmada kalır ({r['keep']})")
     sess = ev("import('./js/store.js').then(m => m.all('sessions').find(s => String(s.id).startsWith('gunluk:')) || null)")
     pg.screenshot(path=f'{SH}/gunluk.png')
     # Konu listesi: gerçek sınav sayıları (5 tam sınav)
@@ -66,9 +66,8 @@ with sync_playwright() as p:
     # 5) Program başlangıcı değişince hafta tarihleri ondan hesaplanır; geçen haftaki kısa deneme bu haftayı ✓ yapmaz
     c, pg = ctx(b, datetime.datetime(2026, 12, 20, 20, 0))  # Pazar
     pg.goto(BASE + '#/bugun'); pg.wait_for_selector('.hero', timeout=15000)
-    r = pg.evaluate("""Promise.all([import('./js/store.js'), import('./js/plan.js'), import('./js/tasks.js')]).then(async ([m, P, T]) => {
-      m.setSetting('progStart', '2026-12-07'); location.reload(); })""")
-    pg.wait_for_timeout(1500)
+    pg.evaluate("import('./js/store.js').then(m => m.setSetting('progStart', '2026-12-07'))")
+    pg.wait_for_timeout(400); pg.reload(); pg.wait_for_selector('.hero', timeout=15000); pg.wait_for_timeout(500)
     r = pg.evaluate("""Promise.all([import('./js/store.js'), import('./js/plan.js'), import('./js/tasks.js')]).then(async ([m, P, T]) => {
       m.put('mocks', { id: 'mk1', date: '2026-12-13', kind: 'kisa', size: 'mini', src: 'kisa', score: 50 });
       const w = await P.week(); return { n: w.n, dates: w.dates, done: T.kisaDoneThisWeek(w, 'mini') }; })""")

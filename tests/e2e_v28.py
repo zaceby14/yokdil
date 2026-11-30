@@ -35,17 +35,19 @@ with sync_playwright() as p:
     check(pg.locator('.elim-note').count() == 1 and 'doğru eledin' in pg.inner_text('.elim-note'), 'geri bildirim: "1 yanlış şıkkı doğru eledin"')
     check(pg.locator('details.ex-more').count() == 1 and not pg.locator('details.ex-more').get_attribute('open'), 'ek öğeler "Daha ▸" altında')
     qh = pg.inner_text('.qhead')
-    check('+1 pekiştirme' in qh or '/8' in qh, f'sayaç sabit + pekiştirme ayrı ({qh.strip()[:40]})')
+    check('+1 pekiştirme' in qh or '/9' in qh, f'sayaç sabit + pekiştirme ayrı ({qh.strip()[:40]})')
     pg.click('.actbar .btn.primary'); pg.wait_for_timeout(300)
     qh2 = pg.inner_text('.qhead')
-    check('2/8' in qh2 and '+1 pekiştirme' in qh2, f'2. soru: "2/8 · +1 pekiştirme" ({qh2.strip()[:50]})')
+    check('2/9' in qh2 and '+1 pekiştirme' in qh2, f'2. soru: "2/9 · +1 pekiştirme" ({qh2.strip()[:50]})')
     pg.screenshot(path=f'{SH}/geri-bildirim.png', full_page=True)
     # Çeviri: farkları göster
     pg.goto(BASE + '#/alistirma/ceviri-en-tr'); pg.wait_for_timeout(1500)
     if pg.locator('button:has-text("Baştan başla")').count(): pg.click('button:has-text("Baştan başla")'); pg.wait_for_timeout(400)
     if pg.locator('.warm-go').count(): pg.click('.warm-go'); pg.wait_for_timeout(300)
     db = pg.locator('.diff-btn')
-    check(db.count() == 1, 'çeviri: "Farkları göster" düğmesi')
+    # v49: sınav tipi çeviri şıkları tek kelime farklı değil → düğme yalnız birbirine çok benzeyen şıklarda
+    sim = pg.evaluate("import('./js/quiz.js').then(q => q.longSimilar([...document.querySelectorAll('.opt')].map(e => e.innerText)))")
+    check(db.count() == (1 if sim else 0), f'çeviri: "Farkları göster" yalnız benzer şıklarda (benzer={sim})')
     if db.count():
         db.click(); pg.wait_for_timeout(200)
         check(3 <= pg.locator('b.diffw').count() <= 20, f'farklı kelimeler vurgulandı ({pg.locator("b.diffw").count()})')

@@ -46,20 +46,24 @@ export async function dailySet() {
   const topicLast = new Map();
   for (const l of logs) { seen.set(l.q, l.correct); if (l.day && (lastDay.get(l.q) || '') < l.day) lastDay.set(l.q, l.day); if (l.topic && l.day && (topicLast.get(l.topic) || '') < l.day) topicLast.set(l.topic, l.day); }
   const levels = topicLevels(logs.map(l => ({ ...l, level: l.level || lvOf.get(l.q) || 0 })));
-  const ids = pickDaily(qs, { cur, prev, weak, seen, open, levels, lastDay, topicLast, today: dayKey(), n: store.settings().grammarCount || 8, rnd: seeded(dayKey()) });
+  const ids = pickDaily(qs, { cur, prev, weak, seen, open, levels, lastDay, topicLast, today: dayKey(), n: store.settings().grammarCount || 9, rnd: seeded(dayKey()) });
   updateDay({ gset: [...ids], gkeep: ids.keep || [] });
   return ids;
 }
 
 const logAns = (it, ok, k, m) => answer(it.key, ok, it.info, m);
 
-// Günlük tip soruları: her gün 2 farklı tip (dönüşümlü). Haftanın konusuna bağlı madde varsa o önce. Gün kaydında sabit.
-export const TYPE_ROT = ['ceviri-en-tr', 'cumle-tamamlama', 'ilgisiz', 'paragraf-tamamlama', 'ceviri-tr-en', 'cloze', 'cumle-tamamlama', 'paragraf-tamamlama'];
-export const DAILY_TYPES = 2;
-export function typeKeysFor(dayNum, ds, { cur = new Set(), seen = new Map(), rnd = Math.random } = {}) {
+// Günlük tip soruları: her gün DAILY_TYPES farklı tip (dönüşümlü). Haftanın konusuna bağlı madde varsa o önce. Gün kaydında sabit.
+// Dönüşüm sınav oranına göre (16 yuva = 4 gün): cümle tamamlama 4, cloze 3, ilgisiz 3, çeviri 2+2, paragraf tamamlama 2 (kısa denemede ayrıca hepsi).
+export const TYPE_ROT = ['cumle-tamamlama', 'ceviri-en-tr', 'ilgisiz', 'cloze', 'ceviri-tr-en', 'cumle-tamamlama', 'paragraf-tamamlama', 'cloze',
+  'cumle-tamamlama', 'ilgisiz', 'ceviri-en-tr', 'cloze', 'ceviri-tr-en', 'cumle-tamamlama', 'paragraf-tamamlama', 'ilgisiz'];
+export const DAILY_TYPES = 5;
+// Ayarlardaki soru sayısı küçükse tip sayısı da küçülür (en az 3 boşluk + 1 çıkmış kalsın)
+export const typesFor = total => Math.max(1, Math.min(DAILY_TYPES, total - 4));
+export function typeKeysFor(dayNum, ds, { cur = new Set(), seen = new Map(), rnd = Math.random, n = DAILY_TYPES, rot = TYPE_ROT } = {}) {
   const out = [];
-  for (let j = 0; out.length < DAILY_TYPES && j < TYPE_ROT.length; j++) {
-    const t = TYPE_ROT[(dayNum * DAILY_TYPES + j) % TYPE_ROT.length];
+  for (let j = 0; out.length < n && j < rot.length; j++) {
+    const t = rot[(dayNum * n + j) % rot.length];
     if (out.some(k => k.t === t)) continue;
     const cand = [];
     for (const d of ds) if (d.type === t) (d.items || []).forEach((_, i) => cand.push({ key: `${d.id}#${i}`, cur: cur.has(d.topic), s: seen.has(`${d.id}#${i}`) ? (seen.get(`${d.id}#${i}`) ? 2 : 1) : 0, r: rnd() }));
@@ -75,7 +79,7 @@ async function dailyTypes() {
   const cur = new Set([...(w.grammar || []), ...(w.lessons || [])]);
   const seen = new Map(); for (const l of store.all('grammarLog')) seen.set(l.q, l.correct);
   const dayNum = Math.floor(Date.parse(dayKey() + 'T12:00:00Z') / 864e5);
-  const keys = typeKeysFor(dayNum, await drills(), { cur, seen, rnd: seeded(dayKey() + 't') });
+  const keys = typeKeysFor(dayNum, await drills(), { cur, seen, rnd: seeded(dayKey() + 't'), n: typesFor(store.settings().grammarCount || 9) });
   updateDay({ tset: keys });
   return keys;
 }
@@ -95,7 +99,9 @@ async function daily(root) {
     if (!Array.isArray(xk)) {
       const w = await week();
       const pri = priorities({ logs: store.all('grammarLog'), mistakes: store.all('mistakes') }).slice(0, 2).map(p => p.k);
-      xk = (await pickX([...(w.grammar || []), ...pri], 1, { rnd: seeded(dayKey() + 'x') })).map(p => p.key);
+      // Önce haftanın konusu (çıkmışta bu konu çoğu kez cümle tamamlama / çeviri sorusudur), yoksa en zayıf alan
+      xk = (await pickX(w.grammar || [], 1, { rnd: seeded(dayKey() + 'x'), typeFirst: true })).map(p => p.key);
+      if (!xk.length) xk = (await pickX(pri, 1, { rnd: seeded(dayKey() + 'x') })).map(p => p.key);
       updateDay({ xset: xk });
     }
     const xItems = (await Promise.all(xk.map(k => resolve(k)))).filter(Boolean).map(it => ({ ...it, label: 'Çıkmış · ' + it.label, cikmis: true }));
@@ -110,7 +116,7 @@ async function daily(root) {
   for (const d of await drills()) (d.items || []).forEach((_, i) => pool.push({ key: `${d.id}#${i}`, k: keyOf({ kind: 'drill', topic: d.topic || '', dtype: d.type }), level: d.level || 1, make: () => dItem(d, i) }));
   const seenM = new Map(); for (const l of store.all('grammarLog')) seenM.set(l.q, l.correct);
   const levels = () => topicLevels(store.all('grammarLog').filter(l => l.kind === 'gramer').map(l => ({ ...l, level: l.level || lvOf.get(l.q) || 0 })));
-  const adapter = r.busy ? null : makeAdapter(pool, { seen: seenM, levels });
+  const adapter = r.busy ? null : makeAdapter(pool, { seen: seenM, levels, gapMax: 1 });
   const box = h('div');
   root.append(back(), box);
   if (!items.length) { box.append(emptyData()); return; }
@@ -168,7 +174,7 @@ async function whyCard(ids, qs) {
   });
   const det = h('details.card.why', h('summary', 'Bu set neden böyle? ', h('span.small.muted', 'cevaplarına göre seçildi')),
     h('ul.list.compact', rows),
-    h('p.small.muted.why-types', 'Her gün 2 de soru tipi sorusu (çeviri, cümle tamamlama, ilgisiz, paragraf…) gelir: sınavın yarısı bu tiplerden.'),
+    h('p.small.muted.why-types', `Her gün ${DAILY_TYPES} soru tipi sorusu (çeviri, cümle tamamlama, ilgisiz, cloze…) ve haftanın konusundan 1 çıkmış soru gelir: sınavın çoğu bu tiplerden.`),
     h('p.small.muted', 'Bir konuda %70 doğruyu geçince sorular zorlaşır. Yanlış yaparsan aynı kuraldan bir pekiştirme sorusu 2 soru sonra gelir; 3 doğruda sıradaki soru zorlaşır.'));
   return det;
 }
@@ -195,21 +201,23 @@ export async function xPoolFor(k) {
   for (const e of pack?.exams || []) for (const q of e.questions || []) {
     if (!q || q.type === 'diyalog' || !Array.isArray(q.options)) continue;
     if (isType(k) ? q.type !== k : q.topic !== k) continue;
-    out.push({ key: `${e.id}:${q.n}`, level: 2, x: true, make: () => { const it = xItem(e, q); const os = /^(yokdil|yds)-/.test(e.id); return { ...it, label: (os ? 'Çıkmış · ' : 'Kaynağın · ') + it.label, cikmis: os }; } });
+    out.push({ key: `${e.id}:${q.n}`, level: 2, x: true, dtype: q.type || '', make: () => { const it = xItem(e, q); const os = /^(yokdil|yds)-/.test(e.id); return { ...it, label: (os ? 'Çıkmış · ' : 'Kaynağın · ') + it.label, cikmis: os }; } });
   }
   return out;
 }
 
 // Çıkmış sorudan serpiştirme: verilen konu/tiplerden, hiç görülmemiş (yoksa en eski görülen) n soru. Paket yoksa boş.
 const OSYM = /^(yokdil|yds)-/;
-export async function pickX(keys, n = 1, { exclude = new Set(), rnd = Math.random, src = 'osym' } = {}) {
+export async function pickX(keys, n = 1, { exclude = new Set(), rnd = Math.random, src = 'osym', typeFirst = false } = {}) {
   const last = new Map(); for (const l of store.all('grammarLog')) last.set(l.q, Math.max(last.get(l.q) || 0, l.at || 1));
   const pool = [];
   // Yalnız ÖSYM çıkmışları (yayınevi soruları değil); önce YÖKDİL Fen, sonra YDS
   for (const k of [...new Set(keys)].filter(Boolean)) for (const p of await xPoolFor(k)) if (!exclude.has(p.key) && (src === 'osym' ? OSYM.test(p.key) : !OSYM.test(p.key))) pool.push(p);
   const uniq = [...new Map(pool.map(p => [p.key, p])).values()];
   const rank = p => (/^yokdil/.test(p.key) ? 0 : 1);
-  uniq.sort((a, b) => (last.has(a.key) - last.has(b.key)) || rank(a) - rank(b) || (last.get(a.key) || 0) - (last.get(b.key) || 0) || rnd() - 0.5);
+  // typeFirst: aynı konunun boşluk dışı (cümle tamamlama, çeviri…) çıkmışı önce — boşluk zaten günlük sette çok
+  const tr = p => (typeFirst && p.dtype && !['bosluk', 'cloze'].includes(p.dtype) ? 0 : 1);
+  uniq.sort((a, b) => (last.has(a.key) - last.has(b.key)) || tr(a) - tr(b) || rank(a) - rank(b) || (last.get(a.key) || 0) - (last.get(b.key) || 0) || rnd() - 0.5);
   return uniq.slice(0, n);
 }
 // Saf: çıkmış soruları listeye serpiştir (eşit aralıkla, ilk soru özgün kalır)

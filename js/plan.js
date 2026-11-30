@@ -1,7 +1,7 @@
 // Program hesapları: hafta, faz, günlük limitler, seri
 import { program, seedUser } from './data.js';
 import * as store from './store.js';
-import { dayKey, diffDays, addDays, parseDay } from './util.js';
+import { dayKey, diffDays, addDays, parseDay, dayStart } from './util.js';
 import { isFinal, finalNewLimit } from './strategy.js';
 import { STUDY_STATES, isGraduated } from './vocab.js';
 
@@ -46,7 +46,7 @@ export function overdueCount(cards, sod) {
 export function backlog(key = dayKey()) {
   const r = dayRec(key);
   if (r.bklog != null) return { overdue: r.bklog };
-  const sod = parseDay(key).getTime();
+  const sod = dayStart(key);
   const n = overdueCount(store.all('cards'), sod);
   store.put('days', { ...r, id: key, bklog: n }, { silent: true });
   return { overdue: n };
