@@ -109,7 +109,21 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
       guess.options.forEach((o, k) => opts.append(h('button.opt', { type: 'button', onclick: () => done(k) }, h('span', o))));
       opts.append(h('button.btn.small.nf-dunno', { type: 'button', onclick: () => done(-1) }, 'Bilmiyorum'));
       frame('Tanış', sub + ' · önce tahmin', ask);
-    } else showCard(null);
+    } else {
+      // Cümleden tahmin kurulamadıysa bile soru-şeklinde tanış: anlamını seç (daha iyi bağ kurar)
+      const base = (pos ? pool.filter(w => w.pos === pos) : pool).filter(w => w.tr && w.word.toLowerCase() !== c.word.toLowerCase() && w.tr !== c.tr);
+      const dist = shuffle(base).slice(0, 3).map(w => w.tr);
+      if (dist.length === 3 && c.tr) {
+        const options = shuffle([c.tr, ...dist]);
+        const answer = options.indexOf(c.tr);
+        const opts = h('div.opts');
+        const done = k => showCard(h('p.small.' + (k === answer ? 'good-t' : 'muted') + '.nf-guess', k < 0 ? 'Bilmiyordun, sorun değil: şimdi öğren.' : k === answer ? 'Doğru tahmin ✓' : 'Tahmin tutmadı; yanlış tahmin bile öğrenmeye yardım eder.'));
+        options.forEach((o, k) => opts.append(h('button.opt', { type: 'button', onclick: () => done(k) }, h('span', o))));
+        opts.append(h('button.btn.small.nf-dunno', { type: 'button', onclick: () => done(-1) }, 'Bilmiyorum'));
+        frame('Tanış', sub + ' · önce tahmin',
+          h('div', h('div.card.nf-word', { lang: 'en' }, c.word, s0 ? h('div.nf-sent.small', { lang: 'en', html: markHtml(s0.en, c.word) }) : null), h('p.small', 'Önce tahmin et: bu kelime ne demek?'), opts));
+      } else showCard(null);
+    }
   };
 
   // 2) Hatırla: grup karışık; İng → anlamı? → Göster → Bildim / Bilemedim

@@ -119,7 +119,7 @@ export default async function render(root) {
     h('details.card.set-adv',
       h('summary', h('b', 'Gelişmiş ▸'), h('span.small.muted', ' kelime, soru, okuma, deneme, odak, yedek')),
       h('h3', 'Kelime'),
-      sw('reverse', 'Kartı bazen Türkçeden sor (Tr → İng)', !!s.reverse),
+      sw('reverse', 'Kartı bazen Türkçeden sor (Tr → İng)', s.reverse !== false),
       hasStars() ? sw('starFirst', 'Yeni kelimelerde sınavda çok çıkanlar önce', s.starFirst !== false) : null,
       sw('newFlow', 'Yeni kelime: Tanış → Hatırla → Pekiştir (kapalıysa eski kart akışı)', s.newFlow !== false),
       sw('autoAdd', 'Yanlış cevaptaki kelimeyi karta ekle', s.autoAdd !== false),

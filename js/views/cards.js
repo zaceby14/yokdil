@@ -98,7 +98,7 @@ async function session(root, kind = 'tekrar', ids = []) {
   const queue = kind === 'yeni' ? await newQueue() : kind === 'sec'
     ? ids.map(id => store.get('cards', id)).filter(Boolean).map(c => ({ card: c, practice: !(c.due && c.due <= end), sel: true }))
     : dueCards().map(c => ({ card: c }));
-  const reverseOn = store.settings().reverse;
+  const reverseOn = store.settings().reverse !== false; // varsayılan açık: tekrarda bazen Tr → İng sorulur
   let done = 0, keyH = null, unsw = null;
   const seenIds = new Set(); // bitiş sayısı: farklı kart (tekrar gösterimler ayrı)
   const again = [];

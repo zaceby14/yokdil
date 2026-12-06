@@ -510,7 +510,7 @@ with sync_playwright() as p:
     fw = page.evaluate("""fetch('data/forms.json').then(r => r.ok ? r.json() : {}).then(f => import('./js/store.js').then(m => {
       const k = Object.keys(f).find(k => !k.includes(' ') && f[k].family && f[k].family.length && f[k].ex && f[k].ex.length);
       if (!k) return null;
-      m.put('cards', { id: 'cf', word: k, tr: 'deneme', state: 'review', interval: 2, ease: 2.5, reps: 1, due: Date.now() - 1000, hist: ['g'] });
+      m.put('cards', { id: 'cf', word: k, tr: 'deneme', state: 'review', interval: 2, ease: 2.5, reps: 2, due: Date.now() - 1000, hist: ['g', 'g'] });
       return k; }))""")
     if fw:
         page.wait_for_timeout(300)
@@ -569,6 +569,7 @@ with sync_playwright() as p:
         return page.evaluate("JSON.parse(localStorage.getItem('yokdil.v1')||'{}')")
     def ev(js): return page.evaluate(js)
     page.goto(BASE + '#/bugun'); page.wait_for_timeout(700)
+    ev("import('./js/store.js').then(m => m.setSetting('reverse', false))")  # bu bölüm ön yüz (İng) gösterimini doğrular; ters mod ayrı test edilir
 
     # 2) Menü: alt çubuk 5 öğe, Dersler ayrı, Eksikler üst ikonda ve Bugün'de
     vis_tabs = page.locator('nav.tabs a:visible')

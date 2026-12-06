@@ -187,7 +187,12 @@ export function runQuiz(root, items, opts = {}) {
       const opts_ = it.options.map((o, k) => {
         const b = h('button.opt', {
           type: 'button',
-          onclick: () => { if (answered || b._lp) { b._lp = false; return; } reveal(k, false); }
+          onclick: () => {
+            if (answered || b._lp) { b._lp = false; return; }
+            // Elenmiş şıkka dokunmak onu seçmez, elemeyi geri alır (yanlışlıkla elediğini seçmeyi önler)
+            if (b.classList.contains('struck')) { b.classList.remove('struck'); return; }
+            reveal(k, false);
+          }
         }, h('span.ol', L[k]), optNode(o));
         strikeable(b, () => answered);
         return b;

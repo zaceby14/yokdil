@@ -313,7 +313,8 @@ with sync_playwright() as p:
     check('Okuduğum Parça' in page.locator('li[data-task=okuma]').first.text_content(), 'okuma görevi tamamlanınca okunan parçanın adı kalıyor')
     # O14: ▶ odak kendiliğinden başlamaz
     check(page.locator('.tasks .play').count() == 0 and page.locator('.tasks .task-go').count() >= 1, 'görev satırında ▶ odak yok (varsayılan)')
-    page.locator('.tasks .task-go').first.click(); page.wait_for_timeout(500)
+    page.evaluate("document.querySelector('details.optional-tasks')?.setAttribute('open', '')"); page.wait_for_timeout(200)
+    page.locator('.tasks .task-go:visible').first.click(); page.wait_for_timeout(500)
     check(page.locator('#focusPill:not(.hidden)').count() == 0, 'göreve gitmek odak sayacını başlatmıyor')
     # Y6: deneme günü (bugün kısa deneme ya da programdaki deneme) → kart + deneme, gerisi isteğe bağlı
     dd = ev("""Promise.all([import('./js/plan.js'), import('./js/tasks.js'), import('./js/util.js')]).then(async ([P, T, U]) => { const w = await P.week(); return { k: T.kisaToday(w), day: U.dayKey() }; })""")
