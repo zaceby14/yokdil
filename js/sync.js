@@ -122,5 +122,9 @@ export function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && getToken()) syncNow();
   });
+  // Açık ve görünürken düzenli çek: öteki cihazın değişikliği ~30 sn içinde yansısın (odak beklemeden)
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && getToken() && !isPackOnly() && navigator.onLine && !busy) syncNow();
+  }, 30000);
   if (getToken()) syncNow();
 }
