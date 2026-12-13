@@ -19,17 +19,21 @@ export function initPen() {
   const ctx = cv.getContext('2d');
   let active = false, mode = 'pen', drawing = false, last = null;
   const clear = () => ctx.clearRect(0, 0, cv.width, cv.height);
+  // Çizim yüzeyini öğenin GERÇEK ekran boyutundan kur (PC'de zoom olsa da kayma olmaz)
   const resize = () => {
+    const r = cv.getBoundingClientRect();
     const dpr = Math.max(1, window.devicePixelRatio || 1);
-    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
-    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.width = Math.round((r.width || innerWidth) * dpr);
+    cv.height = Math.round((r.height || innerHeight) * dpr);
+    const sx = cv.width / (r.width || innerWidth), sy = cv.height / (r.height || innerHeight);
+    ctx.setTransform(sx, 0, 0, sy, 0, 0); // 1 CSS px = 1 çizim birimi (öğenin kendi ölçeğinde)
   };
   resize();
   addEventListener('resize', resize);
 
   const setActive = v => {
     active = v;
+    if (v) resize(); // açarken yüzeyi güncel ekran boyutuna göre kur (zoom/çevirme sonrası doğru)
     cv.classList.toggle('on', v);
     bar.classList.toggle('hidden', !v);
     fab.classList.toggle('hidden', v || !SHOW.test(location.hash));
