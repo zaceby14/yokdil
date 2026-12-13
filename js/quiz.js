@@ -137,6 +137,12 @@ export function runQuiz(root, items, opts = {}) {
         if (mineWhy) exp.append(h('div.exrow2.mine', h('span.exl', `Senin seçimin (${L[k]})`), h('span', mineWhy)));
         const tipEl = it.tip ? h('div.tip', (it.why ? 'Kalıp / taktik: ' : 'Taktik: ') + it.tip) : null;
         if (tipEl) exp.append(tipEl);
+        // Şıkların nedenleri: her yanlış şık için tek satır gerekçe (tek dokunuşla açılır)
+        const reasons = optionReasons(it, ok ? null : k);
+        if (reasons.length) exp.append(h('details.ex-reasons',
+          h('summary.small', 'Şıkların nedenleri'),
+          h('ul.reason-list', reasons.map(r => h('li' + (r.mine ? '.mine' : ''),
+            h('span.rl', r.letter + ')'), h('span', r.text))))));
         const more = h('details.ex-more', h('summary.small', 'Daha ▸'));
     // Yanlışta: kuralı not defterine (site + kâğıt defter)
     const tpc = it.info?.topic;
@@ -298,6 +304,21 @@ export function counter(items, i) {
 }
 // Şık eleme: harfe uzun bas ya da şıkkı sola kaydır → üstü çizili (cevap sayılmaz)
 function strikeable(b, locked) { elimGesture(b, () => b.classList.toggle('struck'), locked); }
+// Saf: her yanlış şık için kısa gerekçe listesi (why dizisi options'a göre indeksli; doğru şıkkın slotu boş)
+// pick verilirse kullanıcının seçtiği şık {mine:true} ile işaretlenir
+export function optionReasons(it, pick) {
+  const why = it && Array.isArray(it.why) ? it.why : null;
+  if (!why) return [];
+  const LL = 'ABCDE';
+  const out = [];
+  (it.options || []).forEach((o, k) => {
+    if (k === it.answer) return;
+    const text = String(why[k] || '').trim();
+    if (!text) return;
+    out.push({ k, letter: LL[k] || String(k + 1), text, mine: k === pick });
+  });
+  return out;
+}
 // Saf: uzun ve birbirine benzeyen şıklar mı (çeviri, cümle tamamlama)
 export function longSimilar(options) {
   const os = (options || []).map(o => String(o));

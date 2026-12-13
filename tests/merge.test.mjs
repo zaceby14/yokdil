@@ -1224,3 +1224,19 @@ console.log(`\n${n} test geçti`);
   if (S.fLeft(S.fStart(S.fReset(60000), 0), 70000) !== 0) throw new Error('bitince 0');
   console.log('ok odak: 25 dk geri sayım, duraklat/devam/sıfırla');
 }
+
+// v60: şıkların nedenleri (optionReasons saf yardımcı)
+{
+  const { optionReasons } = await import('../js/quiz.js');
+  const it = { answer: 3, options: ['a', 'b', 'c', 'd', 'e'], why: ['x1', 'x2', '', 'DOĞRU-OLMAMALI', 'x5'] };
+  const r = optionReasons(it, 1);
+  // doğru şık (3) ve boş gerekçe (2) listede olmaz
+  if (r.length !== 3) throw new Error('3 yanlış gerekçe beklenir, geldi ' + r.length);
+  if (r.some(x => x.k === it.answer)) throw new Error('doğru şık listelenmemeli');
+  if (r.some(x => x.k === 2)) throw new Error('boş gerekçe atlanmalı');
+  if (r.map(x => x.letter).join('') !== 'ABE') throw new Error('harfler A/B/E olmalı, geldi ' + r.map(x => x.letter).join(''));
+  const mine = r.find(x => x.mine);
+  if (!mine || mine.k !== 1) throw new Error('kullanıcının seçimi (B) mine:true olmalı');
+  if (optionReasons({ answer: 0, options: ['a', 'b'] }).length !== 0) throw new Error('why yoksa boş dizi');
+  console.log('ok optionReasons: yanlış şıklar, boş/doğru atlanır, seçim işaretli');
+}

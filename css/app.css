@@ -995,6 +995,13 @@ b.diffw { background: var(--hl); border-radius: 3px; padding: 0 1px; }
 .speed-sum { margin-top: 6px; }
 .ex-more { margin-top: 8px; }
 .ex-more > summary { cursor: pointer; }
+.ex-reasons { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.ex-reasons > summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+.ex-reasons .reason-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.ex-reasons .reason-list li { display: grid; grid-template-columns: 1.6em 1fr; gap: 6px; margin: 5px 0; line-height: 1.45; font-size: var(--fs-sm); }
+.ex-reasons .reason-list li .rl { font-weight: 700; color: var(--muted); }
+.ex-reasons .reason-list li.mine { background: var(--bad-soft); border-radius: 6px; padding: 3px 6px; margin-left: -6px; margin-right: -6px; }
+.ex-reasons .reason-list li.mine .rl { color: var(--bad, #c0392b); }
 .start-btn { margin: 6px 0 10px; }
 .today-more { margin: 10px 0; }
 .today-more > summary { padding: 10px 4px; cursor: pointer; }
