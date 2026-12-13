@@ -1194,5 +1194,17 @@ console.log(`\n${n} test geçti`);
       }
     }
   }
+  // v58: en sık 6 konuda "ÖSYM tipi örnek" bloğu — 5 şık (A-E) + işaretli cevap
+  const top6 = ['baglac-zitlik', 'edat-esdizim', 'phrasal-verbs', 'baglac-neden-amac', 'relative', 'zaman-uyumu'];
+  for (const id of top6) {
+    const l = ls.find(x => x.id === id);
+    const ex = (l.blocks || []).find(b => b.h === 'ÖSYM tipi örnek');
+    if (!ex) throw new Error(`${id}: "ÖSYM tipi örnek" bloğu eksik`);
+    const opts = (ex.md.match(/^- [A-E]\)/gm) || []);
+    if (opts.length !== 5) throw new Error(`${id}: ÖSYM örnek 5 şık değil (${opts.length})`);
+    if (!/\*\*Cevap: [A-E]\)/.test(ex.md)) throw new Error(`${id}: ÖSYM örnek işaretli cevap yok`);
+    if (!/\*\*Çeldirici/.test(ex.md)) throw new Error(`${id}: ÖSYM örnek çeldirici açıklaması yok`);
+  }
   console.log('ok dersler: çeldirici + ÖSYM + deftere blokları, deftere başlık/cümle, tek doğru testler');
+  console.log('ok dersler: 6 konuda "ÖSYM tipi örnek" (5 şık + işaretli cevap + çeldirici)');
 }

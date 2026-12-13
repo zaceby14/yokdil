@@ -33,6 +33,10 @@
     "md": "- **En çok çıkan tek konu.** Boşluk (1–20) ve cümle tamamlamada (31–41) ~14 soru/sınav.\n- although/though/while/whereas vs. despite/in spite of ayrımı ve however/nevertheless kalıpları sorulur."
    },
    {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** ---- the new sensor is far cheaper than earlier models, it measures temperature with equal accuracy.\n\n- A) Because\n- B) Although\n- C) So that\n- D) As soon as\n- E) Unless\n\n**Cevap: B) Although**\n\nUcuz (beklenti: düşük kalite) ama aynı doğrulukta ölçüyor: iki kutup ters → zıtlık. Boşluktan sonra cümle geldiği için **Although** doğru.\n**Çeldirici:** *Because* neden kurar; ucuz olması, doğru ölçmesinin nedeni değil."
+   },
+   {
     "h": "📓 Deftere",
     "md": "**Deftere başlık: Zıtlık bağlaçları**\n- Kural: Zıtlık = iki taraf ters yönde; sonrası cümleyse although/while, isimse despite.\n- Kendi cümlen: Although the pickling line is old, it still runs at full speed. → Asitleme hattı eski olsa da hâlâ tam hızda çalışıyor."
    }
@@ -329,6 +333,10 @@
    {
     "h": "ÖSYM'de nasıl çıkar",
     "md": "- Boşluk ve cümle tamamlamada ~7 soru/sınav.\n- because / since / as (neden) · so that / in order to (amaç) · so…that / such…that (sonuç) ayrımı."
+   },
+   {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** Researchers added a thin protective layer ---- the lens would not be scratched during repeated cleaning.\n\n- A) because\n- B) although\n- C) whereas\n- D) so that\n- E) as soon as\n\n**Cevap: D) so that**\n\nKoruyucu katman eklemenin **amacı**: çizilmesin. \"would not\" kipi amaç cümlesini işaret eder → **so that** (-sin diye).\n**Çeldirici:** *because* neden kurar; çizilmemek eylemin sonucu/amacı, nedeni değil."
    },
    {
     "h": "📓 Deftere",
@@ -784,6 +792,10 @@
     "md": "- Boşluk (1–20) ve cloze'da ~8 soru/sınav.\n- Fiil/sıfat + edat eşdizimi (depend on, resistant to) ve boş edat seçimi."
    },
    {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** Whether the bridge can bear the extra load depends ---- the strength of its steel cables.\n\n- A) of\n- B) on\n- C) to\n- D) in\n- E) at\n\n**Cevap: B) on**\n\nFiil **depend**, eşdizim olarak **on** ister (depend on = -e bağlı olmak). Cümle \"kablolara bağlı\" diyor.\n**Çeldirici:** *to* bu fiille gelmez; *differ from* gibi başka kalıpların edatıdır."
+   },
+   {
     "h": "📓 Deftere",
     "md": "**Deftere başlık: Edat + eşdizim**\n- Kural: Fiil/sıfat hangi edatı ister ezberle: depend on, resistant to, differ from.\n- Kendi cümlen: Fatigue life depends on the surface quality of the roll. → Yorulma ömrü merdanenin yüzey kalitesine bağlıdır."
    }
@@ -1231,6 +1243,10 @@
    {
     "h": "ÖSYM'de nasıl çıkar",
     "md": "- Boşluk ve cümle tamamlamada ~3–4 soru/sınav; çift boşlukta da sık.\n- since/for, by the time, already/yet gibi zarflarla zaman seçtirir."
+   },
+   {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** Since the new filtration unit was installed last year, the amount of waste water ---- by nearly half.\n\n- A) fell\n- B) falls\n- C) will fall\n- D) has fallen\n- E) had fallen\n\n**Cevap: D) has fallen**\n\n**Since** + geçmiş bir başlangıç → ana cümle **present perfect** olur: geçen yıldan bugüne süren etki → **has fallen**.\n**Çeldirici:** *fell* düz geçmiştir; \"since\" ile başlayan bu yapıda zaman uyumunu bozar."
    },
    {
     "h": "📓 Deftere",
@@ -1728,6 +1744,10 @@
    {
     "h": "ÖSYM'de nasıl çıkar",
     "md": "- Boşluk, cloze ve cümle tamamlamada ~4 soru/sınav.\n- who/which/where/whose seçimi ve edat + which yapısı."
+   },
+   {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** Graphene, ---- is only one atom thick, conducts electricity better than most metals.\n\n- A) that\n- B) what\n- C) which\n- D) whose\n- E) where\n\n**Cevap: C) which**\n\nVirgülle ayrılan (açıklayıcı) relative cümle, özne konumunda bir nesne için **which** ister.\n**Çeldirici:** *that* virgüllü açıklayıcı relative cümlede kullanılmaz."
    },
    {
     "h": "📓 Deftere",
@@ -4297,6 +4317,10 @@
    {
     "h": "ÖSYM'de nasıl çıkar",
     "md": "- Kelime ve boşluk sorularında; okumada da sık.\n- carry out, run out of, give up gibi öbek fiiller."
+   },
+   {
+    "h": "ÖSYM tipi örnek",
+    "md": "**Soru.** The reactor was shut down because the cooling system had almost ---- coolant after the long leak.\n\n- A) run into\n- B) carried on\n- C) run out of\n- D) taken up\n- E) run over\n\n**Cevap: C) run out of**\n\n\"after the long leak\" ipucu: soğutucu tükenmiş. **run out of** = -i tüketmek, bitirmek. Nesne (coolant) ile tam oturur.\n**Çeldirici:** *run into* = -e rastlamak; sıvının \"tükenmesi\" anlamını vermez."
    },
    {
     "h": "📓 Deftere",

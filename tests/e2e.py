@@ -105,6 +105,7 @@ with sync_playwright() as p:
     page.goto(BASE + '#/gramer'); page.wait_for_timeout(300)
     check('açık' not in page.inner_text('main') and 'hata' in page.inner_text('main').lower(), 'Gramer ekranı: birikmiş hata sayısı yok, yalnız bugünkü tekrar')
     check('Kural notlarım' in page.inner_text('main'), 'Kural notlarım görünüyor')
+    page.evaluate("document.querySelector('.notes-wrap')?.setAttribute('open','')"); page.wait_for_timeout(100)
     page.fill('main textarea', 'Test notu: whereas = oysa'); page.click('button:has-text("Not ekle")'); page.wait_for_timeout(200)
     check(any('whereas' in (n.get('text') or '') for n in st()['notes'].values()), 'kural notu eklendi')
 

@@ -77,8 +77,9 @@ async function home(root) {
       gp >= GAP_MIN ? h('a.btn.wide', { href: '#/kartlar/bosluk' }, h('span', h('b', 'Boşluk doldurma'), h('br'), h('span.small.muted', 'kendi kartlarınla')))
         : h('span.btn.wide.disabled', h('span', h('b', 'Boşluk doldurma'), h('br'), h('span.small.muted', `${gp}/${GAP_MIN} kartta açılır`)))),
     h('a.btn.wide.guess-link', { href: '#/kartlar/tahmin' }, h('span', h('b', 'Bağlamdan tahmin'), h('br'), h('span.small.muted', 'cümleden anlamı çıkar · 10 soru'))),
-    h('h3', 'Alıştırmalar', ladder ? h('span.small.muted', ` · ${ladder} kart pekiştiriliyor`) : null),
-    h('div.row2', exBtn('yaz', 'anlamdan kelimeyi yaz'), exBtn('es', 'eş anlamlısını bul'), exBtn('aile', 'doğru biçimi seç'), exBtn('hafiza', 'zorlandıkların + bugünkü yanlışlar')),
+    h('details.pract-more.more-group', { open: ec.yaz || ec.es || ec.aile || ec.hafiza ? true : null },
+      h('summary', h('b', 'Alıştırmalar'), ladder ? h('span.small.muted', ` · ${ladder} kart pekiştiriliyor`) : null),
+      h('div.row2', exBtn('yaz', 'anlamdan kelimeyi yaz'), exBtn('es', 'eş anlamlısını bul'), exBtn('aile', 'doğru biçimi seç'), exBtn('hafiza', 'zorlandıkların + bugünkü yanlışlar'))),
     h('a.card.link.small', { href: '#/notlar' }, h('b', 'Notlarım'), h('span.small.muted', ' hızlı notlar, karta çevir'))
   );
 }

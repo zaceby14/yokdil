@@ -409,19 +409,20 @@ function notes() {
     const topic = h('select', h('option', { value: '' }, 'Konu (ops.)'), Object.entries(TOPICS).map(([k, v]) => h('option', { value: k }, v)));
     const text = h('textarea', { rows: 2, placeholder: 'Yeni kural notu' });
     wrap.append(
-      h('h3', `Kural notlarım (${ns.length})`),
-      h('ul.notes', ns.map(n => h('li',
-        n.topic ? h('span.chip.small', topicName(n.topic)) : null,
-        n.title ? h('b', n.title + ' ') : null,
-        h('span', n.text), n.ex ? h('div.small.muted', { lang: 'en' }, n.ex) : null,
-        h('button.icon-x.small', { 'aria-label': 'sil', onclick: () => { if (confirm('Not silinsin mi?')) { store.del('notes', n.id); draw(); } } }, '×')))),
-      h('div.card', topic, text, h('button.btn.wide', {
-        onclick: () => {
-          if (!text.value.trim()) return toast('Not boş');
-          store.put('notes', { id: uid('n'), topic: topic.value, text: text.value.trim(), origin: 'user', createdAt: Date.now() });
-          draw();
-        }
-      }, 'Not ekle'))
+      h('details.notes-wrap.more-group',
+        h('summary', h('b', 'Kural notlarım'), h('span.small.muted', ` · ${ns.length}`)),
+        h('ul.notes', ns.map(n => h('li',
+          n.topic ? h('span.chip.small', topicName(n.topic)) : null,
+          n.title ? h('b', n.title + ' ') : null,
+          h('span', n.text), n.ex ? h('div.small.muted', { lang: 'en' }, n.ex) : null,
+          h('button.icon-x.small', { 'aria-label': 'sil', onclick: () => { if (confirm('Not silinsin mi?')) { store.del('notes', n.id); draw(); } } }, '×')))),
+        h('div.card', topic, text, h('button.btn.wide', {
+          onclick: () => {
+            if (!text.value.trim()) return toast('Not boş');
+            store.put('notes', { id: uid('n'), topic: topic.value, text: text.value.trim(), origin: 'user', createdAt: Date.now() });
+            draw();
+          }
+        }, 'Not ekle')))
     );
   };
   draw();

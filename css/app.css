@@ -1054,6 +1054,13 @@ details.optional-tasks > summary, .today-more > summary { list-style: none; min-
 details.optional-tasks > summary::-webkit-details-marker, .today-more > summary::-webkit-details-marker { display: none; }
 details.optional-tasks > summary::after, .today-more > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--t) var(--ease); margin-right: 8px; }
 details.optional-tasks[open] > summary::after, .today-more[open] > summary::after { transform: rotate(-135deg); }
+/* Katlanır gruplar (Kural notlarım, Alıştırmalar): sakin, tek başlık satırı */
+.more-group { border-top: 1px solid var(--line); margin: var(--s4) 0 0; padding-top: var(--s1); }
+.more-group > summary { list-style: none; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 4px; cursor: pointer; color: var(--text); font-weight: 650; }
+.more-group > summary::-webkit-details-marker { display: none; }
+.more-group > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--t) var(--ease); margin-right: 8px; }
+.more-group[open] > summary::after { transform: rotate(-135deg); }
+.more-group > .row2, .more-group > .notes, .more-group > .card, .more-group > ul { margin-top: var(--s2); }
 .today-more { border-top: 1px solid var(--line); margin-top: var(--s4); padding-top: var(--s1); }
 .today-more > .card, .today-more > ul { margin-top: var(--s2); }
 .today-more .card.link b { display: block; }
