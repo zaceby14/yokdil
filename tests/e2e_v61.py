@@ -1,0 +1,34 @@
+# v61: basit kalem — okuma/sorularda görünür, çizer, temizler, kapanır; başka ekranda gizli
+import os
+from playwright.sync_api import sync_playwright
+BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH='/home/claude/shots/v61'; os.makedirs(SH,exist_ok=True)
+fails, errors = [], []
+def check(c, m):
+    print(('ok   ' if c else 'FAIL ') + m)
+    if not c: fails.append(m)
+PIX = "(()=>{const c=document.getElementById('penCanvas');const x=c.getContext('2d');const d=x.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()"
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,service_workers='block').new_page()
+    pg.on('pageerror',lambda e:errors.append(str(e)))
+    pg.goto(BASE+'#/okuma'); pg.wait_for_timeout(900)
+    check(pg.locator('#penFab').is_visible(), 'okuma: kalem düğmesi görünür')
+    pg.goto(BASE+'#/bugun'); pg.wait_for_timeout(500)
+    check(not pg.locator('#penFab').is_visible(), 'Bugün: kalem gizli')
+    pg.goto(BASE+'#/okuma'); pg.wait_for_timeout(700)
+    pg.click('#penFab'); pg.wait_for_timeout(150)
+    check(pg.locator('.pen-bar').is_visible() and 'on' in (pg.locator('#penCanvas').get_attribute('class') or ''), 'kalem açılır (çizim modu)')
+    box=pg.locator('#penCanvas').bounding_box()
+    pg.mouse.move(box['x']+70,box['y']+220); pg.mouse.down(); pg.mouse.move(box['x']+240,box['y']+280,steps=6); pg.mouse.up()
+    check(pg.evaluate(PIX)>0, 'çizim yapılıyor')
+    pg.click('.pen-tool:has-text("Temizle")'); pg.wait_for_timeout(100)
+    check(pg.evaluate(PIX)==0, 'Temizle siler')
+    # yeniden çiz, sayfa değişince silinir
+    pg.mouse.move(box['x']+70,box['y']+220); pg.mouse.down(); pg.mouse.move(box['x']+240,box['y']+280,steps=6); pg.mouse.up()
+    pg.goto(BASE+'#/sorular'); pg.wait_for_timeout(500)
+    check(pg.evaluate(PIX)==0 and not pg.locator('.pen-bar').is_visible(), 'sayfa değişince çizim silinir, kalem kapanır')
+    check(pg.locator('#penFab').is_visible(), 'Sorular: kalem görünür')
+    pg.click('#penFab'); pg.click('.pen-close'); pg.wait_for_timeout(100)
+    check(pg.locator('#penFab').is_visible() and 'on' not in (pg.locator('#penCanvas').get_attribute('class') or ''), 'kapat → düğme geri, çizim modu kapalı')
+    b.close()
+print('\nKonsol hataları:', len(errors), errors[:3]); print('Başarısız:', len(fails))

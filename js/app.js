@@ -24,6 +24,7 @@ import { setCtx } from './ctx.js';
 import { initNotes } from './notes.js';
 import { initFocus, eveTip } from './focus.js';
 import { initStopwatch } from './stopwatch.js';
+import { initPen } from './pen.js';
 import { dailyFetch } from './private.js';
 import { finalMode } from './plan.js';
 
@@ -190,6 +191,7 @@ async function main() {
   initNotes();
   initFocus();
   initStopwatch();
+  initPen();
   keyboardWatch();
   route();
   setTimeout(() => eveTip(), 25 * 60000); // uyku uyarısı açılışta değil, 25 dk çalışınca
