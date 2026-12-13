@@ -1240,3 +1240,21 @@ console.log(`\n${n} test geçti`);
   if (optionReasons({ answer: 0, options: ['a', 'b'] }).length !== 0) throw new Error('why yoksa boş dizi');
   console.log('ok optionReasons: yanlış şıklar, boş/doğru atlanır, seçim işaretli');
 }
+
+// v62: iki cihazda aynı gün farklı görevler → birleşince ikisi de "yapıldı" kalır
+{
+  const M = await import('../js/merge.js');
+  const phone = { days: { '2026-12-13': { id: '2026-12-13', tasks: { gramer: true, kart: true }, reviews: 12, answered: 9, updatedAt: 100 } } };
+  const pc = { days: { '2026-12-13': { id: '2026-12-13', tasks: { yeni: true, okuma: true }, reviews: 5, wrote: 4, updatedAt: 200 } } };
+  const m = M.mergeState(phone, pc).days['2026-12-13'];
+  if (!(m.tasks.gramer && m.tasks.kart && m.tasks.yeni && m.tasks.okuma)) throw new Error('görevler birleşmeli: ' + JSON.stringify(m.tasks));
+  if (m.reviews !== 12 || m.answered !== 9 || m.wrote !== 4) throw new Error('sayaç max: ' + JSON.stringify(m));
+  // ters sırada da aynı sonuç (birleştirme simetrik)
+  const m2 = M.mergeState(pc, phone).days['2026-12-13'];
+  const keyset = o => Object.keys(o).sort().join(',') + '=' + Object.keys(o).sort().map(k => o[k] ? 1 : 0).join('');
+  if (keyset(m2.tasks) !== keyset(m.tasks)) throw new Error('simetrik değil');
+  // tombstone korunur
+  const del = M.mergeState({ days: { x: { id: 'x', deleted: true, updatedAt: 9 } } }, { days: { x: { id: 'x', tasks: {}, updatedAt: 5 } } }).days.x;
+  if (!del.deleted) throw new Error('silme korunmalı');
+  console.log('ok gün birleştirme: görevler VEYA, sayaçlar max, simetrik');
+}

@@ -21,13 +21,38 @@ export function mergeCollection(a = {}, b = {}) {
   return out;
 }
 
+// Gün kaydı (görevler + sayaçlar): iki cihaz aynı gün çalışınca kaybolmasın diye alan-alan birleşir.
+// tasks: biri bitirdiyse bitti (VEYA); sayaçlar: en büyüğü; geri kalan: daha yeni kayıttan.
+const DAY_MAX = ['reviews', 'answered', 'wrote', 'wrOk', 'dueDone', 'newSeen'];
+export function mergeDay(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.deleted || b.deleted) return pickRecord(a, b);
+  const newer = (a.updatedAt || 0) >= (b.updatedAt || 0) ? a : b, older = newer === a ? b : a;
+  const out = { ...older, ...newer };
+  const tasks = {};
+  for (const k of new Set([...Object.keys(a.tasks || {}), ...Object.keys(b.tasks || {})])) tasks[k] = !!(a.tasks?.[k] || b.tasks?.[k]);
+  out.tasks = tasks;
+  for (const k of DAY_MAX) { const v = Math.max(a[k] || 0, b[k] || 0); if (v) out[k] = v; }
+  if (a.comeback || b.comeback) out.comeback = true;
+  if (a.busy || b.busy) out.busy = true;
+  out.updatedAt = Math.max(a.updatedAt || 0, b.updatedAt || 0);
+  return out;
+}
+
+export function mergeDays(a = {}, b = {}) {
+  const out = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[id] = mergeDay(a[id], b[id]);
+  return out;
+}
+
 // Tüm durumu birleştir. Bilinmeyen koleksiyonlar da korunur.
 export function mergeState(a = {}, b = {}) {
   const out = {};
   const names = new Set([...COLLECTIONS, ...Object.keys(a), ...Object.keys(b)]);
   for (const n of names) {
     if (n.startsWith('_')) continue;
-    out[n] = mergeCollection(a[n], b[n]);
+    out[n] = n === 'days' ? mergeDays(a[n], b[n]) : mergeCollection(a[n], b[n]);
   }
   return out;
 }
