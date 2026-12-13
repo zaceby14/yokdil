@@ -28,8 +28,11 @@ export async function buildItems(n = N) {
   const idx = await wordIndex();
   const core = await words();
   const posOf = c => c.pos || idx.get(c.word.toLowerCase())?.pos || '';
-  // Önce zayıf/yakın tarihli kartlar
-  const order = shuffle(pool).sort((a, b) => (a.interval || 0) - (b.interval || 0) + (b.lapses || 0) - (a.lapses || 0));
+  // En uzun süredir sorulmayan kartlar önce (aynı soru üst üste gelmesin); eşitlikte zayıf olan önce
+  const seenAt = new Map(store.all('gapseen').map(r => [r.id, r.at || 0]));
+  const lastSeen = id => seenAt.get(id) || 0;
+  const weak = c => (c.interval || 0) - (c.lapses || 0) * 3;
+  const order = shuffle(pool).sort((a, b) => (lastSeen(a.id) - lastSeen(b.id)) || (weak(a) - weak(b)));
   const items = [];
   for (const c of order) {
     if (items.length >= n) break;
@@ -50,6 +53,7 @@ export async function buildItems(n = N) {
       key: 'gap:' + c.id, cardId: c.id, q, options: opts, answer: opts.indexOf(low),
       explain: `${c.word} = ${c.tr || '?'}`, label: 'Kartlarım'
     });
+    store.put('gapseen', { id: c.id, at: Date.now() }, { silent: true }); // bu tur sorulanları işaretle → sıradaki tur başkaları gelsin
   }
   return items;
 }
