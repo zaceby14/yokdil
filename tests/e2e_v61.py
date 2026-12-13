@@ -23,11 +23,16 @@ with sync_playwright() as p:
     check(pg.evaluate(PIX)>0, 'çizim yapılıyor')
     pg.click('.pen-tool:has-text("Temizle")'); pg.wait_for_timeout(100)
     check(pg.evaluate(PIX)==0, 'Temizle siler')
-    # yeniden çiz, sayfa değişince silinir
+    # yeniden çiz; kalemi kapat (soru cevaplamak için), okuma→sorular çizimi SİLMEZ
     pg.mouse.move(box['x']+70,box['y']+220); pg.mouse.down(); pg.mouse.move(box['x']+240,box['y']+280,steps=6); pg.mouse.up()
+    pg.click('.pen-close'); pg.wait_for_timeout(100)
     pg.goto(BASE+'#/sorular'); pg.wait_for_timeout(500)
-    check(pg.evaluate(PIX)==0 and not pg.locator('.pen-bar').is_visible(), 'sayfa değişince çizim silinir, kalem kapanır')
+    check(pg.evaluate(PIX)>0, 'işaretlenen ekranlar arası geçişte çizim kalır')
     check(pg.locator('#penFab').is_visible(), 'Sorular: kalem görünür')
+    # işaretlenmeyen ekrana (Bugün) geçince temizlenir
+    pg.goto(BASE+'#/bugun'); pg.wait_for_timeout(400)
+    check(pg.evaluate(PIX)==0, 'Bugün gibi ekrana geçince çizim temizlenir')
+    pg.goto(BASE+'#/okuma'); pg.wait_for_timeout(500)
     pg.click('#penFab'); pg.click('.pen-close'); pg.wait_for_timeout(100)
     check(pg.locator('#penFab').is_visible() and 'on' not in (pg.locator('#penCanvas').get_attribute('class') or ''), 'kapat → düğme geri, çizim modu kapalı')
     b.close()
