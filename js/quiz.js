@@ -283,13 +283,15 @@ function endScreen(root, items, picks, right, opts) {
 // - Günlük yenilenen küçük pratik turları (günün soruları, boşluk, tahmin, hata, ek, konu) "Devam" banner'ı olarak gösterilmez:
 //   bunlar görev listesinden zaten kaldığı yerden açılıyor; banner yalnız okuma/çıkmış gibi gerçekten sürdürülesi işler için.
 export const openSessions = () => {
-  const today = dayKey();
+  const today = dayKey(), now = Date.now(), OLD = 2 * 86400000; // 2 günden eski yarım oturum artık gösterilmez
   const datedStale = s => /:\d{4}-\d{2}-\d{2}$/.test(s.id || '') && !(s.id || '').endsWith(':' + today);
   const ephemeral = s => /^(gunluk|bosluk|tahmin|hata|ek|ek-hata|konu):/.test(s.id || '');
+  const old = s => s.at && now - s.at > OLD;
   const all = store.all('sessions');
-  for (const s of all) if (datedStale(s)) store.del('sessions', s.id);
-  return all.filter(s => !s.done && !datedStale(s) && !ephemeral(s) && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
-    .sort((a, b) => (b.at || 0) - (a.at || 0));
+  for (const s of all) if (datedStale(s) || old(s)) store.del('sessions', s.id); // eski/bayat oturumları temizle, birikmesin
+  return all.filter(s => !s.done && !datedStale(s) && !old(s) && !ephemeral(s) && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
+    .sort((a, b) => (b.at || 0) - (a.at || 0))
+    .slice(0, 1); // en fazla tek "Yarım kaldı" bandı
 };
 
 // Sayaç: pekiştirme soruları ayrı sayılır ("3/8 · +2 pekiştirme")
