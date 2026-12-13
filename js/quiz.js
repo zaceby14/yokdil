@@ -1,7 +1,7 @@
 // Çoktan seçmeli soru oturumu (gramer, alıştırma, hata kutusu, okuma, ders, çıkmış, kelime oyunları)
 // - Oturum ilerlemesi 'sessions' koleksiyonuna yazılır (sid): sayfadan çıkıp dönünce "Kaldığın yerden devam et".
 // - Soru kökündeki kelimeye dokun = kelime paneli; şık satırına dokun = seç; şıktaki kelimeye UZUN bas = kelime paneli.
-import { h, elimGesture, uid, add, realExplain, topicName, exEl } from './util.js';
+import { h, elimGesture, uid, add, realExplain, topicName, exEl, dayKey } from './util.js';
 import * as store from './store.js';
 import { fromWrong, fillContext } from './autocard.js';
 import { tappable } from './tappable.js';
@@ -272,9 +272,15 @@ function endScreen(root, items, picks, right, opts) {
   nextTaskBtn(opts.task).then(b => slot.append(b));
 }
 
-// Yarım kalan oturumlar (Bugün ekranı için)
-export const openSessions = () => store.all('sessions').filter(s => !s.done && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
-  .sort((a, b) => (b.at || 0) - (a.at || 0));
+// Yarım kalan oturumlar (Bugün ekranı için). Eski günün "Günün soruları" oturumu birikmesin → sil.
+export const openSessions = () => {
+  const today = dayKey();
+  const stale = s => /^gunluk:/.test(s.id || '') && s.id !== 'gunluk:' + today;
+  const all = store.all('sessions');
+  for (const s of all) if (stale(s)) store.del('sessions', s.id);
+  return all.filter(s => !s.done && !stale(s) && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
+    .sort((a, b) => (b.at || 0) - (a.at || 0));
+};
 
 // Sayaç: pekiştirme soruları ayrı sayılır ("3/8 · +2 pekiştirme")
 // İnce ilerleme çubuğu: önceki sorudan bu soruya doğru dolar (yalnız transform)

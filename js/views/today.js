@@ -110,7 +110,8 @@ export default async function render(root) {
     const prevW = (w.prog.weeks || []).find(x => x.n === w.n - 1);
     const phaseNew = !w.beforeStart && prevW && prevW.phase !== w.phase && diffDays(addDays(w.prog.start, (w.n - 1) * 7), today) < 3;
     const tour = rr.busy ? 0 : tourCards().length;
-    const open = openSessions().slice(0, 2);
+    // Günün soruları görevi bittiyse onun yarım-oturumunu "Devam" olarak gösterme
+    const open = openSessions().filter(o => !(o.id === 'gunluk:' + today && rr.tasks?.gramer)).slice(0, 2);
     const { work, brk } = lens();
     // ▶ odak: yalnız Ayarlar → "Görevle birlikte odak sayacı" açıksa (varsayılan kapalı); yoksa sade ›
     const focusBtn = k => store.settings().focusOnTask !== true ? h('a.chev.task-go', { href: T[k]?.go || '#/bugun', 'aria-label': 'göreve git' }, '›') : h('button.btn.play', { 'aria-label': 'odakla başla', title: `${work} dk odak`, onclick: () => { startFocus(k, T[k]?.label || ''); location.hash = T[k]?.go || '#/bugun'; draw(); } }, '▶');

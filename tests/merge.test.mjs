@@ -1208,3 +1208,19 @@ console.log(`\n${n} test geçti`);
   console.log('ok dersler: çeldirici + ÖSYM + deftere blokları, deftere başlık/cümle, tek doğru testler');
   console.log('ok dersler: 6 konuda "ÖSYM tipi örnek" (5 şık + işaretli cevap + çeldirici)');
 }
+
+// v59: 25 dk odak (geri sayım) saf mantığı
+{
+  const S = await import('../js/stopwatch.js');
+  let f = S.fReset();
+  if (S.fLeft(f) !== S.FDUR) throw new Error('reset = 25 dk');
+  f = S.fStart(f, 1000);
+  if (!f.running || S.fLeft(f, 1000) !== S.FDUR) throw new Error('start');
+  if (S.fLeft(f, 1000 + 60000) !== S.FDUR - 60000) throw new Error('1 dk sonra');
+  f = S.fPause(f, 1000 + 60000);
+  if (f.running || f.left !== S.FDUR - 60000) throw new Error('duraklat kalanı tutar');
+  f = S.fStart(f, 500000);
+  if (S.fLeft(f, 500000) !== S.FDUR - 60000) throw new Error('devam kalanı korur');
+  if (S.fLeft(S.fStart(S.fReset(60000), 0), 70000) !== 0) throw new Error('bitince 0');
+  console.log('ok odak: 25 dk geri sayım, duraklat/devam/sıfırla');
+}
