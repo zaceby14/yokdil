@@ -278,13 +278,17 @@ function endScreen(root, items, picks, right, opts) {
   nextTaskBtn(opts.task).then(b => slot.append(b));
 }
 
-// Yarım kalan oturumlar (Bugün ekranı için). Eski günün "Günün soruları" oturumu birikmesin → sil.
+// Yarım kalan oturumlar (Bugün ekranı için).
+// - Eski günün tarihli tur oturumları silinir (birikmesin).
+// - Günlük yenilenen küçük pratik turları (günün soruları, boşluk, tahmin, hata, ek, konu) "Devam" banner'ı olarak gösterilmez:
+//   bunlar görev listesinden zaten kaldığı yerden açılıyor; banner yalnız okuma/çıkmış gibi gerçekten sürdürülesi işler için.
 export const openSessions = () => {
   const today = dayKey();
-  const stale = s => /^gunluk:/.test(s.id || '') && s.id !== 'gunluk:' + today;
+  const datedStale = s => /:\d{4}-\d{2}-\d{2}$/.test(s.id || '') && !(s.id || '').endsWith(':' + today);
+  const ephemeral = s => /^(gunluk|bosluk|tahmin|hata|ek|ek-hata|konu):/.test(s.id || '');
   const all = store.all('sessions');
-  for (const s of all) if (stale(s)) store.del('sessions', s.id);
-  return all.filter(s => !s.done && !stale(s) && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
+  for (const s of all) if (datedStale(s)) store.del('sessions', s.id);
+  return all.filter(s => !s.done && !datedStale(s) && !ephemeral(s) && s.route && (s.i > 0 || Object.keys(s.picks || {}).length))
     .sort((a, b) => (b.at || 0) - (a.at || 0));
 };
 

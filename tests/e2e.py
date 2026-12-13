@@ -638,8 +638,8 @@ with sync_playwright() as p:
     check(any(x['id'].startswith('gunluk:') and x['i'] >= 1 for x in sess), 'oturum ilerlemesi kaydedildi (sessions)')
     page.click('nav.tabs a[href="#/okuma"]'); page.wait_for_timeout(300)
     page.goto(BASE + '#/bugun'); page.wait_for_timeout(400)
-    check(page.locator('a.banner.resume').count() >= 1, 'Bugün: "Yarım kaldı → Devam" bandı')
-    page.click('a.banner.resume'); page.wait_for_timeout(400)
+    check(page.locator('a.banner.resume').count() == 0, 'Bugün: günlük pratik için "Devam" bandı gösterilmez (görevden açılır)')
+    page.goto(BASE + '#/gramer/gunluk'); page.wait_for_timeout(600)  # günlük görevden kaldığın yerden devam
     check(page.locator('button:has-text("Devam et")').count() == 1 and 'Kaldığın yerden' in page.inner_text('main'), '"Kaldığın yerden devam et" kartı')
     page.screenshot(path=f'{SHOTS}/m-devam.png')
     page.click('button:has-text("Devam et")'); page.wait_for_timeout(400)
