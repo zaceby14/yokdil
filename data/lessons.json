@@ -17,7 +17,7 @@
     "md": "| Tür | Sözcük | Sonrası |\n|---|---|---|\n| Bağlaç (cümle bağlar) | **although, even though, though, while, whereas, but, yet** | özne + yüklem |\n| Edat (isim alır) | **despite, in spite of, notwithstanding, unlike, regardless of** | isim / Ving (fiil+ing) |\n| Zarf (cümle başında) | **however, nevertheless, nonetheless, on the other hand, in contrast** | ; ya da . sonrası + virgül |\n\n- **but / yet**: cümle ortasında, en sık zıtlık.\n- **whereas / while** = \"oysa\": iki özneyi karşılaştırır.\n- **even if** = olsa bile (varsayım) · **even though** = olduğu halde (gerçek)."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- **Although …, but …** ✗ — ikisi birlikte olmaz. Although X, Y ✓ · X, but Y ✓\n- **despite of** ✗ → despite / in spite of. Cümle gelirse: despite **the fact that** + cümle.\n- **However** iki cümleyi virgülle bağlamaz: X; however, Y ✓ · X, however Y ✗\n- **on the contrary** = aksine (önceki fikri reddeder) · **on the other hand** = öte yandan (karşılaştırır).\n- **while** iki anlamlı: -iken (zaman) / oysa (zıtlık). Önce anlama bak."
    },
    {
@@ -27,6 +27,14 @@
    {
     "h": "Örnekler",
     "md": "- **Although** the method is new, its principles date back centuries. → Yöntem yeni olsa da ilkeleri yüzyıllar öncesine dayanır.\n- **Despite** its low density, aluminium is surprisingly strong. → Düşük yoğunluğuna rağmen alüminyum şaşırtıcı derecede güçlüdür.\n- Glass is brittle; **nevertheless**, it is used in some load-bearing structures. → Cam kırılgandır; yine de bazı taşıyıcı yapılarda kullanılır.\n- **Unlike** most metals, mercury is a liquid at room temperature. → Çoğu metalin aksine cıva oda sıcaklığında sıvıdır."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- **En çok çıkan tek konu.** Boşluk (1–20) ve cümle tamamlamada (31–41) ~14 soru/sınav.\n- although/though/while/whereas vs. despite/in spite of ayrımı ve however/nevertheless kalıpları sorulur."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Zıtlık bağlaçları**\n- Kural: Zıtlık = iki taraf ters yönde; sonrası cümleyse although/while, isimse despite.\n- Kendi cümlen: Although the pickling line is old, it still runs at full speed. → Asitleme hattı eski olsa da hâlâ tam hızda çalışıyor."
    }
   ],
   "checks": [
@@ -164,8 +172,16 @@
     "md": "- **Although** it is expensive, … → Pahalı olmasına rağmen…\n- **Despite being** expensive, … → Pahalı olmasına rağmen…\n- **Despite its high cost**, … → Yüksek maliyetine rağmen…\n- **Despite the fact that** it is expensive, … → Pahalı olduğu gerçeğine rağmen…\n- Because it rained = **Because of / Due to** the rain. → Yağmur yağdığı için = yağmur yüzünden."
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- **despite of** ✗ · in spite **of** ✓\n- Despite it is expensive ✗ → Although it is expensive ✓\n- Although its high cost ✗ → Despite its high cost ✓"
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Zıtlık grubunun içinde; boşlukta çok sık.\n- Boşluktan sonra **isim mi cümle mi** diye sorar: despite + isim, although + cümle."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Despite ↔ Although**\n- Kural: despite + isim · although + cümle; aynı anlam, farklı yapı.\n- Kendi cümlen: Despite its low weight, the aluminium cover resists impact. → Düşük ağırlığına rağmen alüminyum kapak darbeye dayanır."
    }
   ],
   "checks": [
@@ -299,7 +315,7 @@
     "md": "| Anlam | + cümle | + isim / Ving (fiil+ing) / V1 (yalın fiil) |\n|---|---|---|\n| Neden | **because, since, as, now that, given that, in that** | **because of, due to, owing to, on account of** + isim |\n| Sonuç | **so**; zarf: **therefore, thus, hence, consequently** | **thus / thereby** + Ving |\n| Amaç | **so that, in order that** + can/could/will/would/may | **in order to, so as to** + V1 · **with a view to, with the aim of** + Ving |\n| Olmasın diye | **lest, for fear that** (+ should V1) | **so as not to, in order not to** + V1 |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- **since** iki anlamlı: \"çünkü\" ve \"-den beri\" (Present Perfect (has/have V3) ile).\n- **so that** sonrası özne + modal: so that it **can** cool.\n- …, **thereby reducing** costs → thereby + Ving = böylece. (whereby + tam cümle!)\n- **in that** = -dığı için / şu bakımdan: unusual **in that** it conducts…\n- so…that / such…that → ayrı ders: **so-such-too-enough**."
    },
    {
@@ -309,6 +325,14 @@
    {
     "h": "Örnekler",
     "md": "- The wire was coated **in order to** prevent corrosion. → Tel, paslanmayı önlemek için kaplandı.\n- The plant was redesigned **with a view to** cutting energy use. → Tesis, enerji kullanımını azaltmak amacıyla yeniden tasarlandı.\n- The valve opens, **thereby** preventing an explosion. → Vana açılır, böylece patlama önlenir.\n- Divers rise slowly **lest** bubbles **should** form in their blood. → Dalgıçlar kanlarında kabarcık oluşmasın diye yavaş çıkar."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cümle tamamlamada ~7 soru/sınav.\n- because / since / as (neden) · so that / in order to (amaç) · so…that / such…that (sonuç) ayrımı."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Neden · Sonuç · Amaç**\n- Kural: because + cümle (neden) · so that + cümle (amaç) · because of + isim.\n- Kendi cümlen: The rolls were reground so that the strip surface stayed smooth. → Şerit yüzeyi düzgün kalsın diye merdaneler yeniden taşlandı."
    }
   ],
   "checks": [
@@ -446,8 +470,16 @@
     "md": "- The metal was **so** hot **that** it glowed. → Metal o kadar sıcaktı ki parladı.\n- It was **such a** strong field **that** … → O kadar güçlü bir alandı ki…\n- The particles are **too** small **to see**. (= göremeyiz) → Parçacıklar görülemeyecek kadar küçük.\n- The beam is strong **enough to** carry a truck. → Kiriş bir kamyonu taşıyacak kadar güçlü.\n- The battery has **enough** energy **to** run all night. → Pilin bütün gece çalışmaya yetecek enerjisi var."
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- **enough strong** ✗ → strong **enough** ✓\n- **so that** (amaç) ≠ **so … that** (sonuç)\n- **too** = fazla (olumsuz) · **very** = çok (nötr)\n- such + **çoğul / sayılamaz**: a yok → **such** high temperatures"
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Neden-sonuç grubunun içinde; boşlukta sık.\n- so + sıfat / such + isim ve too ↔ enough karşıtlığı sorulur."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: so / such / too / enough**\n- Kural: so + sıfat · such + isim · too = fazla (olumsuz) · enough = yeterince.\n- Kendi cümlen: The coil was too heavy for one crane to lift. → Bobin tek vincin kaldıramayacağı kadar ağırdı."
    }
   ],
   "checks": [
@@ -591,6 +623,18 @@
    {
     "h": "Tercih · İstisna · Özet",
     "md": "| Anlam | + isim / V1 / cümle | Zarf |\n|---|---|---|\n| Tercih | instead of, rather than | instead, rather, alternatively |\n| İstisna | except (for), other than · except that | – |\n| Özet | – | in short, in conclusion, overall |\n\n- \"also\" görürsen → ekleme (besides, apart from)."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- İlişkiyi karıştırma: **so (sonuç) ↔ because (neden)** ters kurulursa anlam bozulur.\n- **although + but** birlikte olmaz; biri yeter.\n- Yapı: **despite + isim**, **although + cümle** — ikisini değiştirme."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk + cümle tamamlama + cloze; bağlaçlar sınavın en büyük dilimi (~30 soru).\n- Bu ders bütün bağlaç türlerini tek yerde toplar."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Bağlaç haritası**\n- Kural: Önce ilişkiye bak (zıtlık/neden/amaç/koşul), sonra yapıya (isim mi cümle mi).\n- Kendi cümlen: Since the acid was fresh, the descaling time dropped sharply. → Asit taze olduğu için tufal giderme süresi belirgin düştü."
    }
   ],
   "checks": [
@@ -724,7 +768,7 @@
     "md": "| Kalıp | Örnek |\n|---|---|\n| **at** + temperature / rate / level / speed / depth | at high speed |\n| **under** + pressure / conditions / control | under high pressure |\n| **at a pressure of** + sayı | at a pressure of 5 bar |\n| **in** terms of / response to / contrast to | in terms of cost |\n| **lead to / contribute to / result in** + sonuç | lead to failure |\n| **result from / stem from / arise from** + neden | stem from stress |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- **result in** (sonuç verir) ↔ **result from** (-den kaynaklanır): yön ters.\n- Değişim isimleri → **in**: a **rise in** temperature, an **increase in** cost.\n- Miktar → **by**: increased **by** 20% · son değer → **to**: rose **to** 80%.\n- **at veya under** high pressure ikisi de görülür; sayı varsa **at a pressure of**.\n- Sıfat + edat listesi → ayrı ders: **sifat-fiil-edat**."
    },
    {
@@ -734,6 +778,14 @@
    {
     "h": "Örnekler",
     "md": "- Nitrogen becomes liquid **at** −196 °C. → Azot −196 °C'de sıvı olur.\n- The gas is stored **under** high pressure. → Gaz yüksek basınç altında saklanır.\n- Smoking contributes **to** heart disease. → Sigara kalp hastalığına katkıda bulunur.\n- The cracks resulted **from** repeated loading. → Çatlaklar tekrarlanan yüklemeden kaynaklandı."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk (1–20) ve cloze'da ~8 soru/sınav.\n- Fiil/sıfat + edat eşdizimi (depend on, resistant to) ve boş edat seçimi."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Edat + eşdizim**\n- Kural: Fiil/sıfat hangi edatı ister ezberle: depend on, resistant to, differ from.\n- Kendi cümlen: Fatigue life depends on the surface quality of the roll. → Yorulma ömrü merdanenin yüzey kalitesine bağlıdır."
    }
   ],
   "checks": [
@@ -871,8 +923,16 @@
     "md": "| Edat | Fiiller |\n|---|---|\n| **on** | depend, rely, focus |\n| **of** | consist |\n| **to** | contribute, refer, attribute A to B |\n| **from** | result (neden), derive, differ, protect A from B |\n| **in / into / for / with** | result **in** · convert **into** · account **for** · interact **with** |\n\n- range **from** … **to** …"
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- **superior to** (than ✗)\n- **result in** = sonuç · **result from** = neden\n- **free from / free of** ikisi de olur."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Edat grubunun içinde; boşluk ve cloze'da sık.\n- aware of, responsible for, consist of gibi sabit kalıplar sorulur."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Sıfat/fiil + edat**\n- Kural: Kalıbı birlikte yaz: aware of, responsible for, consist of.\n- Kendi cümlen: This alloy is resistant to corrosion in acid tanks. → Bu alaşım asit tanklarında korozyona dirençlidir."
    }
   ],
   "checks": [
@@ -1010,8 +1070,16 @@
     "md": "- to'dan sonra bir **isim** koy. Anlamlıysa to = edat → **Ving**.\n- contribute to **success** ✓ → contribute to **reducing** ✓\n- in order to **success** ✗ → in order to **reduce** ✓\n- to = edat olanlar: **with a view to, look forward to, be used to, contribute to, lead to, object to, be devoted to, in addition to, the key to, when it comes to**"
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- with a view to **reduce** ✗ → reducing ✓\n- He is used to **work** ✗ (alışkın) → used to **working** ✓\n- after **to heat** ✗ → after **heating** ✓"
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Edat grubunun içinde.\n- Boşlukta \"edattan sonra -ing\" (before/after/without + V-ing) olarak çıkar."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Edat + V-ing**\n- Kural: Edattan sonra fiil gelirse -ing alır: before testing, without stopping.\n- Kendi cümlen: After inspecting the line, the team replaced the worn rolls. → Hattı inceledikten sonra ekip aşınmış merdaneleri değiştirdi."
    }
   ],
   "checks": [
@@ -1155,6 +1223,18 @@
    {
     "h": "Örnekler",
     "md": "- Since 2010, the cost of solar energy **has fallen** sharply. → 2010'dan beri güneş enerjisinin maliyeti hızla düştü.\n- By the time the probe reached Mars, its battery **had weakened**. → Sonda Mars'a vardığında pili çoktan zayıflamıştı.\n- By 2040, engineers **will have built** the new reactor. → 2040'a kadar mühendisler yeni reaktörü yapmış olacak."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- **since/for → present perfect**; past simple ile kullanılırsa yanlış.\n- **by the time + past → past perfect**; present ile uymaz.\n- **ago** daima past simple ister; present perfect ile gelmez."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cümle tamamlamada ~3–4 soru/sınav; çift boşlukta da sık.\n- since/for, by the time, already/yet gibi zarflarla zaman seçtirir."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Zaman uyumu**\n- Kural: Zaman zarfı zamanı belirler: since/for → present perfect · by the time + past → past perfect.\n- Kendi cümlen: The mill has operated without a major fault since 2019. → Hadde, 2019'dan beri büyük arıza olmadan çalışıyor."
    }
   ],
   "checks": [
@@ -1338,6 +1418,18 @@
    {
     "h": "for / ifade",
     "md": "- **for** + süre: sürüyorsa **has V3**, bittiyse **V2**.\n- **by 2040** → will have V3 · **by 1900** → had V3.\n- **while** + was Ving (fiil+ing), V2 · **throughout / during** + isim."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- **when + past** ile **while + past continuous** karıştırılır: kısa iş when, uzun iş while.\n- **as soon as** gelecek için present ister (not will).\n- **Not until…** devrikte yardımcı fiil gelir: **did the line stop**."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Zaman grubunun içinde; boşluk ve cümle tamamlama.\n- when/while/as soon as + zaman uyumu ve Not until… devrik yapısı."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Zaman ifadeleri**\n- Kural: when/while/as soon as + zaman uyumu; devrik: Not until… did…\n- Kendi cümlen: As soon as the strip entered the mill, the sensors started logging. → Şerit haddeye girer girmez sensörler kayda başladı."
    }
   ],
   "checks": [
@@ -1477,6 +1569,18 @@
    {
     "h": "Örnek 2",
     "md": "The coating protects the hull ---- corrosion and is suitable ---- use in salt water. → Kaplama gövdeyi korozyondan korur ve tuzlu suda kullanıma uygundur.\n- \"suitable **for**\" kesin → for'lu şıklar kalır.\n- protect **from** ✓ → **from / for**."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Tek boşluğa bakıp seçme: iki boşluk **birlikte** uymalı.\n- Bir şıkta ilk boşluk uyar ama ikincisi uymaz → çeldirici budur.\n- Çift zaman sorusunda iki yüklemin zamanı birbirini doğrular."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşlukta iki boşluklu sorular sık (zaman/zaman, edat/edat).\n- İki boşluğun **birlikte** uyması gerekir; biri uymazsa şık gider."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Çift boşluk**\n- Kural: İki boşluk birbirini doğrular: ikisi birden uymazsa şık yanlıştır.\n- Kendi cümlen: The thicker the plate is, the more load it can carry. → Plaka ne kadar kalınsa o kadar çok yük taşır."
    }
   ],
   "checks": [
@@ -1610,7 +1714,7 @@
     "md": "| Zamir | Ne için | Sonrası |\n|---|---|---|\n| **which / that** | şey | eksik cümle (özne ya da nesne yok) |\n| **who / that** | insan | eksik cümle |\n| **whom** | insan (nesne, edat + whom) | eksik cümle |\n| **whose** | sahiplik | **isim** + cümle |\n| **where / when / why** | yer / zaman / neden | **tam** cümle |\n| **whereby** (= by which) | yöntem, süreç | **tam** cümle |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Edat + **which / whom**: the rate **at which**, the man **to whom**. Edat + that ✗ → ayrı ders: **preposition-which**.\n- **the only / the first / all / superlative + that**: the only material **that** survives.\n- Önünde isim varsa **what** ✗: the thing **what** ✗ → the thing **that/which**.\n- \", **which**\" önceki cümlenin tamamını niteleyebilir."
    },
    {
@@ -1620,6 +1724,14 @@
    {
     "h": "Örnekler",
     "md": "- Titanium, **which** resists corrosion, is used in implants. → Korozyona dayanan titanyum implantlarda kullanılır.\n- The reason **why** the bridge failed is unknown. → Köprünün çökme nedeni bilinmiyor.\n- Photosynthesis is a process **whereby** light becomes chemical energy. → Fotosentez, ışığın kimyasal enerjiye dönüştüğü bir süreçtir.\n- This is the only alloy **that** stays strong at 1,000 °C. → Bu, 1.000 °C'de sağlam kalan tek alaşımdır."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk, cloze ve cümle tamamlamada ~4 soru/sınav.\n- who/which/where/whose seçimi ve edat + which yapısı."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: İlgi zamirleri**\n- Kural: who (insan) · which (şey) · where (yer) · whose (iyelik); boşluktan sonrasına bak.\n- Kendi cümlen: The engineer who designed the cart solved the roll-change problem. → Arabayı tasarlayan mühendis merdane değişimi sorununu çözdü."
    }
   ],
   "checks": [
@@ -1757,8 +1869,16 @@
     "md": "- İlgi cümlesindeki fiilin edatını bul: ice melts **at** a rate → the rate **at which** ice melts.\n- Sonrası **tam cümle** olur (edat boşluğu doldurur).\n- İnsan: the engineer **to whom** I wrote. → yazdığım mühendis"
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- at **that** ✗ · in **that** (relative) ✗\n- at **where** ✗ → at which / where\n- whereby + tam cümle; thereby + Ving (karıştırma!)"
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- İlgi zamiri grubunun içinde; cloze ve cümle tamamlamada çıkar.\n- the way in which, the rate at which gibi edat + which kalıpları."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: edat + which**\n- Kural: Edat + which/whom: the tank in which the acid is stored.\n- Kendi cümlen: The beam on which the load rests must not deflect too much. → Yükün üstüne bindiği kiriş fazla sehim yapmamalı."
    }
   ],
   "checks": [
@@ -1902,6 +2022,18 @@
    {
     "h": "Senin notun",
     "md": "- **mean + Ving** = gerektirmek: Cutting emissions **means changing** fuels. → Emisyonu azaltmak yakıt değiştirmeyi gerektirir.\n- **mean + to V** = niyet: We **meant to repeat** the test (but…). → Testi tekrarlamaya niyetliydik (ama…).\n- **with + isim + Ving/V3 (fiilin 3. hali)**: **With temperatures rising**, glaciers shrink. Arada çekimli fiil yok: with temperatures **are** rising ✗ → Sıcaklıklar arttıkça buzullar küçülür."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- **stop/remember/forget** anlamı değişir: **stop to rest** (dinlemek için durdu) ↔ **stop resting** (dinlemeyi bıraktı).\n- avoid/suggest/enjoy daima **-ing**; want/decide/hope daima **to V**.\n- Edattan sonra daima **-ing** (good at solving, not to solve)."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cloze'da ~1 soru/sınav.\n- avoid/suggest + V-ing · want/decide + to V; stop/remember gibi anlamı değişenler."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: V-ing / to V**\n- Kural: Fiil hangisini ister ezberle: avoid doing · decide to do; anlamı değişenlere dikkat.\n- Kendi cümlen: We decided to regrind the rolls instead of replacing them. → Merdaneleri değiştirmek yerine yeniden taşlamaya karar verdik."
    }
   ],
   "checks": [
@@ -2035,12 +2167,20 @@
     "md": "| Zaman | Passive |\n|---|---|\n| Present / Past | is / was **done** |\n| Continuous | is / was **being done** |\n| Perfect | has / had **been done** |\n| Modal | can / must **be done** · may **have been done** |\n| -ing / to V (to + yalın fiil) | **being done** / **to be done** / **to have been done** |\n\n- Fen kalıbı: It **is thought that** … · X **is thought to have been** V3 (fiilin 3. hali)."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Boşluktan sonra **nesne varsa** genelde etken; yoksa (veya **by** varsa) edilgen.\n- Geçişsizler edilgen olmaz: **occur, happen, appear, exist, emerge, remain, take place, arise, rise, fall** (are occurred ✗).\n- **need + Ving (fiil+ing)** = edilgen anlam: The filter **needs cleaning** (= needs to be cleaned).\n- **have sth done** = yaptırmak: They **had the tank inspected**."
    },
    {
     "h": "Örnekler",
     "md": "- The samples **were analysed** by mass spectrometry. → Örnekler kütle spektrometresiyle incelendi.\n- New materials **are being tested** for heat resistance. → Yeni malzemeler ısı dayanımı için test ediliyor.\n- The comet **is believed to have been formed** in the outer solar system. → Kuyruklu yıldızın dış güneş sisteminde oluştuğuna inanılıyor."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cloze'da nadir (~1 soruda bir).\n- Edilgen zaman uyumu ve by + özne; çeviride de işe yarar."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Edilgen çatı**\n- Kural: be + V3; özne işi yapmıyor ona yapılıyor: The sample was tested.\n- Kendi cümlen: The acid tanks are inspected every week for leaks. → Asit tankları kaçak için her hafta denetlenir."
    }
   ],
   "checks": [
@@ -2184,6 +2324,18 @@
    {
     "h": "Örnekler",
     "md": "- If the pressure **rises**, the valve **opens**. → Basınç artarsa vana açılır.\n- If the dam **had been** stronger, the town **would have survived**. → Baraj daha sağlam olsaydı kasaba kurtulurdu.\n- The cells will die **unless** they receive oxygen. → Hücreler oksijen almazsa ölür."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- **if + will** olmaz: koşul cümlesinde present kullan.\n- **wish + present** değil **wish + past** = keşke.\n- **unless = if…not**; bir daha olumsuz yapma (unless you don't ✗)."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cümle tamamlamada ~1 soru/sınav.\n- if tipleri (0/1/2/3), wish ve unless; cümle tamamlamada ana cümleyi seçtirir."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Koşul · wish**\n- Kural: if + present → will · if + past → would · wish + past = keşke.\n- Kendi cümlen: If the acid were warmer, the pickling would be faster. → Asit daha sıcak olsaydı asitleme daha hızlı olurdu."
    }
   ],
   "checks": [
@@ -2317,12 +2469,20 @@
     "md": "| Bağlaç | Anlam | Sonrası |\n|---|---|---|\n| **that** | -dığı (bilgi) | **tam** cümle |\n| **whether / if** | -ıp -madığı | tam cümle |\n| **what** | -dığı şey | **eksik** cümle |\n| **how, why, when, where** | nasıl/neden/… | tam cümle |\n\n- **how much / how many + isim**: how much rain will fall.\n- Düz sıra: how the cells **divide** (how do the cells divide ✗)."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Edattan sonra **whether** (if ✗): depends **on whether**.\n- Cümle başında özne: **Whether** … (If ✗) · **whether or not** ✓ · if or not ✗\n- **show / find / suggest / indicate + that**: olumlu, kesin cümlede. Olumsuzda whether olabilir: has not shown **whether** …\n- **suggest / recommend that + V1** (öneri) → ders: **subjunctive**."
    },
    {
     "h": "Örnekler",
     "md": "- Studies suggest **that** sleep improves memory. → Çalışmalar uykunun hafızayı güçlendirdiğini gösteriyor.\n- **What** surprised the team was the speed of the reaction. → Ekibi şaşırtan şey tepkimenin hızıydı.\n- It is unclear **whether** the drug has side effects. → İlacın yan etkisi olup olmadığı belli değil."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cloze'da ~1 soru/sınav.\n- that/whether/what + cümle; soru kelimesiyle isim cümleciği kurulması."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: İsim cümlecikleri**\n- Kural: that/whether/what + cümle bir isim gibi davranır (özne/nesne).\n- Kendi cümlen: The report shows that surface defects start at the entry section. → Rapor, yüzey kusurlarının giriş bölümünde başladığını gösteriyor."
    }
   ],
   "checks": [
@@ -2460,8 +2620,16 @@
     "md": "| Anlam | Yapı | Örnek |\n|---|---|---|\n| önermek | that + **V1** | He suggested that the valve **be** replaced. (Vananın değiştirilmesini önerdi.) |\n| göstermek | that + **normal zaman** | The data suggest that the valve **was** faulty. (Veriler vananın arızalı olduğunu gösteriyor.) |\n| önermek | + **Ving (fiil+ing)** | He suggested **replacing** the valve. (Vanayı değiştirmeyi önerdi.) |"
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- Doctors recommend that patients **drinks** ✗ → **drink** ✓\n- suggest **to do** ✗ → suggest **doing** / suggest **that** we do"
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Nadir ama belirgin: suggest/require/insist + that + yalın fiil.\n- Boşlukta \"fiilin yalın hali\" olarak çıkar."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Subjunctive**\n- Kural: suggest/require/insist + that + özne + yalın fiil (to'suz).\n- Kendi cümlen: The standard requires that each weld be inspected. → Standart, her kaynağın denetlenmesini şart koşar."
    }
   ],
   "checks": [
@@ -2595,12 +2763,20 @@
     "md": "| Yapı | Örnek |\n|---|---|\n| -er / more … **than** | harder **than** steel |\n| **as … as** / not as … as | **as** strong **as** |\n| **as much / many** + isim **as** | **as much** energy **as** |\n| X times **as … as** = X times **-er than** | twice **as** fast **as** = twice fast**er than** |\n| **the** -er …, **the** -er … | **The** higher, **the** colder |\n| **the -est / the most** (of all, in, ever) | **the lightest** of all metals |\n| **much, far, even** + -er / more | **much** larger (very larger ✗) |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Cümlede **than** varsa → -er / more; **as** varsa → ikinci **as**; **of all / in the world / by far** → the -est (en …).\n- İki şeyden biri: **the stronger of the two** (the strongest ✗).\n- **superior / inferior / preferable to** (than ✗) · similar **to** · different **from**."
    },
    {
     "h": "Örnekler",
     "md": "- **The** faster a reaction runs, **the** more heat it releases. → Tepkime ne kadar hızlı olursa o kadar çok ısı açığa çıkar.\n- Jupiter is **by far the largest** planet. → Jüpiter açık ara en büyük gezegendir.\n- Sound travels four times **faster** in water **than** in air. → Ses suda havadan dört kat hızlı ilerler."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cloze'da seyrek (~2 sınavda 1).\n- than, as…as, the + karşılaştırmalı … the + karşılaştırmalı kalıbı."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Karşılaştırma**\n- Kural: than · as…as · the + karşılaştırmalı, the + karşılaştırmalı.\n- Kendi cümlen: This steel is harder than the previous grade. → Bu çelik önceki kaliteden daha serttir."
    }
   ],
   "checks": [
@@ -2738,8 +2914,16 @@
     "md": "- **-dıkça**: As the temperature rises, …\n- **çünkü**: As the road was icy, …\n- **-ken**: As we were testing, …\n- **gibi** (kalıp): **as expected, as shown, as mentioned**"
    },
    {
-    "h": "Tuzak",
+    "h": "Çeldirici / sık hata",
     "md": "- works **as** an engineer (gerçek meslek) · behaves **like** a liquid (benzetme)\n- like + cümle ✗ (resmi dilde) → as + cümle\n- such as + liste, tek örnekte de olur."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Edat grubunun içinde; cloze ve boşlukta çıkar.\n- as (olarak/iken) · like (gibi) · such as (örneğin) ayrımı."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: as / like / such as**\n- Kural: as = olarak/iken · like = gibi · such as = örneğin.\n- Kendi cümlen: Light metals such as aluminium reduce the cart weight. → Alüminyum gibi hafif metaller araba ağırlığını düşürür."
    }
   ],
   "checks": [
@@ -2873,7 +3057,7 @@
     "md": "| Yapı | Anlam | Fiil |\n|---|---|---|\n| **both** A **and** B | hem … hem | çoğul |\n| **either** A **or** B | ya … ya da | B'ye uyar |\n| **neither** A **nor** B | ne … ne de | B'ye uyar, **olumlu** |\n| **not only** A **but also** B | sadece değil … | B'ye uyar |\n| **neither of / either of** + çoğul | ikisinden hiçbiri / biri | **tekil** |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- neither … **nor** (or ✗) · either … **or** (nor ✗) · both … **and** (or ✗).\n- neither zaten olumsuz: Neither … **is** (isn't ✗).\n- Olumsuza katılma: **and neither / nor did X** (devrik) · **not … either** (sonda).\n- Paralellik: both **light** and **cheap** (sıfat–sıfat), both **by air** and **by touch**.\n- Başta **Not only** → devrik: Not only **does it** cut costs, but it also …"
    },
    {
@@ -2883,6 +3067,14 @@
    {
     "h": "Örnekler",
     "md": "- The virus spreads **either** by air **or** by touch. → Virüs ya havayla ya da temasla yayılır.\n- **Neither of** the two pumps **was** damaged. → İki pompadan hiçbiri hasar görmedi.\n- The pump did not fail, **and neither did** the valve. → Pompa bozulmadı, vana da bozulmadı."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk ve cümle tamamlamada ~1 soru/sınav.\n- either…or / neither…nor / both…and ve yüklem uyumu."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: either / neither / both**\n- Kural: either…or · neither…nor · both…and; yüklem uyumuna dikkat.\n- Kendi cümlen: Neither the pump nor the valve was damaged. → Ne pompa ne de vana hasar görmüştü."
    }
   ],
   "checks": [
@@ -3048,6 +3240,18 @@
    {
     "h": "Örnekler",
     "md": "- The new engine uses **less** fuel and has **fewer** parts. → Yeni motor daha az yakıt kullanır ve daha az parçası var.\n- The team tested 50 alloys, **none of which** melted below 900 °C. → Ekip 50 alaşım denedi; hiçbiri 900 °C'nin altında erimedi.\n- **The number of** species **is** declining. → Türlerin sayısı azalıyor."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- **much** sayılamayanla, **many** sayılabilenle; karıştırma.\n- **few/little** = az (olumsuz) ↔ **a few/a little** = biraz (olumlu).\n- **none of + çoğul** yüklemi tekil de olabilir; **no + isim** doğrudan gelir."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Seyrek; çoğunlukla cloze'da ve okumada.\n- much/many, little/few, none/no seçimi."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Miktar belirteçleri**\n- Kural: much/little (sayılamayan) · many/few (sayılabilen) · none/no.\n- Kendi cümlen: Little maintenance was needed after the upgrade. → Yenilemeden sonra az bakım gerekti."
    }
   ],
   "checks": [
@@ -3185,12 +3389,20 @@
     "md": "- **mustn't** = yasak · **don't have to** = gerek yok.\n- Geçmiş zorunluluk: **had to** (must have ✗: o çıkarımdır).\n- **may** = izin (resmi): Only staff **may** enter.\n- **could have V3** iki anlamlı: belki oldu / yapabilirdi ama yapmadı."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Geçmiş zaman ifadesi → **modal + have V3**.\n- Kanıt güçlü (clearly, so) → **must have**; zayıf (suggest, possibly) → **may/might have**; tersi → **can't have**."
    },
    {
     "h": "Örnekler",
     "md": "- The rocks are rounded, so water **must have shaped** them. → Kayalar yuvarlak; demek ki onları su şekillendirmiş.\n- The team **could have used** a larger sample, but money ran out. → Ekip daha büyük örnek kullanabilirdi ama para bitti.\n- You **don't have to** wear a mask here; the air is clean. → Burada maske takmak zorunda değilsin; hava temiz."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Seyrek (~5 sınavda 1); cloze ve cümle tamamlamada.\n- must/should/can/might ve geçmiş modallar (must have done)."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Modal fiiller**\n- Kural: must (zorunlu) · should (öneri) · can (yetenek) · might (olasılık).\n- Kendi cümlen: Operators must wear gloves near the acid tanks. → Operatörler asit tanklarının yanında eldiven takmalı."
    }
   ],
   "checks": [
@@ -3328,12 +3540,20 @@
     "md": "- **Bağlaç + Ving** (etken): after **heating** the sample, … · while **working** …\n- **Bağlaç + V3** (edilgen): **when heated**, **once installed**, **if treated**, **unless stated**.\n- Edilgen + edat: **After being heated**, the mixture …\n- Kalıplar: **Located / Situated / Based in** …, the station …"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Kısaltmanın öznesi **ana cümlenin öznesidir**: Discovered in 1928, penicillin … → penisilin keşfedildi → V3.\n- When **exposed** to air, iron rusts ✓ · When exposing ✗ (demir maruz bırakmıyor)\n- İsimden sonra: the gas **released** (= which is released), cells **producing** insulin."
    },
    {
     "h": "Örnekler",
     "md": "- **Exposed** to air, iron slowly rusts. → Havaya maruz kalan demir yavaşça paslanır.\n- **Not knowing** the cause, the team ran more tests.\n- **Located** in the Arctic, the station is supplied by air. → Kutup bölgesindeki istasyona havadan malzeme gönderilir."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Cümle tamamlama ve cloze'da ~2–3 soru/sınav.\n- -ing/-ed ile cümle kısaltma; bağlacın düşmesi."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Sıfat-fiil (participle)**\n- Kural: -ing (etken) · -ed (edilgen); bağlacı atıp cümleyi kısaltır.\n- Kendi cümlen: Heated above 200 °C, the strip becomes easier to roll. → 200 °C üzerinde ısıtılınca şerit daha kolay haddelenir."
    }
   ],
   "checks": [
@@ -3471,8 +3691,16 @@
     "md": "- **It is / was … that**: **It was** in 1953 **that** …\n- **Not until** 1990 **was** it confirmed ↔ **It was not until** 1990 **that** it **was** confirmed (devriksiz).\n- **What** … **is / was**: **What** surprised them **was** the speed."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Eşleşme: Hardly–**when**, No sooner–**than**.\n- **Only after** + düz cümle, sonra **ana cümle devrik**.\n- Devrikte ana fiil yalın: did they **notice** (noticed ✗)."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Seyrek ama tanınması kolay: cümle başı olumsuz zarf → devrik.\n- Not only…, Never…, Hardly… kalıpları."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Devrik yapı**\n- Kural: Olumsuz zarf başta → yardımcı fiil öne: Never has…, Not only… but also…\n- Kendi cümlen: Not only was the line faster, but it also used less acid. → Hat yalnız daha hızlı değildi, daha az asit de kullandı."
    }
   ],
   "checks": [
@@ -3610,8 +3838,16 @@
     "md": "| Sözcük | Anlam |\n|---|---|\n| **the other** | ikinin diğeri |\n| **another** | bir başka (tekil) |\n| **others** | başkaları (bazıları) |\n| **the others** | kalanların hepsi |\n\n- **none of them** (bağlaç varsa) · **none of which** (bağlaç yoksa) · **much of it** (sayılamaz)."
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Karşılaştırmada isim tekrarlanmaz: … higher than **that** of Y (tekil) · **those** of Y (çoğul).\n- Paragraf tamamlama / ilgisiz cümlede **this / such / they** neye dönüyor kontrol et: dönecek isim yoksa şık yanlış."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Okuma ve cloze'da gönderme soruları; boşlukta one/other ailesi.\n- \"this/these/such neye gönderiyor\" diye sorar."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Gönderme (referans)**\n- Kural: it/they/this/such → neye gönderdiğine bak; one/other ailesi.\n- Kendi cümlen: The old cart was slow; the new one is much faster. → Eski araba yavaştı; yenisi çok daha hızlı."
    }
   ],
   "checks": [
@@ -3753,8 +3989,16 @@
     "md": "- **-ing** = etki yapan: **promising** results, a **surprising** effect.\n- **-ed** = etkilenen (insan): researchers were **interested / satisfied**.\n- The results were **surprised** ✗ → surprising ✓"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- -ly ile biten sıfatlar: **costly, likely, friendly, timely**.\n- -ate hem fiil hem sıfat: **separate, moderate**.\n- **-ive / -ent / -ant** bazen isim de olur: **an alternative, a solvent, a pollutant**."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Kelime sorularının (1–6) temeli; cloze'da da işe yarar.\n- Boşluğun yeri isim/sıfat/zarf gerektirir; son eke bakılır."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Kelime türü**\n- Kural: Boşluğun yeri türü söyler: isim/sıfat/zarf; son eke bak (-tion, -ive, -ly).\n- Kendi cümlen: The design offers a reliable and efficient solution. → Tasarım güvenilir ve verimli bir çözüm sunar."
    }
   ],
   "checks": [
@@ -3894,6 +4138,18 @@
    {
     "h": "Sınav taktiği",
     "md": "- Kelimeyi parçala: **photo + synth + esis** = ışıkla birleştirme.\n- **Olumsuz ön ek kutup çevirir**: cümle tamamlama ve paragrafta yönü değiştirir.\n- Ön ek her zaman ön ek değildir (**re**ad, **under**stand): bağlamla doğrula."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Olumsuz önek kökle uymalı: **un-**, **in-**, **im-**, **il-**, **ir-** seçimi kökün ilk harfine bağlı (impossible, irregular).\n- **-less** (-siz) ile **-ful** (-li) ters anlamdır: careless ↔ careful.\n- Son ek türü değiştirir: care (isim) → careful (sıfat) → carefully (zarf)."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Kelime sorularında ve bilinmeyen kelime tahmininde.\n- un-/in-/dis- ve -less/-ful/-tion ekleriyle anlam."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Ön ek / son ek**\n- Kural: un-/in-/dis- olumsuzluk · -less = -siz · -ful = -li; kökten anlam çıkar.\n- Kendi cümlen: An uncoated roll is more vulnerable to wear. → Kaplamasız merdane aşınmaya daha açıktır."
    }
   ],
   "checks": [
@@ -4031,12 +4287,20 @@
     "md": "| Phrasal verb | Anlam |\n|---|---|\n| **die out / wipe out** | nesli tükenmek / yok etmek |\n| **phase out** | aşamalı kaldırmak |\n| **rely on / depend on** | güvenmek, bağlı olmak |\n| **refer to / point to** | atıf yapmak / işaret etmek |\n| **do without / make do with** | -sız idare etmek / ile yetinmek |\n| **run out of / cut down on** | tükenmek / azaltmak |\n| **set up / set off** | kurmak / tetiklemek |\n| **look into / turn into** | araştırmak / -e dönüşmek |\n| **stem from / deal with** | kaynaklanmak / ele almak |"
    },
    {
-    "h": "Sınav tuzağı",
+    "h": "Çeldirici / sık hata",
     "md": "- Aynı fiil, farklı edat: **break down / break out**, **carry out / carry on**, **give off / give up**.\n- Bilmiyorsan yönden tahmin: **out** = dışarı/tamamen, **down** = azalma, **up** = artma/kurma."
    },
    {
     "h": "Örnekler",
     "md": "- The first tests **took place** in 2019. → İlk testler 2019'da yapıldı.\n- Dust **builds up** inside the filter. → Filtrenin içinde toz birikir.\n- Many frog species have **died out**. → Pek çok kurbağa türünün nesli tükendi."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Kelime ve boşluk sorularında; okumada da sık.\n- carry out, run out of, give up gibi öbek fiiller."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Phrasal verb**\n- Kural: Nesne + bağlam belirler: carry out (yürütmek), run out of (bitmek).\n- Kendi cümlen: The team carried out a full inspection of the mill. → Ekip haddenin tam bir muayenesini yürüttü."
    }
   ],
   "checks": [
@@ -4168,6 +4432,18 @@
    {
     "h": "Sıra",
     "md": "- Önce **şıklara** bak: kelime mi, zaman mı, edat mı, bağlaç mı?\n- Zaman: **zaman ifadesini** bul (since, by, ago).\n- Edat/kelime: boşluğun **hemen önü ve arkası** (birlikte kullanılan kalıp).\n- Çift boşluk: **kolay yarı önce** (ders: cift-bosluk).\n- Bilinmeyen kelime: **ön/son ek** ile tür ve yön."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Şıkları önce okuyup cümleyi unutma: **önce ipucu** (zaman zarfı/bağlaç/edat), sonra şık.\n- Hepsi aynı türdense (beş bağlaç) ilişkiye bak, kelime anlamına değil.\n- İki boşlukluda tek boşluğa göre seçme."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Boşluk bölümü: sınavda 20 soru (1–20).\n- Bu ders bölümü hızlı ve doğru çözme sırasını verir."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: boşluk**\n- Kural: Önce ipucuna (zaman zarfı/bağlaç/edat) bak, sonra şıkları ele.\n- Kendi cümlen: First mark the clue word, then eliminate. → Önce ipucu kelimeyi işaretle, sonra ele."
    }
   ],
   "checks": [
@@ -4299,6 +4575,18 @@
    {
     "h": "Sıra",
     "md": "- Paragrafı baştan **hızlıca** oku: konu ve **genel zaman**.\n- Bağlaç boşluğu: **önceki ve sonraki cümle** ilişkisi (zıtlık, sonuç, ekleme, örnek).\n- Zaman boşluğu: paragrafın genel zamanı ve tarihler.\n- Edat boşluğu: önündeki fiil/sıfatın kalıbı (cloze'un ~%40'ı edat)."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Yalnız boşluğun önüne bakma; **sonrası da** ipucu verir.\n- Geçiş sözcüğünde iki bağlaç da uyuyorsa (so that / whereas) yanlış okumuşsundur, ilişkiye tekrar bak.\n- Paragrafın zaman çizgisini kaybetme."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Cloze bölümü: sınavda 10 soru (21–30), iki paragraf × 5 boşluk.\n- Bağlaç, edat, zaman ve kelime karışık sorulur."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: cloze**\n- Kural: Boşluğun hem öncesine hem sonrasına bak; paragrafın zaman çizgisini izle.\n- Kendi cümlen: Read one sentence before and after the gap. → Boşluktan önceki ve sonraki cümleyi oku."
    }
   ],
   "checks": [
@@ -4430,6 +4718,18 @@
    {
     "h": "Sıra",
     "md": "- **Yapı**: verilen parça yan cümleyse şık ana cümle (ders: cumle-tamamlama-kurallari).\n- **Zaman**: past ↔ past, will ↔ present.\n- **Yön (kutup)**: although/but → ters · because/so → aynı.\n- **Zamir**: it/they neye dönüyor?\n- Bölümün çoğu bağlaçla çözülür; en sık zıtlık."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Konu kelimesi aynı diye seçme: **iddia/ilişki** tutmalı.\n- Kökteki bağlacın (although/since) istediği yönü ters kuran şık çeldiricidir.\n- Zamanı uymayan şık, konu doğru olsa da yanlıştır."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Cümle tamamlama: sınavda 11 soru (31–41).\n- Kökteki bağlaç/iddiaya bağlanan şık seçilir."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: cümle tamamlama**\n- Kural: Kökteki bağlaç/iddiayı sürdüren şıkkı seç; konu değil ilişki önemli.\n- Kendi cümlen: Follow the claim, not just the topic word. → Konu kelimesini değil iddiayı takip et."
    }
   ],
   "checks": [
@@ -4569,6 +4869,18 @@
    {
     "h": "Sonra anlam",
     "md": "- Yapıdan geçen şıklarda **kutup**: although/but → ters · because/so → aynı.\n- Olumsuz ön ek (un-, in-) ve hardly, rarely kutbu çevirir."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Cümle tamamlama bölümü (31–41) için kural kontrol listesi.\n- Bağlaç + zaman + gönderme uyumunu tek tek denetler."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Cümle tamamlama kuralları**\n- Kural: Bağlaç + zaman uyumu + gönderme tutmalı; yarım cümle kalmamalı.\n- Kendi cümlen: The half you add must match the clause and its time. → Eklediğin yarı, cümleyle ve zamanıyla uyuşmalı."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Bağlaç doğru ama **zaman** uymuyorsa şık yanlıştır.\n- Konu aynı diye seçme: kökteki **iddia** sürmeli.\n- Gönderme (it/they/this) öncesine oturmuyorsa çeldiricidir."
    }
   ],
   "checks": [
@@ -4704,6 +5016,18 @@
    {
     "h": "Tr→İng",
     "md": "- Türkçe cümlenin **sonundaki yüklemden** başla.\n- -dığı için = because · -mesine rağmen = although · -dıkça = as · -mek için = to V (to + yalın fiil).\n- İki yönde: özne, etken/edilgen, **bazı/çoğu/sadece**, fazla/eksik bilgi olan şıkları ele."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Küçük ekleme/çıkarma olan şık çeldiricidir: anlam **tam** korunmalı.\n- Olumlu-olumsuz veya zaman kaymasına dikkat.\n- Daha \"süslü\" Türkçe doğru olmayabilir; en sadık olanı seç."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Çeviri: İng→Tr 6 + Tr→İng 6 = 12 soru (42–53).\n- Anlamı tam koruyan, ekleme/eksiltme yapmayan şık."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: çeviri**\n- Kural: Anlamın tamamını koru; eklenen/eksik bilgi olan şıkkı ele.\n- Kendi cümlen: Keep the whole meaning; drop options that add or lose info. → Tüm anlamı koru; ekleyen/eksilten şıkkı ele."
    }
   ],
   "checks": [
@@ -4835,6 +5159,18 @@
    {
     "h": "Sıra",
     "md": "- Boşluğun **önceki ve sonraki** cümlesini oku; şık ikisine bağlanmalı.\n- **this, such, they, these** neye dönüyor? Dönecek isim yoksa şık yanlış.\n- **However / Therefore** ile başlayan şıkta yön doğru mu?\n- Paragraf sonundaysa: sonuç/özet cümlesi."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Yalnız konuya bakma: boşluğun **önü ve sonu** ile bağ kurmalı.\n- Geçiş sözcüğü (however, therefore) iki komşuyla uyumlu mu?\n- Zamiri boşa giden (this/they karşılığı olmayan) şık gider."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Paragraf tamamlama: sınavda 6 soru.\n- Boşluğa gelen cümle önceki ve sonraki cümleyle bağlanır."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: paragraf tamamlama**\n- Kural: Boşluğun önü-sonuyla konu ve geçiş sözcüğü uyumlu olmalı.\n- Kendi cümlen: The missing sentence links the two neighbours. → Eksik cümle iki komşuyu birbirine bağlar."
    }
   ],
   "checks": [
@@ -4970,6 +5306,18 @@
    {
     "h": "Senin notun",
     "md": "- Konu kayması seni yakalıyor. Her cümleye sor: **ilk cümlenin konusunu mu anlatıyor?**\n- 3 soru: Aynı konu mu? Aynı **alt** konu mu? Aynı bakış (neden/tarih/yer) mı?"
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- \"Konuyla ilgili\" diye bırakma: akışı/zinciri bozan cümleyi at.\n- Zamiri öncesine bağlanmayan cümle genelde ilgisizdir.\n- Doğru cümleyi atmamak için önce zinciri kur, sonra çıkar."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- İlgisiz cümle: sınavda 6 soru.\n- Konu akışını ve gönderme zincirini bozan cümle atılır."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: ilgisiz cümle**\n- Kural: Konu akışını bozan, zamiri boşa giden cümleyi at.\n- Kendi cümlen: Remove the sentence that breaks the topic chain. → Konu zincirini kıran cümleyi çıkar."
    }
   ],
   "checks": [
@@ -5101,6 +5449,18 @@
    {
     "h": "Sıra",
     "md": "- Önce **soruyu** oku, sonra parçada ilgili yeri ara.\n- Ana fikir genelde **ilk veya son** cümlede.\n- \"According to the passage\" → cevap **metinde açıkça** var; yorum yapma.\n- **always, all, never, only** gibi kesin şıklara şüpheyle bak.\n- Sınavda soruların çoğu **detay** sorusu."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Kendi fen bilginle cevaplama: **metinde yazanı** kullan.\n- Soruda geçen kelimeyi metinde arayıp çevresini oku.\n- \"always/never\" içeren abartılı şık çoğu kez yanlıştır."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Okuma: sınavda ~15 soru (parça başına 3–4).\n- Ana fikir, ayrıntı, eş anlam ve çıkarım soruları."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: okuma**\n- Kural: Soruyu oku, metinde yerini bul; kendi bilgini değil metni kullan.\n- Kendi cümlen: Answer from the text, not from your own knowledge. → Kendi bilginden değil metinden cevapla."
    }
   ],
   "checks": [
@@ -5240,6 +5600,18 @@
    {
     "h": "3 kural",
     "md": "- **İşaretle, geç:** 1 dakikada çözülmeyen soru 2. tura kalır.\n- **Boş bırakma:** yanlış doğruyu götürmez; son 5 dk'da hepsini kodla.\n- **Optik:** her bölüm bitince kodla, sona bırakma."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Tek soruya takılıp dakikaları yeme: işaretle, geç.\n- Kolay bölümleri (boşluk/kelime) önce bitir, moral ve puan topla.\n- Son 5 dk: boş bırakma, mantıklı tahmin işaretle."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Tüm sınav: 80 soru / 180 dk.\n- Bölüm sırası ve zaman yönetimi bu derste."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: süre**\n- Kural: Kolay bölümleri önce bitir; takılınca işaretle, geç.\n- Kendi cümlen: Do easy sections first; flag and skip hard ones. → Önce kolay bölümler; takılınca işaretle geç."
    }
   ],
   "checks": [
@@ -5379,6 +5751,18 @@
    {
     "h": "Dikkat",
     "md": "- Analizi **aynı gün** yap; ertesi güne kalırsa neden yanlış yaptığını unutursun.\n- Doğru yaptığın ama **emin olmadığın** soruları da yanlış say.\n- Toplam puana değil, **nedenlerin dağılımına** bak."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Yanlışı sadece \"dikkatsizlik\" deme: gerçek nedeni yaz (bağlaç/zaman/kelime).\n- Aynı neden 2+ kez çıkıyorsa o konuyu çöz, tek tek soru ezberleme.\n- Doğru ama şüpheyle işaretlediklerini de not al."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Deneme sonrası: her yanlışı nedenine göre ayır.\n- En çok puan getiren konuyu bulmak için."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: deneme analizi**\n- Kural: Her yanlışın nedenini yaz (bağlaç/zaman/kelime); tekrar eden hatayı çöz.\n- Kendi cümlen: Write why each answer was wrong, then fix the pattern. → Her yanlışın nedenini yaz, örüntüyü düzelt."
    }
   ],
   "checks": [
@@ -5518,6 +5902,18 @@
    {
     "h": "Yeterli olan",
     "md": "- Tam anlam şart değil: **olumlu mu, olumsuz mu?** çoğu soruyu çözer.\n- Önce **kelime türünü** bul (isim, fiil, sıfat).\n- Tahmin et, **devam et**; 10 saniyeden fazla durma."
+   },
+   {
+    "h": "Çeldirici / sık hata",
+    "md": "- Bilmediğin kelimede paniğe kapılma: cümle ipucu + ön/son ek yeter.\n- Olumlu/olumsuz yükü cümleden çıkar (such as, because ipucu).\n- Türünü (isim/sıfat/zarf) bul, anlamı daralt."
+   },
+   {
+    "h": "ÖSYM'de nasıl çıkar",
+    "md": "- Kelime (1–6) ve okumada bilinmeyen kelime için.\n- Bağlam + ön/son ek + kelime türünden tahmin."
+   },
+   {
+    "h": "📓 Deftere",
+    "md": "**Deftere başlık: Taktik: kelime tahmini**\n- Kural: Bilmediğin kelimeyi cümle ipucu + ön/son ekten tahmin et.\n- Kendi cümlen: Guess from context plus prefix and suffix. → Bağlam + ön/son ekten tahmin et."
    }
   ],
   "checks": [

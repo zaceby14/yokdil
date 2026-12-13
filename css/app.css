@@ -944,6 +944,10 @@ body.qmode .explain:not(.hidden) { padding-bottom: 5.5em; }
 .notebook { margin-top: 10px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--mid-soft); font-size: .92rem; }
 .nb-row { margin-top: 8px; }
 .write-count { color: var(--accent); font-weight: 600; }
+.write-score { margin: 8px 0; color: var(--accent); font-weight: 700; font-size: 1.05rem; }
+.write-today { margin: 2px 0 8px; }
+.defter-link { display: block; margin: 8px 0 12px; }
+.defter-ornek pre, .lesson pre { white-space: pre-wrap; word-break: break-word; }
 .icon-btn.sw-top { background: none; border: 0; cursor: pointer; font: inherit; color: var(--text); }
 .icon-btn.sw-top.on { background: var(--accent-soft); color: var(--accent); }
 .next-mistakes { margin-top: .3em; }

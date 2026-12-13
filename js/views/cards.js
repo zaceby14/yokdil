@@ -9,12 +9,12 @@ import gap, { gapPool, GAP_MIN } from './gap.js';
 import guess from './guess.js';
 import newFlow from './newflow.js';
 import freePractice, { freeBtn } from './freeprac.js';
-import { tick, adaptNew, updateDay } from '../plan.js';
+import { tick, adaptNew, updateDay, bumpDay, dayRec } from '../plan.js';
 import { enrich, wordIndex, confusables } from '../data.js';
 import memory, { EX, counts as exCounts } from './memory.js';
 import { speak, canSpeak } from '../speak.js';
 import { SPK } from '../tappable.js';
-import { inLadder, hardAgain, needWrite, writeResult, useWrite, WRITE_MAX } from '../srs.js';
+import { inLadder, hardAgain, needWrite, writeResult, useWrite, WRITE_MAX, tallyWrite } from '../srs.js';
 import { typoOk, blank } from '../memory.js';
 import { setCtx } from '../ctx.js';
 import { nextTaskBtn, cardMin, NEW_VIEWS } from '../tasks.js';
@@ -70,6 +70,7 @@ async function home(root) {
     freeBtn(!due && !nq),
     (() => { const ad = adaptNew(store.all('cards'), dayKey()); return ad.rate != null ? h('p.small.center.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null; })(),
     (() => { const n = store.all('cards').filter(c => needWrite(c)).length; return n ? h('p.small.center.write-count', `✍ ${n} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${n > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null; })(),
+    (() => { const r = dayRec(); return r.wrote ? h('p.small.center.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null; })(),
     h('p.small.muted.center.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
     h('div.row2',
       h('a.btn.wide', { href: '#/kartlar/tara' }, h('span', h('b', 'Kelime tara'), h('br'), h('span.small.muted', 'bildiklerini hızla ele'))),
@@ -100,6 +101,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     : dueCards().map(c => ({ card: c }));
   const reverseOn = store.settings().reverse !== false; // varsayılan açık: tekrarda bazen Tr → İng sorulur
   let done = 0, keyH = null, unsw = null;
+  let wrote = 0, wrOk = 0; // yazma modu: bu oturumda yazılan / doğru yazılan
   const seenIds = new Set(); // bitiş sayısı: farklı kart (tekrar gösterimler ayrı)
   const again = [];
   const shows = {};
@@ -128,6 +130,7 @@ async function session(root, kind = 'tekrar', ids = []) {
       if (kind !== 'sec') { if (!dueCards().length) tick('kart'); if (kind === 'tekrar') updateDay({ kartAt: Date.now() }); }
       root.append(h('div.card.center.endcard', h('div.big', seenIds.size), h('p', kind === 'yeni' ? 'yeni kelime çalışıldı' : kind === 'sec' ? 'seçili kelime çalışıldı' : 'kart tekrar edildi'),
         done > seenIds.size ? h('p.small.muted', `${done - seenIds.size} tekrar gösterim`) : null,
+        wrote ? h('p.write-score', `✍ Bu oturumda ${wrOk}/${wrote} doğru yazdın`) : null,
         again.length ? h('p.small.muted', `Zorlandıkların: ${[...new Set(again)].slice(0, 8).join(', ')}`) : null));
       { const fb = freeBtn(); if (fb) root.append(fb); }
       const slot = h('div.endnext'); root.append(slot);
@@ -147,7 +150,8 @@ async function session(root, kind = 'tekrar', ids = []) {
     // Her tekrarda başka örnek cümle (cümle değil kelime ezberlensin); aralık ≥ 7 gün → cümlesiz, sınavdaki gibi hızlı tanıma
     const sents = [card.ctx, ...(en?.ex || []).map(e => e?.en)].filter((x, i, a) => x && blank(x, card.word) && a.indexOf(x) === i);
     const fs = (card.interval || 0) >= 7 && !rev ? '' : sents.length ? sents[(card.reps || 0) % sents.length] : '';
-    const front = wmode ? writeFront(card, en, () => doReveal()) : h('div.flash',
+    const onWrite = ok => { ({ wrote, wrOk } = tallyWrite({ wrote, wrOk }, ok)); bumpDay('wrote'); if (ok) bumpDay('wrOk'); };
+    const front = wmode ? writeFront(card, en, () => doReveal(), onWrite) : h('div.flash',
       h('div.small.muted', `${queue.length + 1} kaldı · ${stateTr(card)}`),
       rev ? h('div.fword', card.tr || '?') : h('div.fword', { lang: 'en' }, card.word,
         canSpeak() ? h('button.icon-btn.say', { type: 'button', 'aria-label': 'dinle', onclick: e => { e.stopPropagation(); speak(card.word); } }, SPK()) : null),
@@ -257,9 +261,11 @@ function revHint(word) {
     ` · ${letters.length} harf`);
 }
 
-function writeFront(card, en, done) {
+function writeFront(card, en, done, onResult) {
   const sent = [card.ctx, card.ex, en?.core?.ex, ...(en?.ex || []).map(e => e.en)].map(x => blank(x, card.word)).find(Boolean);
   const w = card.word.trim();
+  let reported = false;
+  const report = ok => { if (reported) return; reported = true; onResult?.(ok); };
   const inp = h('input.write-in', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', lang: 'en', placeholder: w[0] + '… ile başlayan kelime', 'aria-label': 'Kelimeyi yaz' });
   const msg = h('div.write-msg');
   let phase = 'ask', warned = false;
@@ -268,7 +274,7 @@ function writeFront(card, en, done) {
   const check = (giveUp = false) => {
     const v = inp.value;
     if (phase === 'ask') {
-      if (!giveUp && typoOk(v, w, KNOWN)) { save(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
+      if (!giveUp && typoOk(v, w, KNOWN)) { save(true); report(true); msg.className = 'write-msg ok'; msg.textContent = v.trim().toLowerCase() === w.toLowerCase() ? 'Doğru ✓' : `Doğru ✓ (yazımı: ${w})`; inp.disabled = true; btns.remove(); done(); return; }
       const t = v.trim().toLowerCase();
       // Karıştırılan eşi yazdıysa (cease yerine cause) → farkı göster, cezasız bir hak daha
       const pr = (CONF?.get(w.toLowerCase()) || []).includes(t);
@@ -284,7 +290,7 @@ function writeFront(card, en, done) {
         msg.append(syns.has(t) ? `"${v.trim()}" de benzer anlamda, ama aranan kelime ` : 'Aranan kelime ', h('b', { lang: 'en' }, w[0].toUpperCase()), ` ile başlıyor (${w.length} harf). Bir daha dene.`);
         inp.value = ''; inp.placeholder = w[0] + '…'; inp.focus(); return;
       }
-      save(false); phase = 'copy';
+      save(false); report(false); phase = 'copy';
       msg.className = 'write-msg bad'; msg.innerHTML = ''; msg.append('Doğrusu: ', h('b', { lang: 'en' }, w), h('div.small', 'Akılda kalsın diye bir kez yaz.'), mnemBox(card));
       inp.value = ''; inp.focus(); giveBtn.remove();
     } else if (typoOk(v, w)) { inp.disabled = true; btns.remove(); msg.append(h('div.small.good-t', 'Tamam. Bu kelime birkaç gün daha yazılı gelecek.')); done(); }

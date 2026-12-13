@@ -209,6 +209,8 @@ export function useWrite(card, today = dayKey()) {
 }
 // Saf: "Tekrar" günü kaydı (tekrarsız, son 5)
 export const addAgainDay = (card, today = dayKey()) => ({ agDays: [...new Set([...(card.agDays || []), today])].sort().slice(-5), wr: { ok: 0, day: '' } });
+// Saf: yazma oturumu sayacı (yazılan toplam + doğru) — bitiş özeti ve günlük istatistik için
+export const tallyWrite = ({ wrote = 0, wrOk = 0 } = {}, ok) => ({ wrote: wrote + 1, wrOk: wrOk + (ok ? 1 : 0) });
 // Saf: yazma sonucu (aynı gün ikinci doğru sayılmaz; yanlış → sıfır)
 export function writeResult(card, ok, today = dayKey()) {
   const wr = card.wr || { ok: 0, day: '' };

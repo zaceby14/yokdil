@@ -17,6 +17,7 @@ import { LESSON_GROUPS, lessonGroup } from '../strategy.js';
 
 export default async function render(root, [id, a1, a2]) {
   if (id === 'arac') return toolView(root, a1, a2);
+  if (id === 'defter') return defterRehberi(root);
   const ls = (await lessons()).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
   if (id) {
     const l = ls.find(x => x.id === id);
@@ -55,7 +56,28 @@ export default async function render(root, [id, a1, a2]) {
   const tools = await toolsStrip();
   root.append(tools, h('h2', 'Dersler'),
     ls.length ? h('p.small.muted.screen-why', `Kurallar kısa ve örnekli. ${ls.length} ders · ${readN(ls)} okundu. Soru çözerken "Ders" düğmesiyle de açılır.`) : null,
+    h('a.card.link.defter-link', { href: '#/dersler/defter' }, h('b', '📓 Defter rehberi'), h('span.small.muted', ' kağıt defterini konuya göre nasıl tutarsın')),
     ls.length ? [ls.length > 8 ? search : null, wrap, none] : emptyData('Dersler'));
+}
+
+// Kağıt defter rehberi: tek ekran, kısa ve uygulanabilir
+function defterRehberi(root) {
+  const steps = [
+    ['1. Defteri konuya böl', 'Her konuya **bir bölüm** ayır: Zıtlık bağlaçları, Edat + eşdizim, Zaman uyumu… Dersteki "📓 Deftere başlık" tam bu başlıktır. Karışık not tutma; her kural kendi bölümüne.'],
+    ['2. Her bölüme 2 satır', 'Bir **kural satırı** + **kendi cümlen** (işinden ya da tezinden). Örnek cümle hazır veriliyor ama kendininki daha iyi akılda kalır.'],
+    ['3. Ayrı "Yazma defteri"', 'Defterin sonuna **ayrı bir bölüm** aç: unuttuğun kelimeler. Her kelimeye tek satır — **kelime + Türkçe + kendi cümlen**.'],
+    ['4. Haftada bir göz at', 'Sadece başlıkları oku; hatırlamadığın bölümün dersini uygulamada tekrar aç. Yazma defterindeki kelimeleri "Yazarak hatırla" ile çalış.'],
+  ];
+  const pre = txt => { const p = h('pre'); p.textContent = txt; return p; };
+  root.append(
+    h('a.btn.small', { href: '#/dersler' }, '‹ Dersler'),
+    h('h2', '📓 Defter rehberi'),
+    h('p.note', 'Not karışıksa işe yaramaz. Defteri konuya göre tut; her konu kendi bölümünde dursun.'),
+    ...steps.map(([t, m]) => h('section.card.lesson', h('h3', t), h('div', { html: md(m) }))),
+    h('section.card.lesson.defter-ornek', h('h3', 'Örnek sayfa düzeni'),
+      pre('ZITLIK BAĞLAÇLARI\n- although + cümle · despite + isim\n- Although the line is old, it still runs fast.\n\n…\n\nYAZMA DEFTERİ (unuttuklarım)\n- mitigate — hafifletmek — Coating mitigates roll wear.\n- brittle — kırılgan — Cold steel is brittle.')),
+    h('a.btn.wide', { href: '#/dersler' }, 'Derslere dön')
+  );
 }
 
 const norm = s => String(s || '').toLocaleLowerCase('tr-TR');

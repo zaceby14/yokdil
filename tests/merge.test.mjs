@@ -1162,3 +1162,37 @@ console.log(`\n${n} test geçti`);
   if (!(d.pairs.length >= 50 && d.pairs.every(([a, b]) => W.has(a) && W.has(b) && a !== b))) throw new Error('çiftler kelime listesinde olmalı');
   console.log('ok karıştırılan çiftler: ayrı günler, veri geçerli');
 }
+
+// v57: yazma oturumu sayacı (saf)
+{
+  const { tallyWrite } = await import('../js/srs.js');
+  let acc = { wrote: 0, wrOk: 0 };
+  acc = tallyWrite(acc, true); acc = tallyWrite(acc, false); acc = tallyWrite(acc, true);
+  if (acc.wrote !== 3 || acc.wrOk !== 2) throw new Error('tallyWrite sayımı yanlış: ' + JSON.stringify(acc));
+  if (JSON.stringify(tallyWrite(undefined, true)) !== JSON.stringify({ wrote: 1, wrOk: 1 })) throw new Error('tallyWrite başlangıç');
+  console.log('ok yazma sayacı: yazılan/doğru');
+}
+
+// v57: dersler — her derste çeldirici + ÖSYM notu + 📓 Deftere; deftere başlık + kendi cümlesi; tek doğru şıklı testler
+{
+  const fs = await import('fs');
+  const ls = JSON.parse(fs.readFileSync(new URL('../data/lessons.json', import.meta.url)));
+  if (ls.length < 40) throw new Error('ders sayısı az: ' + ls.length);
+  for (const l of ls) {
+    const hs = (l.blocks || []).map(b => b.h);
+    for (const need of ['Çeldirici / sık hata', "ÖSYM'de nasıl çıkar", '📓 Deftere']) {
+      if (!hs.includes(need)) throw new Error(`${l.id} bloğu eksik: ${need}`);
+    }
+    const nb = l.blocks.find(b => b.h === '📓 Deftere');
+    if (!/Deftere başlık:/.test(nb.md) || !/Kendi cümlen:/.test(nb.md)) throw new Error(`${l.id} deftere içeriği eksik`);
+    // tek doğru şık kontrolü (why boşluğu tam cevapta)
+    for (const c of l.checks || []) {
+      if (!Array.isArray(c.options) || typeof c.answer !== 'number') throw new Error(`${l.id} check biçimi`);
+      if (Array.isArray(c.why)) {
+        const empties = c.why.map((w, i) => ((w || '').trim() ? -1 : i)).filter(i => i >= 0);
+        if (empties.length !== 1 || empties[0] !== c.answer) throw new Error(`${l.id} tek doğru değil: ${JSON.stringify(empties)} vs ${c.answer}`);
+      }
+    }
+  }
+  console.log('ok dersler: çeldirici + ÖSYM + deftere blokları, deftere başlık/cümle, tek doğru testler');
+}

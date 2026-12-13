@@ -20,6 +20,24 @@ import { normKey } from '../warm.js';
 import { SECTIONS, sectionOfType } from '../sections.js';
 
 const rr0busy = () => !!dayRec().busy;
+
+// Bugünkü kazanım özeti: sadece gerçekten yapılanlar (sıfırlar gizli), moral için görünür kalsın
+export function dayParts(r, today = dayKey()) {
+  const dersN = store.all('progress').filter(p => p.id?.startsWith('ders:') && p.read && p.at && dayKey(new Date(p.at)) === today).length;
+  const parts = [];
+  if (dersN) parts.push(`${dersN} ders`);
+  if (r.newDone) parts.push(`${r.newDone} yeni kelime`);
+  if (r.reviews) parts.push(`${r.reviews} kart tekrar`);
+  if (r.answered) parts.push(`${r.correct || 0}/${r.answered} soru`);
+  if (r.wrote) parts.push(`${r.wrOk || 0}/${r.wrote} yazma`);
+  if (r.readSec) parts.push(`${Math.round(r.readSec / 60)} dk okuma`);
+  if (r.focusMin) parts.push(`${r.focusMin} dk odak`);
+  return parts;
+}
+function daySummary(r, today) {
+  const parts = dayParts(r, today);
+  return parts.length ? h('p.small.muted.daysum', 'Bugün: ' + parts.join(' · ')) : null;
+}
 // Ek kartlar tek "Daha fazla" altında (yorgun akşamda seçim yükü az)
 const moreBox = xs => { const ys = xs.filter(Boolean); return ys.length ? h('details.today-more', h('summary', h('b', 'Daha fazla'), h('span.small.muted', ` (${ys.length})`)), ...ys) : null; };
 // Son 7 günde çalışılan gün sayısı (seri bir gün atlayınca sıfırlanır; bu sayı moral bozmaz)
@@ -150,7 +168,7 @@ export default async function render(root) {
       h('ul.tasks', mainT.map(taskLi)),
       optT.length ? h('details.optional-tasks', h('summary', h('b', 'İsteğe bağlı'), h('span.small.muted', ` · ${optT.length} görev`)), h('ul.tasks', optT.map(taskLi))) : null,
       h('a.card.link.ek-link', { href: '#/ek' }, h('b', 'Ek çalış ›'), h('span.small.muted', ' kart, kelime, soru, okuma · görevi etkilemez')),
-      (rr.reviews || rr.answered || rr.focusMin) ? h('p.small.muted.daysum', `Bugün: ${rr.reviews || 0} kart · ${rr.correct || 0}/${rr.answered || 0} soru doğru · ${Math.round((rr.readSec || 0) / 60)} dk okuma${rr.focusMin ? ` · ${rr.focusMin} dk odak` : ''}`) : null,
+      daySummary(rr, today),
       rTasks.length ? h('ul.tasks.extra.rule-tasks', rTasks.map(t => h('li', { 'data-rule': t.topic },
         h('span.check.ghost', { 'aria-hidden': 'true' }, '!'),
         h('a.task', { href: '#/gramer/pratik/' + encodeURIComponent(t.topic) + '/kural' }, h('b', 'En çok puan getirecek: ' + topicName(t.topic)), h('span.small.muted', `son ${t.n} cevapta %${Math.round(t.value * 100)} · kural kartı + 5 soru`)),
