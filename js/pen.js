@@ -18,20 +18,25 @@ export function initPen() {
 
   const ctx = cv.getContext('2d');
   let active = false, mode = 'pen', drawing = false, cur = null;
-  const strokes = []; // kalıcı: her biri { mode, pts:[{x,y}] }
+  const strokes = []; // kalıcı: her biri { mode, pts:[{x,y}] } — y İÇERİK koordinatı (kaydırmayla birlikte hareket eder)
+  const scrollTop = () => window.scrollY || document.documentElement.scrollTop || 0;
 
-  const drawStroke = st => {
+  // off = o anki kaydırma; çizgiler içerik koordinatından ekran koordinatına indirilir (y - off)
+  const drawStroke = (st, off) => {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (st.mode === 'erase') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 26; }
     else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#e0533d'; ctx.lineWidth = 3; }
     ctx.beginPath();
     const p = st.pts;
-    ctx.moveTo(p[0].x, p[0].y);
-    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y);
-    if (p.length === 1) ctx.lineTo(p[0].x + 0.1, p[0].y);
+    ctx.moveTo(p[0].x, p[0].y - off);
+    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i].x, p[i].y - off);
+    if (p.length === 1) ctx.lineTo(p[0].x + 0.1, p[0].y - off);
     ctx.stroke();
   };
-  const redraw = () => { ctx.clearRect(0, 0, cv.width, cv.height); for (const st of strokes) drawStroke(st); };
+  let raf = 0;
+  const redraw = () => { const off = scrollTop(); ctx.clearRect(0, 0, cv.width, cv.height); for (const st of strokes) drawStroke(st, off); };
+  const redrawSoon = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; redraw(); }); };
+  addEventListener('scroll', redrawSoon, { passive: true });
 
   // Çizim yüzeyini öğenin GERÇEK ekran boyutundan kur (PC'de zoom olsa da kayma olmaz), sonra mevcut çizimi geri çiz
   const resize = () => {
@@ -62,9 +67,10 @@ export function initPen() {
   penBtn.onclick = () => setMode('pen');
   eraseBtn.onclick = () => setMode('erase');
 
-  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  cv.addEventListener('pointerdown', e => { if (!active) return; drawing = true; cur = { mode, pts: [pos(e)] }; strokes.push(cur); drawStroke(cur); try { cv.setPointerCapture(e.pointerId); } catch {} });
-  cv.addEventListener('pointermove', e => { if (!active || !drawing) return; const p = pos(e); cur.pts.push(p); drawStroke({ mode: cur.mode, pts: cur.pts.slice(-2) }); });
+  // içerik koordinatı: ekran y'si + o anki kaydırma
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: (e.clientY - r.top) + scrollTop() }; };
+  cv.addEventListener('pointerdown', e => { if (!active) return; drawing = true; cur = { mode, pts: [pos(e)] }; strokes.push(cur); drawStroke(cur, scrollTop()); try { cv.setPointerCapture(e.pointerId); } catch {} });
+  cv.addEventListener('pointermove', e => { if (!active || !drawing) return; const p = pos(e); cur.pts.push(p); drawStroke({ mode: cur.mode, pts: cur.pts.slice(-2) }, scrollTop()); });
   const end = () => { drawing = false; cur = null; };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
