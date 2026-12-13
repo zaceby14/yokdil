@@ -57,6 +57,7 @@ export function isGraduated(c) {
 export function level(c) {
   const s = c?.state || 'new';
   if (s === 'new') return 'new';
+  if (s === 'skip') return 'skip';
   if (s === 'known') return 'known';
   if (isGraduated(c)) return 'grad';
   if (s === 'review' && (c.interval || 0) >= MATURE_DAYS) return 'mature';
@@ -97,6 +98,16 @@ export function weeklyChecks(today = dayKey()) {
 export function markKnown(card) {
   return store.put('cards', { ...card, state: 'known', knownAt: Date.now() });
 }
+
+// Öğrenmek istemediği kelime: listeden çıkar (tekrar/yeni kuyruğuna hiç gelmez, "bildiklerine" de sayılmaz)
+export function skipWord(card) {
+  return store.put('cards', { ...card, state: 'skip', skipAt: Date.now() });
+}
+export function unSkip(card) {
+  const c = { ...card, state: 'new', front: Date.now() }; delete c.skipAt;
+  return store.put('cards', c);
+}
+export const skippedWords = (cards = store.all('cards')) => cards.filter(c => c.state === 'skip');
 
 // Geri al: known → new (yeni kuyruğun önüne)
 export function unKnow(card) {

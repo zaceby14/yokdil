@@ -171,6 +171,8 @@ export function runQuiz(root, items, opts = {}) {
         if (!replay) {
           if (ok) right++;
           picks[i] = k; persist();
+          // Son soru cevaplandıysa "Bitir"e basmasa da oturum bitmiş sayılır (Bugün'de "Devam" kalmasın)
+          if (sid && i >= items.length - 1) store.del('sessions', sid);
           opts.onAnswer?.(it, ok, k, { hint: !!hints[i] });
           // Anlık uyum: pekiştirme / zorlaştırma (opts.adapt; denemelerde yok)
           if (opts.adapt && store.settings().adapt !== false) {

@@ -1346,3 +1346,13 @@ body.qmode div:not(.answered) > .q .w.weak, body.qmode div:not(.answered) > .ste
 .qhead .chip.qsec { max-width: 100%; white-space: normal; text-align: right; }
 .ek-btn.ek-small { margin: 0 0 var(--s3, 12px); }
 .conf-box { margin-top:6px; padding:6px 10px; border-radius:10px; background: color-mix(in srgb, #f5b301 14%, transparent); font-size:.92rem; }
+
+/* Ters mod ipucu */
+.rev-hint { margin-top: 6px; letter-spacing: 1px; }
+.rev-mid { letter-spacing: 3px; opacity: .6; }
+.rev-last { border: none; background: none; color: var(--accent, #6366f1); font: inherit; cursor: pointer; padding: 0 2px; border-bottom: 1px dashed currentColor; }
+.rev-last.shown { border-bottom: none; }
+
+/* Kartı listeden çıkar: küçük, dikkat çekmeyen */
+.skip-card { display: block; margin: 14px auto 0; font-size: .82rem; opacity: .6; }
+.skip-card:hover { opacity: 1; }

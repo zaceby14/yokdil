@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { h, esc, uid, toast, noteParts, dayKey, flip } from '../util.js';
 import { dueCards, newQueue, cardFromWord, review, previewLabel, GRADES, GRADE_TR, stats } from '../srs.js';
-import { markKnown, unKnow, level, isGraduated } from '../vocab.js';
+import { markKnown, unKnow, level, isGraduated, skipWord } from '../vocab.js';
 import { swipe } from '../swipe.js';
 import scan from './scan.js';
 import gap, { gapPool, GAP_MIN } from './gap.js';
@@ -151,6 +151,7 @@ async function session(root, kind = 'tekrar', ids = []) {
       h('div.small.muted', `${queue.length + 1} kaldı · ${stateTr(card)}`),
       rev ? h('div.fword', card.tr || '?') : h('div.fword', { lang: 'en' }, card.word,
         canSpeak() ? h('button.icon-btn.say', { type: 'button', 'aria-label': 'dinle', onclick: e => { e.stopPropagation(); speak(card.word); } }, SPK()) : null),
+      rev ? revHint(card.word) : null,
       starRow(card.word),
       fs ? h('div.ctx', { lang: 'en', html: rev ? esc(fs).replace(new RegExp(esc(card.word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'ig'), '____') : hl(fs, card.word) }) : null
     );
@@ -203,7 +204,11 @@ async function session(root, kind = 'tekrar', ids = []) {
       else if (open && '1234'.includes(e.key)) grade(practice ? (e.key === '1' ? 'again' : 'good') : GRADES[+e.key - 1]);
       else if (!open && isNew && (e.key === 'k' || e.key === 'K')) knowIt(card);
     };
-    root.append(box, reveal, knowBtn, grades, hint);
+    const skipBtn = !practice ? h('button.btn.tiny.ghost.skip-card', { type: 'button', onclick: () => {
+      if (!confirm(`"${card.word}" kelimesini listeden çıkar? Artık tekrar sorulmayacak (Ayarlar'dan geri alabilirsin).`)) return;
+      skipWord(store.get('cards', card.id) || card); toast('Listeden çıkarıldı'); done++; seenIds.add(card.id); show();
+    } }, '✕ bu kelimeyi çıkar') : null;
+    root.append(box, reveal, knowBtn, grades, hint, skipBtn);
   };
   show();
   return () => { removeEventListener('keydown', onKey); unsw?.(); };
@@ -241,6 +246,17 @@ export function confPartners(card, cards = store.all('cards'), conf = CONF) {
 }
 let KNOWN = null; // yazmada "başka gerçek kelime" kontrolü için
 import('../data.js').then(d => d.wordIndex()).then(m => { KNOWN = new Set([...m.keys()].map(k => String(k).toLowerCase())); }).catch(() => {});
+// Ters modda (Tr → İng) ipucu: ilk harf + harf sayısı hep görünür; "?" ye dokununca son harf de açılır
+function revHint(word) {
+  const letters = String(word || '').replace(/[^A-Za-zçğıöşüÇĞİÖŞÜ]/g, '');
+  if (letters.length < 2) return null;
+  const last = h('button.rev-last', { type: 'button', title: 'son harf' }, '?');
+  last.onclick = e => { e.stopPropagation(); last.textContent = letters[letters.length - 1]; last.classList.add('shown'); };
+  return h('div.rev-hint.small.muted', 'İpucu: ',
+    h('b', { lang: 'en' }, letters[0]), h('span.rev-mid', '·'.repeat(Math.max(1, letters.length - 2))), last,
+    ` · ${letters.length} harf`);
+}
+
 function writeFront(card, en, done) {
   const sent = [card.ctx, card.ex, en?.core?.ex, ...(en?.ex || []).map(e => e.en)].map(x => blank(x, card.word)).find(Boolean);
   const w = card.word.trim();

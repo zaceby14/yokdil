@@ -7,6 +7,7 @@ import { usedSample } from '../data.js';
 import { week } from '../plan.js';
 import { REVIEW_CAP } from '../srs.js';
 import { progVocab } from '../strategy.js';
+import { skippedWords, unSkip } from '../vocab.js';
 import { fetchPrivate, meta as pmeta, status as pstat } from '../private.js';
 import { loadStars, hasStars } from '../stars.js';
 
@@ -104,6 +105,15 @@ export default async function render(root) {
       h('p.small.muted', 'Anahtar yalnız bu cihazda kalır. Soru metinleri senkrona girmez.')
     ),
     sync.getToken() && !sync.isPackOnly() ? shareBox() : null,
+    (() => {
+      const sk = skippedWords();
+      if (!sk.length) return null;
+      return h('details.card.set-skip',
+        h('summary', h('b', `Listeden çıkardığın kelimeler (${sk.length})`), h('span.small.muted', ' · geri alabilirsin')),
+        h('ul.list.compact', sk.map(c => h('li.skip-row',
+          h('span.grow', h('b', { lang: 'en' }, c.word), c.tr ? h('span.small.muted', ' · ' + c.tr) : null),
+          h('button.btn.small', { onclick: () => { unSkip(c); toast(`"${c.word}" geri eklendi`); render2(); } }, 'Geri al')))));
+    })(),
     h('section.card.set-basic',
       h('h3', 'Temel'),
       h('div.field', h('span', 'Hedef puan'), tgt), h('p.small.muted', 'Deneme grafiğindeki çizgi. ', h('a', { href: '#/dersler/arac/net' }, 'Kaç doğru gerekir? ›')),
