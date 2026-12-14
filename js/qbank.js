@@ -81,7 +81,7 @@ export function xItem(e, q) {
     key: `${e.id}:${q.n}`, stemNode: g?.text ? () => tappable(g.text, src).el : null,
     qNode: long ? () => tappable(q.q, src).el : null, q: q.q,
     options: (q.options || []).map(optText), answer: q.answer, explain: q.explain || '', anlam: q.anlam || '', why: q.why || null,
-    label: `${e.title || e.id} · ${q.n}`, unverified: q.keySource === 'claude',
+    label: `${e.title || e.id} · ${q.n}`, unverified: q.keySource === 'claude', osym: q.keySource === 'osym',
     info: { kind: 'cikmis', topic: q.topic || '', dtype: q.type || '', src: 'cikmis' },
     ...xParts(q)
   };

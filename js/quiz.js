@@ -230,7 +230,7 @@ export function runQuiz(root, items, opts = {}) {
       const speed = picks[i] == null && opts.speed ? speedBar(opts.speed(it)) : null;
       add(root,
         h('div.qhead', h('span.muted', `${opts.title ? opts.title + ' · ' : ''}${counter(items, i)}`),
-          h('span.qtools', it.adapt ? h('span.chip.small.adapt-chip', it.adapt === 'zor' ? 'daha zor' : 'pekiştirme') : null, it.unverified ? h('span.chip.bad.small', 'cevap kesin değil') : null, lab ? h('span.chip.qlabel' + (opts.tag ? '.qsec' : ''), lab) : null)),
+          h('span.qtools', it.osym ? h('span.chip.small.cikmis-chip', { title: it.label }, 'Çıkmış') : null, it.adapt ? h('span.chip.small.adapt-chip', it.adapt === 'zor' ? 'daha zor' : 'pekiştirme') : null, it.unverified ? h('span.chip.bad.small', 'cevap kesin değil') : null, lab ? h('span.chip.qlabel' + (opts.tag ? '.qsec' : ''), lab) : null)),
         qprog(items, i),
         speed?.el || null,
         h('div.qbar', hintBtn, partsBtn, diffBtn,

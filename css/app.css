@@ -898,6 +898,7 @@ details.set-adv h3 { margin-top: 14px; }
 /* v18: anlık uyum, öncelik, tahmin */
 .adapt-note { margin: .5em 0; padding: .45em .7em; border-left: 3px solid var(--accent, #3b82f6); background: color-mix(in srgb, var(--accent, #3b82f6) 9%, transparent); border-radius: 6px; font-size: .92em; }
 .adapt-chip { background: color-mix(in srgb, var(--accent, #3b82f6) 15%, transparent); }
+.cikmis-chip { background: var(--good-soft); color: var(--good); font-weight: 600; }
 .trend.up { color: var(--good, #16a34a); font-weight: 600; }
 .trend.down { color: var(--bad, #dc2626); }
 .arow-all { margin-top: -.15em; }
