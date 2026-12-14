@@ -354,6 +354,12 @@ function speedBar(target) {
   if (!target) return null;
   const bar = h('i'), el = h('div.speedbar', { title: `Sınav hızı: ${target} sn/soru` }, bar);
   const t0 = Date.now();
-  const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); const r = (Date.now() - t0) / 1000 / target; bar.style.width = Math.min(100, r * 100) + '%'; el.classList.toggle('over', r > 1); }, 500);
+  const iv = setInterval(() => {
+    if (!el.isConnected) return clearInterval(iv);
+    const r = (Date.now() - t0) / 1000 / target;
+    bar.style.width = Math.min(100, r * 100) + '%';
+    el.classList.toggle('warn', r > 0.75 && r <= 1); // süre bitmek üzere
+    el.classList.toggle('over', r > 1);               // süre aşıldı
+  }, 500);
   return { el, stop: () => clearInterval(iv) };
 }

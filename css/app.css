@@ -989,8 +989,12 @@ body.qmode .explain:not(.hidden) { padding-bottom: 5.5em; }
 .elim-tip { margin: 2px 0 6px; }
 .elim-note { margin: 4px 0; font-weight: 600; }
 b.diffw { background: var(--hl); border-radius: 3px; padding: 0 1px; }
-.speedbar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin: 2px 0 6px; }
-.speedbar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s linear; }
+/* Soru süresi: normalde çok sönük (dikkat dağıtmasın), süre bitmeye yaklaşınca belirginleşir */
+.speedbar { height: 3px; background: transparent; border-radius: 2px; overflow: hidden; margin: 1px 0 7px; opacity: .22; transition: opacity .4s ease; }
+.speedbar i { display: block; height: 100%; width: 0; background: var(--muted, #8a8f98); transition: width .5s linear, background .4s ease; }
+.speedbar.warn { opacity: .85; }
+.speedbar.warn i { background: #e0a53a; }
+.speedbar.over { opacity: 1; }
 .speedbar.over i { background: var(--mid-solid); }
 .speed-sum { margin-top: 6px; }
 .ex-more { margin-top: 8px; }
