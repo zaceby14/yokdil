@@ -868,7 +868,8 @@ body.qmode div:not(.answered) > .q .w.saved, body.qmode div:not(.answered) > .st
   font: inherit; font-size: .75rem; font-weight: 700; white-space: nowrap; animation: none; }
 /* Bildirim altta (deneme sonucu: başlığı kapatmasın) */
 #toast.bottom { top: auto !important; bottom: calc(var(--tab-h) + 20px + env(safe-area-inset-bottom)) !important; }
-@media (max-width: 480px) { .top:has(.sync-chip) .btn-label, .top:has(.focus-pill:not(.hidden)) .settings-btn .btn-label { display: none; } }
+@media (max-width: 480px) { .top:has(.sync-chip) .settings-btn .btn-label, .top:has(.focus-pill:not(.hidden)) .settings-btn .btn-label { display: none; } }
+.note-top .btn-label { display: inline !important; }
 .read-legend .lg-new { text-decoration: underline dotted var(--mid); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .read-legend mark { background: var(--hl); color: var(--text); padding: 0 3px; border-radius: 3px; }
 .read-help, .read-legend { margin: 2px 0; }
@@ -1397,7 +1398,9 @@ body.qmode div:not(.answered) > .q .w.weak, body.qmode div:not(.answered) > .ste
 .pen-bar { position: fixed; right: 12px; bottom: calc(var(--tab-h) + 72px + env(safe-area-inset-bottom)); z-index: 57; display: flex; gap: 6px; padding: 6px; border-radius: 26px; background: var(--card, #1c1f2a); box-shadow: 0 2px 10px #0005; }
 /* Kart ekranlarında hızlı not daha yukarıda → kalem de yukarı */
 body[data-route^="kartlar-calis"] .pen-fab, body[data-route^="kartlar-tara"] .pen-fab, body[data-route^="kartlar-yeni"] .pen-fab,
-body[data-route^="kartlar-calis"] .pen-bar, body[data-route^="kartlar-tara"] .pen-bar, body[data-route^="kartlar-yeni"] .pen-bar { bottom: calc(var(--tab-h) + 152px + env(safe-area-inset-bottom)); }
+body[data-route^="kartlar-calis"] .pen-bar, body[data-route^="kartlar-tara"] .pen-bar, body[data-route^="kartlar-yeni"] .pen-bar,
+body.qmode .pen-fab, body.qmode .pen-bar,
+body[data-route^="cikmis-sinav"] .pen-fab, body[data-route^="cikmis-sinav"] .pen-bar { bottom: calc(var(--tab-h) + 152px + env(safe-area-inset-bottom)); }
 .pen-tool { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 20px; border: 1px solid var(--line, #0003); background: var(--bg, #fff); color: var(--text, #111); font-size: .9rem; }
 .pen-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; vertical-align: middle; }
 .pen-tool.on { background: var(--accent, #6366f1); color: #fff; border-color: transparent; }

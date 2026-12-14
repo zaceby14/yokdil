@@ -10,6 +10,7 @@ import { blank } from '../memory.js';
 import { speak, canSpeak } from '../speak.js';
 import { nextTaskBtn } from '../tasks.js';
 import { freeBtn } from './freeprac.js';
+import { loadStars, starRow } from '../stars.js';
 
 export const GROUP = 5, REDO_GAP = 2, REDO_MAX = 3;
 
@@ -43,6 +44,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
   const qs = ek ? await extraQueue() : await newQueue();
   const pool = (await words()).filter(w => w.tr && w.word && !/\s/.test(w.word));
   const idx = await wordIndex();
+  await loadStars().catch(() => {});
   const all = [];
   for (const it of qs) {
     const card = it.card || cardFromWord(it.word);
@@ -90,6 +92,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
       const more = [...x.sents.slice(1, 3).map(s => h('div.small', { lang: 'en' }, '• ' + s.en)), x.en?.family?.length ? h('div.small', 'Ailesi: ' + x.en.family.slice(0, 4).map(f => f.w + (f.tr ? ' (' + f.tr + ')' : '')).join(' · ')) : null].filter(Boolean);
       const cardEl = h('div.card.nf-card',
         h('div.nf-word', { lang: 'en' }, c.word, canSpeak() ? h('button.icon-x.small.nf-say', { type: 'button', 'aria-label': 'dinle', onclick: () => speak(c.word) }, '🔊') : null),
+        starRow(c.word),
         h('div.nf-tr', c.tr || '?'),
         syn ? h('div.small.muted', '≈ ' + syn) : null,
         s0 ? h('div.nf-sent', { lang: 'en', html: markHtml(s0.en, c.word) }) : null,
@@ -121,7 +124,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
         options.forEach((o, k) => opts.append(h('button.opt', { type: 'button', onclick: () => done(k) }, h('span', o))));
         opts.append(h('button.btn.small.nf-dunno', { type: 'button', onclick: () => done(-1) }, 'Bilmiyorum'));
         frame('Tanış', sub + ' · önce tahmin',
-          h('div', h('div.card.nf-word', { lang: 'en' }, c.word, s0 ? h('div.nf-sent.small', { lang: 'en', html: markHtml(s0.en, c.word) }) : null), h('p.small', 'Önce tahmin et: bu kelime ne demek?'), opts));
+          h('div', h('div.card.nf-word', { lang: 'en' }, c.word, starRow(c.word), s0 ? h('div.nf-sent.small', { lang: 'en', html: markHtml(s0.en, c.word) }) : null), h('p.small', 'Önce tahmin et: bu kelime ne demek?'), opts));
       } else showCard(null);
     }
   };
@@ -144,7 +147,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
         h('button.btn.primary.nf-yes', { type: 'button', onclick: () => step() }, 'Bildim'));
       const showBtn = h('button.btn.primary.wide.big-btn.nf-show', { type: 'button', onclick: () => flip(root.querySelector('.nf-card'), () => { back.classList.remove('hidden'); btns.classList.remove('hidden'); showBtn.remove(); }) }, 'Göster');
       frame('Hatırla', `grup ${gi + 1}/${groups.length} · ${q.length + 1} kaldı`,
-        h('div.card.nf-card', h('div.nf-word', { lang: 'en' }, x.card.word), s ? h('div.nf-sent', { lang: 'en', html: markHtml(s.en, x.card.word) }) : null, h('p.small.muted', 'Anlamı neydi? Önce aklından söyle.'), back),
+        h('div.card.nf-card', h('div.nf-word', { lang: 'en' }, x.card.word), starRow(x.card.word), s ? h('div.nf-sent', { lang: 'en', html: markHtml(s.en, x.card.word) }) : null, h('p.small.muted', 'Anlamı neydi? Önce aklından söyle.'), back),
         h('div.actbar', showBtn, btns));
     };
     step();
@@ -166,7 +169,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
         h('button.btn.primary.nf-yes', { type: 'button', onclick: () => step() }, 'Bildim'));
       const showBtn = h('button.btn.primary.wide.big-btn.nf-show', { type: 'button', onclick: () => flip(root.querySelector('.nf-card'), () => { back.classList.remove('hidden'); btns.classList.remove('hidden'); showBtn.remove(); }) }, 'Göster');
       frame('Pekiştir', `${q.length + 1} kaldı · son bir kez`,
-        h('div.card.nf-card', h('div.nf-word', { lang: 'en' }, x.card.word), s ? h('div.nf-sent', { lang: 'en', html: markHtml(s.en, x.card.word) }) : null, back),
+        h('div.card.nf-card', h('div.nf-word', { lang: 'en' }, x.card.word), starRow(x.card.word), s ? h('div.nf-sent', { lang: 'en', html: markHtml(s.en, x.card.word) }) : null, back),
         h('div.actbar', showBtn, btns));
     };
     step();

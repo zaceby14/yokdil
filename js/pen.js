@@ -2,7 +2,7 @@
 // Çizim, sen "Temizle" ya da başka bir bölüme (Bugün vb.) geçene kadar durur; soru cevaplamak silmez.
 import { h } from './util.js';
 
-const PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
+const PEN = '<svg viewBox="0 0 24 24"><path d="M4 15l7-7 3 3-7 7H4z"/><path d="M13 6l3 3"/><path d="M4 21h16"/></svg>';
 const SHOW = /^#\/(okuma|sorular|cumle|paragraf|cikmis|deneme|kartlar|dersler|gramer|alistirma)/;
 
 export function initPen() {
