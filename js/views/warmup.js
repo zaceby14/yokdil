@@ -113,15 +113,31 @@ export async function miniCard(k) {
 }
 
 // Yan panel (mobilde tam ekran): kural kartı + dersin tamamı + 5 soru
-export async function openRule(k) {
+// hl: yanlıştan açıldıysa ilgili kuralı sarı vurgula
+export async function openRule(k, { hl = false } = {}) {
   const d = await cardData(k);
   const l = d?.lesson || await lessonOf(k);
   if (!d && !l) { toast('Bu konu için kural kartı yok'); return; }
   if (d) markSeen(k);
+  const rc = d ? ruleCardEl(d, { full: true }) : null;
+  if (rc && hl) { rc.classList.add('wc-hl'); rc.prepend(h('div.wc-hl-tag', 'En çok yanlış yaptığın kural')); }
   showSide(d?.name || l.title, [
-    d ? ruleCardEl(d, { full: true }) : null,
+    rc,
     l ? [h('h3.wc-full', 'Dersin tamamı'), ...lessonBlocks(l)] : null,
     h('a.btn.primary.wide.side-practice', { href: '#/gramer/pratik/' + encodeURIComponent(k) }, '5 soru çöz'),
     h('button.btn.wide', { type: 'button', onclick: closeSide }, 'Kapat')
   ]);
+  if (rc && hl) setTimeout(() => rc.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+}
+
+// Oturumda aynı konudan 3. yanlış → seçim paneli (otomatik yönlendirmez; kullanıcı seçer)
+export function choicePanel(k) {
+  const el = h('div.choice-panel', { role: 'note' },
+    h('div.cp-head', h('span.tag.warn.small', 'Dikkat'), h('b.grow', 'Bu konuda yine yanlış'),
+      h('button.icon-x.small', { type: 'button', 'aria-label': 'kapat', onclick: () => el.remove() }, '×')),
+    h('div.small.muted.cp-sub', topicName(k) + ' · ne yapmak istersin?'),
+    h('button.cp-opt', { type: 'button', onclick: () => { el.remove(); openRule(k, { hl: true }); } }, h('b', 'Dersi aç'), h('span.s', 'ilgili kural sarı gelir')),
+    h('a.cp-opt', { href: '#/gramer/pratik/' + encodeURIComponent(k), onclick: () => el.remove() }, h('b', 'Bu konudan 5 soru'), h('span.s', 'pekiştirme')),
+    h('button.cp-opt.ghost', { type: 'button', onclick: () => el.remove() }, h('b', 'Şimdilik geç'), h('span.s', 'soruya devam')));
+  return el;
 }

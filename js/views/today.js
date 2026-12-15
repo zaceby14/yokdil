@@ -172,7 +172,7 @@ export default async function render(root) {
       daySummary(rr, today),
       rTasks.length ? h('ul.tasks.extra.rule-tasks', rTasks.map(t => h('li', { 'data-rule': t.topic },
         h('span.check.ghost', { 'aria-hidden': 'true' }, '!'),
-        h('a.task', { href: '#/gramer/pratik/' + encodeURIComponent(t.topic) + '/kural' }, h('b', 'En çok puan getirecek: ' + topicName(t.topic)), h('span.small.muted', `son ${t.n} cevapta %${Math.round(t.value * 100)} · kural kartı + 5 soru`)),
+        h('a.task', { href: '#/gramer/pratik/' + encodeURIComponent(t.topic) + '/kural' }, h('b', 'Günün konusu: ' + topicName(t.topic)), h('span.small.muted', `en zayıf konun · son ${t.n} cevapta %${Math.round(t.value * 100)} · ders + 5 soru`)),
         h('span.small.muted.tmin', '~5 dk'), h('span.chev', '›')))) : null,
       mainT.length && mainT.every(t => t.done) && !rr.busy ? h('div.card.done-day', h('b', 'Bugün bitti ✓'), h('p.small', 'Yatmadan 1 dk: bugünkü yeni kelimelere bir göz at, sonra telefonu bırak. Uyku tekrar yapar.'), freeBtn()) : null,
       moreBox([

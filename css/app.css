@@ -804,6 +804,19 @@ button.stars:active { background: var(--surface2); }
 .mr-head { display: flex; align-items: center; gap: 6px; }
 .minirule .mr-open { padding: 2px 0; min-height: 32px; }
 .best1 { border-color: var(--accent); border-width: 2px; }
+/* 3. yanlışta seçim paneli */
+.choice-panel { background: var(--card, #1a1d26); border: 1.5px solid var(--warn, #e0a53a); border-radius: 12px; padding: 12px; margin: 8px 0; }
+.cp-head { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.cp-head .grow { flex: 1; }
+.cp-sub { margin-bottom: 8px; }
+.cp-opt { display: block; width: 100%; text-align: left; background: var(--card2, #222633); border: 0; border-radius: 10px; padding: 10px 12px; margin-top: 7px; color: inherit; font: inherit; cursor: pointer; }
+.cp-opt b { display: block; font-size: .95rem; }
+.cp-opt .s { display: block; font-size: .78rem; color: var(--muted, #9aa0ad); margin-top: 1px; }
+.cp-opt.ghost { opacity: .85; }
+.tag.warn { background: color-mix(in srgb, var(--warn, #e0a53a) 22%, transparent); color: var(--warn, #e0a53a); }
+/* Yanlıştan açılan derste ilgili kuralın sarı vurgusu */
+.wc-hl { outline: 2px solid var(--warn, #e0a53a); outline-offset: 2px; border-radius: 12px; background: color-mix(in srgb, var(--warn, #e0a53a) 10%, transparent); }
+.wc-hl-tag { font-size: .72rem; font-weight: 700; color: var(--warn, #e0a53a); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; }
 .best1-row { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 1.1rem; }
 .best1 .btn { margin-bottom: 0; }
 .arows { list-style: none; padding: 0; margin: 0; }

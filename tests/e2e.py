@@ -1367,7 +1367,7 @@ with sync_playwright() as p:
       for (let i = 0; i < 10; i++) m.put('grammarLog', { id: 'pw' + i, q: 'g000' + i, correct: i < 3, kind: 'gramer', topic: 'baglac-zitlik', at: now - i * 1000, day });
       for (let i = 0; i < 10; i++) m.put('grammarLog', { id: 'pq' + i, q: 'gq' + i, correct: false, kind: 'gramer', topic: 'quantifier', at: now - i * 1000, day }); })""")
     page.wait_for_timeout(300); page.reload(); page.wait_for_timeout(700)
-    check(page.locator('.rule-tasks li[data-rule="baglac-zitlik"]').count() == 1 and 'En çok puan getirecek' in page.inner_text('.rule-tasks'), 'Bugün: tek öncelik görevi (quantifier değil, zıtlık)')
+    check(page.locator('.rule-tasks li[data-rule="baglac-zitlik"]').count() == 1 and 'Günün konusu' in page.inner_text('.rule-tasks'), 'Bugün: tek öncelik görevi (quantifier değil, zıtlık)')
     shot('v18-bugun-oncelik', True)
     page.click('.rule-tasks a.task'); page.wait_for_timeout(700)
     check('#/gramer/pratik/baglac-zitlik/kural' in page.url and page.locator('.wcard, .rulecard').count() >= 1, 'öncelik görevi → kural kartı + 5 soru')

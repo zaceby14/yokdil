@@ -78,7 +78,7 @@ export function runQuiz(root, items, opts = {}) {
     const picks = { ...(st?.picks || {}) };
     const hints = { ...(st?.hints || {}) };
     // Oturum içi kural hatırlatması (opts.coach): aynı konudan 2. yanlış → sonraki sorunun üstünde tek seferlik kart
-    const wrongN = {}, coached = new Set();
+    const wrongN = {}, coached = new Set(), paneled = new Set();
     const secs = [];
     const persist = () => {
       if (!sid) return;
@@ -159,7 +159,9 @@ export function runQuiz(root, items, opts = {}) {
         // Tek kural kutusu: kişisel kural varsa "Kalıp" gizlenir
         if (!ok) ruleFor(it.info?.topic, [it.options[it.answer], it.options[k]].map(String)).then(r => { if (!r || !exp.isConnected) return; tipEl?.remove(); exp.insertBefore(ruleBox(r), exp.querySelector('.ex-more')); });
         // 2. yanlış aynı konudan: kural kartı burada, geri bildirimde (sonraki soruya değil)
-        if (!ok && !replay && opts.coach) { const ck = keyOf(it.info); if (ck) { wrongN[ck] = (wrongN[ck] || 0) + 1; if (wrongN[ck] >= 2 && !coached.has(ck)) { coached.add(ck); import('./views/warmup.js').then(m => m.miniCard(ck)).then(el => { if (el && exp.isConnected) exp.insertBefore(el, exp.querySelector('.ex-more')); }).catch(() => {}); } } }
+        if (!ok && !replay && opts.coach) { const ck = keyOf(it.info); if (ck) { wrongN[ck] = (wrongN[ck] || 0) + 1;
+          if (wrongN[ck] >= 3 && !paneled.has(ck)) { paneled.add(ck); import('./views/warmup.js').then(m => m.choicePanel(ck)).then(el => { if (el && exp.isConnected) exp.insertBefore(el, exp.querySelector('.ex-more')); }).catch(() => {}); }
+          else if (wrongN[ck] >= 2 && !coached.has(ck)) { coached.add(ck); import('./views/warmup.js').then(m => m.miniCard(ck)).then(el => { if (el && exp.isConnected) exp.insertBefore(el, exp.querySelector('.ex-more')); }).catch(() => {}); } } }
         // Eleme: kaç yanlış şıkkı doğru eledin
         const struck = opts_.filter(b => b.classList.contains('struck'));
         if (struck.length) { const goodX = struck.filter(b => b !== opts_[it.answer]).length; exp.insertBefore(h('div.small.elim-note' + (struck.includes(opts_[it.answer]) ? '.bad-t' : '.good-t'), struck.includes(opts_[it.answer]) ? `Dikkat: doğru şıkkı elemiştin.` : `${goodX} yanlış şıkkı doğru eledin ✓`), exp.querySelector('.exrow2')); }
