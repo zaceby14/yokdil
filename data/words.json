@@ -19921,7 +19921,7 @@
   "id": "w1088",
   "word": "coherent",
   "pos": "adj",
-  "tr": "tutarlı, mantıklı",
+  "tr": "tutarlı; (fiz.) eşevreli, uyumlu (ışık/dalga)",
   "syn": [
    "consistent",
    "logical",
@@ -27520,7 +27520,7 @@
   "id": "w1511",
   "word": "abduction",
   "pos": "n",
-  "tr": "(zorla) kaçırma",
+  "tr": "(anatomi) uzaklaştırma, abdüksiyon; (zorla) kaçırma",
   "syn": [
    "kidnapping",
    "seizure",
@@ -27538,7 +27538,7 @@
   "id": "w1512",
   "word": "abductor",
   "pos": "n",
-  "tr": "kaçıran kişi",
+  "tr": "(anatomi) uzaklaştırıcı kas, abdüktör; kaçıran kişi",
   "syn": [
    "kidnapper",
    "captor"
@@ -31385,7 +31385,7 @@
   "id": "w1727",
   "word": "avidity",
   "pos": "n",
-  "tr": "heves, hırs",
+  "tr": "heves, hırs; (immünoloji) avidite, bağlanma gücü",
   "syn": [
    "eagerness",
    "keenness",
@@ -32792,7 +32792,7 @@
   "id": "w1805",
   "word": "by all means",
   "pos": "phr",
-  "tr": "elbette, tabii; ne pahasına olursa olsun",
+  "tr": "elbette, tabii ki (buyurun)",
   "syn": [
    "certainly",
    "of course",
@@ -54904,7 +54904,7 @@
   "id": "w3037",
   "word": "starter",
   "pos": "n",
-  "tr": "başlangıç; marş motoru",
+  "tr": "başlangıç; marş motoru; (biyo.) starter kültürü, maya",
   "syn": [
    "beginning",
    "starter motor",
