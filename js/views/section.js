@@ -4,7 +4,7 @@ import { grammar } from '../data.js';
 import { weakTopics } from '../plan.js';
 import { TYPE_FREQ } from '../examfreq.js';
 import { SECTIONS, sectionOfTopic } from '../sections.js';
-import { soruTabs, soruTop } from './hub.js';
+import { soruTabs } from './hub.js';
 import { typeRows } from './drills.js';
 import { topicRows, topicStats } from './grammar.js';
 
@@ -21,7 +21,6 @@ export function sectionView(sec) {
       soruTabs(sec),
       h('h2', S.label),
       h('p.small.muted.screen-why', sec === 'cumle' ? `Cümle tamamlama ve çeviri: sınavda ${qCount(sec)} soru.` : `Okuma, paragraf tamamlama, ilgisiz cümle: sınavda ${qCount(sec)} soru.`),
-      soruTop(),
       h('h3', 'Soru tipleri'),
       await typeRows(S.types),
       topics.length ? [h('h3', 'Konu'), topicRows(topics, { cnt, acc, weak: await weakTopics() })] : null,

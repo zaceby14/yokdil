@@ -1,5 +1,6 @@
 // Uygulama kabuğu: tema, tohum veri, router
 import * as store from './store.js';
+import questions from './views/questions.js';
 import * as sync from './sync.js';
 import { loadAll, seedUser, usedSample, wordIndex } from './data.js';
 import { MIGRATIONS, dedupeCards } from './migrations.js';
@@ -29,7 +30,7 @@ import { dailyFetch } from './private.js';
 import { finalMode } from './plan.js';
 
 // Sorular sekmesi sınav bölümlerine göre: gramer (= Kelime & Gramer) · cumle · paragraf · cikmis · deneme. alistirma/<tip> = tip oturumu.
-const routes = { bugun: today, okuma: reading, kartlar: cards, gramer: grammar, cumle: sectionView('cumle'), paragraf: sectionView('paragraf'), alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes, ek };
+const routes = { sorular: questions, bugun: today, okuma: reading, kartlar: cards, gramer: grammar, cumle: sectionView('cumle'), paragraf: sectionView('paragraf'), alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes, ek };
 const TAB = { gramer: 'sorular', cumle: 'sorular', paragraf: 'sorular', alistirma: 'sorular', cikmis: 'sorular', deneme: 'sorular', ek: 'bugun' };
 
 const view = document.getElementById('view');
@@ -59,11 +60,11 @@ async function seed() {
 }
 
 // Üst çubuk başlığı: ekranın adı (Bugün'de tarih — "Bugün" görev listesinin başlığında)
-const TITLE = { okuma: 'Okuma', kartlar: 'Kartlar', gramer: 'Sorular', cumle: 'Sorular', paragraf: 'Sorular', alistirma: 'Sorular', cikmis: 'Sorular', deneme: 'Sorular', ek: 'Ek çalış', dersler: 'Dersler', eksikler: 'Eksikler', ayarlar: 'Ayarlar', notlar: 'Notlar' };
+const TITLE = { sorular: 'Sorular', okuma: 'Okuma', kartlar: 'Kartlar', gramer: 'Gramer', cumle: 'Cümle', paragraf: 'Paragraf', alistirma: 'Sorular', cikmis: 'Çıkmış', deneme: 'Deneme', ek: 'Ek çalış', dersler: 'Dersler', eksikler: 'Eksikler', ayarlar: 'Ayarlar', notlar: 'Notlar' };
 function setTitle(name) {
   const t = document.getElementById('topTitle');
   if (!t) return;
-  const txt = TITLE[name] || new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const txt = TITLE[name] || 'Bugün';
   t.textContent = txt; document.title = (TITLE[name] || 'Bugün') + ' · YÖKDİL Fen';
 }
 

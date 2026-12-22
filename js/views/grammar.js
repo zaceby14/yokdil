@@ -15,8 +15,9 @@ import { SEC_Q, SPEED_WEEK } from '../strategy.js';
 import { gItem, dItem, pItem, xItem, resolve } from '../qbank.js';
 import { getPack } from '../pack.js';
 import { gDue, gGrade, gFace } from '../gnotes.js';
-import { soruTabs, soruTop, lessonLink, emptyData } from './hub.js';
+import { soruTabs, lessonLink, emptyData } from './hub.js';
 import { qTag, ekMix, isVocabTopic, sectionOfTopic, SECTIONS } from '../sections.js';
+import { menu, fold } from '../ui.js';
 import { typeRows, bank as typeBank } from './drills.js';
 
 export default async function render(root, [mode, arg, arg2]) {
@@ -29,7 +30,7 @@ export default async function render(root, [mode, arg, arg2]) {
   return home(root);
 }
 
-const back = (href = '#/gramer', l = 'Sorular') => h('a.btn.small', { href }, '‹ ' + l);
+const back = (href = '#/sorular', l = 'Sorular') => h('a.btn.small', { href }, '‹ ' + l);
 
 // Günlük set: haftanın konusu + sınav ağırlığı + seviye ilerlemesi (L1 → L2 → L3, konu bazında). Hatalar ayrı görevde.
 export async function dailySet() {
@@ -374,10 +375,8 @@ export function topicStats(qs) {
 
 // Kelime & Gramer: cümlede boşluk + cloze, kelime konuları, gramer konuları, kural notları
 async function home(root) {
-  const w = await week();
   const qs = await grammar();
   const weak = await weakTopics();
-  const hs = mistakeToday();
   const { acc, cnt } = topicStats(qs);
   const all = [...new Set([...Object.keys(TOPICS), ...Object.keys(cnt)])].filter(t => cnt[t] && sectionOfTopic(t) === 'kg');
   const st = { cnt, acc, weak };
@@ -386,16 +385,11 @@ async function home(root) {
     h('h2', 'Kelime & Gramer'),
     h('p.small.muted.screen-why', 'Sınavın ilk bölümü: cümlede boşluk ve cloze.'),
     qs.length ? null : emptyData(),
-    soruTop(),
-    (w.grammar || []).length ? h('div.chips', h('span.muted.small', `Hafta ${w.n}: `), (w.grammar || []).map(t => h('span.chip.ok', topicName(t)))) : null,
-    hs.total ? h('a.btn.wide.hata-btn', { href: '#/gramer/hata' }, `Hata tekrarı · bugün ${hs.done}/${hs.total}`) : h('p.small.muted', 'Bugün hata tekrarı yok.'),
     h('h3', 'Soru tipleri'),
     await typeRows(['bosluk', 'cloze']),
-    h('h3', 'Kelime'),
-    topicRows(all.filter(isVocabTopic), st),
-    h('h3', 'Gramer konuları'),
-    h('p.small.muted', '~13,8/sınav = gerçek YÖKDİL Fen\'de ortalama soru sayısı (80 sorudan). ↳ = o konunun alt başlığı.'),
-    topicRows(all.filter(t => !isVocabTopic(t)), st),
+    menu(
+      fold('Gramer konuları', 'bağlaç, zaman, edat…', [h('p.small.muted', 'Sınavda en çok çıkan üstte.'), topicRows(all.filter(t => !isVocabTopic(t)), st)], { cls: '.topics-g' }),
+      fold('Kelime konuları', 'kelime, ek, phrasal verb', topicRows(all.filter(isVocabTopic), st), { cls: '.topics-v' })),
     notes()
   );
 }

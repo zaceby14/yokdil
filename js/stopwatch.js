@@ -41,7 +41,7 @@ export function initStopwatch() {
   if (!anchor || document.getElementById('swTop')) return;
   const lbl = h('span.sw-time');
   const btn = h('button.icon-btn.sw-top', { id: 'swTop', type: 'button', 'aria-label': 'Kronometre ve 25 dk odak', title: 'Kronometre + 25 dk odak', 'aria-expanded': 'false' },
-    h('span', { html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5M18.5 6.5l1.5-1.5"/></svg>' }), lbl);
+    h('span', { html: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5M12 2.5V5M18.5 6.5l1.5-1.5"/></svg>' }), h('span.btn-label', 'Odak'), lbl);
   anchor.before(btn);
 
   const big = h('div.sw-big', '00:00');

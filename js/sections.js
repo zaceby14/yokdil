@@ -78,4 +78,4 @@ export function ekMix(bank, { exclude = new Set(), seen = new Map(), rnd = Math.
 }
 
 // Eski bağlantılar: #/alistirma (eski tek menü) ve #/sorular → Kelime & Gramer. #/alistirma/<tip> oturumu aynen çalışır.
-export const aliasHash = hs => /^#\/?(alistirma|sorular)\/?$/.test(hs || '') ? '#/gramer' : null;
+export const aliasHash = hs => /^#\/?(alistirma)\/?$/.test(hs || '') ? '#/sorular' : null;

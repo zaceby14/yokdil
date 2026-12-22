@@ -11,6 +11,7 @@ import { cardFromWord } from '../srs.js';
 import { setCtx } from '../ctx.js';
 import { saveNote, quickNotes } from '../notes.js';
 import { emptyData } from './hub.js';
+import { goBtn, menu, row, fold } from '../ui.js';
 import { getPack, reading as getReading } from '../pack.js';
 import { rItem } from '../qbank.js';
 import { suggestLevel, readRecs, pickReading, readingDone, isOther } from '../readpick.js';
@@ -55,21 +56,21 @@ async function list(root) {
   const recs = readRecs();
   const last = [...recs].sort((a, b) => (b.at || 0) - (a.at || 0))[0];
   const { next, sg } = pickReading({ ps, rs, done, recs, lastGizli: !!last?.gizli });
+  const pli = p => h('li' + (done.has(p.id) ? '.done' : ''), h('a', { href: '#/okuma/p/' + p.id },
+    h('b', (done.has(p.id) ? '✓ ' : '') + p.title), h('span.small.muted', `${topicName(p.topic) || ''} · ${p.words || '?'} kelime`)));
+  const lv = [[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']].map(([n, t]) => { const xs = ps.filter(p => (+p.level || 1) === n), d = xs.filter(p => done.has(p.id)).length;
+    return xs.length ? fold(t, `${xs.length} parça${d ? ` · ${d} okundu` : ''}`, h('ul.list', [...xs].sort((a, b) => done.has(a.id) - done.has(b.id)).map(pli)), { ic: String(n), cls: '.lv' }) : null; });
   root.append(
-    h('div.row.between', h('h2', 'Okuma'), h('a.btn.primary', { href: '#/okuma/yeni' }, '+ Metin yapıştır')),
-    h('p.small.muted.screen-why', 'Fen metni oku; bilmediğin kelimeye dokun, karta ekle.'),
-    next ? h('a.card.link.suggest', { href: next.href },
-      h('div.small.muted', 'Sana önerilen · seviye ' + (next.level || '-') + (next.gizli ? ' · kaynağım' : '')), h('b', next.title),
-      sg.acc != null ? h('div.small.muted', `Son okumalar: ${sg.wpm} kelime/dk · doğruluk %${Math.round(sg.acc * 100)}`) : null) : null,
-    h('a.card.link.guess-link', { href: '#/kartlar/tahmin' }, h('b', 'Bağlamdan tahmin'), h('span.small.muted', ' bilmediğin kelimeyi cümleden çıkar')),
-    mine.length ? h('h3', 'Metinlerim') : null,
-    h('ul.list', mine.map(t => h('li', h('a', { href: '#/okuma/t/' + t.id },
-      h('b', t.title || 'Başlıksız'), h('span.small.muted', `${t.source || ''}${t.page ? ' · s. ' + t.page : ''}`))))),
-    rs.length ? privList(rs, done) : null,
-    h('h3', 'Hazır parçalar'),
-    ps.length ? h('ul.list', ps.filter(p => p.id !== next?.id).map(p => h('li' + (done.has(p.id) ? '.done' : ''), h('a', { href: '#/okuma/p/' + p.id },
-      h('b', (done.has(p.id) ? '✓ ' : '') + p.title),
-      h('span.small.muted', `${topicName(p.topic) || ''} · seviye ${p.level || '-'} · ${p.words || '?'} kelime`))))) : emptyData('Okuma parçaları')
+    next ? goBtn(next.href, next.title, ['sana uygun', next.level ? 'seviye ' + next.level : '', sg.acc != null ? `son okumalar %${Math.round(sg.acc * 100)} doğru` : ''].filter(Boolean).join(' · '), '.suggest') : null,
+    h('p.small.muted.screen-why', 'Bilmediğin kelimeye dokun: anlamı açılır, karta eklenir.'),
+    h('h3', 'Başka parça seç'),
+    ps.length ? menu(lv) : emptyData('Okuma parçaları'),
+    menu(
+      rs.length ? fold('Kaynaklarım', `${rs.length} parça · yalnız bu cihazda`, privList(rs, done), { cls: '.priv-fold' }) : null,
+      mine.length ? fold('Metinlerim', `${mine.length} metin`, h('ul.list', mine.map(t => h('li', h('a', { href: '#/okuma/t/' + t.id },
+        h('b', t.title || 'Başlıksız'), h('span.small.muted', `${t.source || ''}${t.page ? ' · s. ' + t.page : ''}`))))), { cls: '.mine-fold' }) : null,
+      row('#/okuma/yeni', 'Kendi metnini ekle', 'yapıştır ve oku'),
+      row('#/kartlar/tahmin', 'Bağlamdan tahmin', 'kelimeyi cümleden çıkar', { cls: '.guess-link' }))
   );
 }
 
@@ -85,9 +86,7 @@ function privList(rs, done) {
   for (const r of rs.filter(x => !isOther(x))) { const k = r.source || 'Diğer kaynak'; (groups.get(k) || groups.set(k, []).get(k)).push(r); }
   const other = rs.filter(isOther);
   return h('section.priv-read',
-    h('h3', 'Kaynaklarım'),
-    h('p.small.muted', 'Gizli paketten; yalnız bu cihazda.'),
-    [...groups].map(([src, list]) => h('details.privgroup', { open: groups.size <= 3 }, h('summary', h('b', src), h('span.small.muted', ` · ${list.length}`)), h('ul.list', list.map(item)))),
+    [...groups].map(([src, list]) => h('details.privgroup', { open: groups.size <= 1 }, h('summary', h('b', src), h('span.small.muted', ` · ${list.length}`)), h('ul.list', list.map(item)))),
     other.length ? h('details.privgroup.other', h('summary', h('b', 'Diğer (genel)'), h('span.small.muted', ` · ${other.length} · fen dışı`)), h('ul.list', other.map(item))) : null);
 }
 

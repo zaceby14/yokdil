@@ -3,7 +3,8 @@
 import { h } from './util.js';
 
 const PEN = '<svg viewBox="0 0 24 24"><path d="M4 15l7-7 3 3-7 7H4z"/><path d="M13 6l3 3"/><path d="M4 21h16"/></svg>';
-const SHOW = /^#\/(okuma|sorular|cumle|paragraf|cikmis|deneme|kartlar|dersler|gramer|alistirma)/;
+// Yalnız soru çözerken (body.qmode) ve metin okurken görünür (css); listelerde ve kartlarda yok
+const SHOW = /^#\/(okuma\/(p|g|t)\/|cikmis\/|deneme\/|gramer\/|alistirma\/)/;
 
 export function initPen() {
   if (document.getElementById('penFab')) return;

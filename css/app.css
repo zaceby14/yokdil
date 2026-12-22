@@ -852,8 +852,6 @@ details.more[open] > summary { background: var(--surface2); }
 .hero-pct .hero-r { font-size: .9rem; }
 .qwrong summary .qw-stem { display: block; color: var(--text); opacity: .85; margin: 2px 0; }
 .kisa-confirm p { margin: 4px 0 10px; }
-details.optional-tasks { margin: 0 0 12px; }
-details.optional-tasks > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px; }
 .mockday-note { margin: -4px 0 6px; }
 .goalbar.two i { position: absolute; left: 0; top: 0; }
 .goalbar.two i.studied { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -1022,9 +1020,6 @@ b.diffw { background: var(--hl); border-radius: 3px; padding: 0 1px; }
 .ex-reasons .reason-list li.mine { background: var(--bad-soft); border-radius: 6px; padding: 3px 6px; margin-left: -6px; margin-right: -6px; }
 .ex-reasons .reason-list li.mine .rl { color: var(--bad, #c0392b); }
 .start-btn { margin: 6px 0 10px; }
-.today-more { margin: 10px 0; }
-.today-more > summary { padding: 10px 4px; cursor: pointer; }
-.today-more > .card, .today-more > ul { margin-top: 8px; }
 .done-day { border-left: 4px solid var(--good, #16a34a); }
 .free-wait { margin: 6px 0; }
 .evid { background: var(--hl); border-radius: 6px; transition: background-color var(--t-slow) ease; }
@@ -1069,17 +1064,11 @@ b.diffw { background: var(--hl); border-radius: 3px; padding: 0 1px; }
 .today-bar { margin: 0 0 var(--s2); align-items: center; }
 .today-bar h2 { margin: 0; font-size: var(--fs-md); }
 .today-bar h2 .small { font-weight: 500; }
-.busy-btn { min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600; }
-.busy-btn:not(.primary) { background: transparent !important; border: 1px solid var(--line-strong); color: var(--muted); }
 .tasks .tmin { color: var(--muted); font-size: var(--fs-xs); }
 .tasks .task-go, .tasks .chev { min-width: 32px; justify-content: center; text-align: center; opacity: .7; }
 .tasks .task-note { color: var(--accent-ink); }
 .daysum { text-align: center; margin: var(--s2) 0 var(--s4); }
 .rule-tasks { border-color: color-mix(in srgb, var(--mid-solid) 35%, var(--line)); }
-details.optional-tasks > summary, .today-more > summary { list-style: none; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 4px; cursor: pointer; color: var(--text); }
-details.optional-tasks > summary::-webkit-details-marker, .today-more > summary::-webkit-details-marker { display: none; }
-details.optional-tasks > summary::after, .today-more > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--t) var(--ease); margin-right: 8px; }
-details.optional-tasks[open] > summary::after, .today-more[open] > summary::after { transform: rotate(-135deg); }
 /* Katlanır gruplar (Kural notlarım, Alıştırmalar): sakin, tek başlık satırı */
 .more-group { border-top: 1px solid var(--line); margin: var(--s4) 0 0; padding-top: var(--s1); }
 .more-group > summary { list-style: none; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 4px; cursor: pointer; color: var(--text); font-weight: 650; }
@@ -1087,8 +1076,6 @@ details.optional-tasks[open] > summary::after, .today-more[open] > summary::afte
 .more-group > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--t) var(--ease); margin-right: 8px; }
 .more-group[open] > summary::after { transform: rotate(-135deg); }
 .more-group > .row2, .more-group > .notes, .more-group > .card, .more-group > ul { margin-top: var(--s2); }
-.today-more { border-top: 1px solid var(--line); margin-top: var(--s4); padding-top: var(--s1); }
-.today-more > .card, .today-more > ul { margin-top: var(--s2); }
 .today-more .card.link b { display: block; }
 .done-day { border: 1px solid color-mix(in srgb, var(--good) 35%, var(--line)); background: color-mix(in srgb, var(--good-soft) 50%, var(--surface)); text-align: left; }
 .done-day > b { font-size: var(--fs-md); }
@@ -1420,3 +1407,46 @@ body[data-route^="cikmis-sinav"] .pen-fab, body[data-route^="cikmis-sinav"] .pen
 .pen-tool.on { background: var(--accent, #6366f1); color: #fff; border-color: transparent; }
 .pen-close { font-weight: 700; }
 @media (min-width: 1000px) { .pen-fab, .pen-bar { bottom: 76px; right: 16px; } }
+
+/* v78: ekran başına tek büyük düğme + kısa satır listesi */
+.brand { display: none; }
+.top-title { font-size: 1.25rem; font-weight: 750; }
+.top .btn-label { font-size: .8rem; font-weight: 600; }
+@media (max-width: 899px) {
+  .top .top-actions .icon-btn { min-width: 40px; padding: 0 7px; }
+  .top .top-actions .icon-btn:not(.settings-btn) svg, .settings-btn .btn-label { display: none !important; }
+  .top .top-actions .icon-btn:not(.settings-btn) .btn-label { display: inline !important; margin: 0; }
+  .sw-top.on .btn-label, .sw-top.paused .btn-label, .sw-top.focusing .btn-label { display: none !important; }
+}
+.gobtn { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 18px; border-radius: 18px; background: var(--accent); color: var(--on-solid, #fff); text-decoration: none; margin: 10px 0; }
+.gobtn b { font-size: 1.12rem; } .gobtn .m-sub { color: inherit; opacity: .88; }
+.go-i svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.m-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m-txt b { font-weight: 650; } .m-sub { font-size: .85rem; color: var(--muted); font-weight: 400; }
+.menu { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; margin: 10px 0; }
+.menu:empty { display: none; }
+.mrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; color: var(--text); text-decoration: none; cursor: pointer; list-style: none; }
+.mrow::-webkit-details-marker { display: none; }
+.mrow::after { content: '›'; color: var(--muted); font-size: 1.3rem; line-height: 1; flex: 0 0 auto; }
+details.mfold > summary.mrow::after { transform: rotate(90deg); } details.mfold[open] > summary.mrow::after { transform: rotate(-90deg); }
+.menu > * + * { border-top: 1px solid var(--line); }
+.m-ic { flex: 0 0 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.mfold-b { padding: 4px 12px 12px; } .mfold-b > .menu { margin: 0; }
+.mfold { margin: 0; }
+.stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 12px 0; text-align: center; }
+.stat3 > * { display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; min-width: 0; }
+.stat3 > * + * { border-left: 1px solid var(--line); }
+.stat3 b, .stat3 .big { font-size: 1.45rem; font-weight: 750; line-height: 1.2; } .stat3 span { font-size: .8rem; color: var(--muted); }
+.page > h3 { margin: 18px 2px 6px; }
+.busy-btn.on { border-color: var(--accent); }
+/* Kalem: yalnız soru çözerken ve metin okurken */
+body:not(.qmode):not([data-route^="okuma-p-"]):not([data-route^="okuma-g-"]):not([data-route^="okuma-t-"]):not([data-route^="cikmis-sinav"]):not([data-route^="deneme-sinav"]) .pen-fab { display: none; }
+.hero.today-head.stat3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 12px 0; }
+.hero.today-head.stat3 > * { margin: 0; padding: 0; border-top: 0; border-bottom: 0; border-right: 0; min-height: 0; grid-column: auto; }
+.hero.today-head.stat3::before, .hero.today-head.stat3::after, .hero.today-head.stat3 > *::before, .hero.today-head.stat3 > *::after { content: none; }
+.start-btn.btn.primary { background: var(--accent); color: var(--on-solid); border-color: transparent; }
+.start-btn .start-sub { color: inherit; opacity: .88; } .start-btn .start-go { color: inherit; background: none; }
+.start-btn .rt { stroke: color-mix(in srgb, var(--on-solid) 28%, transparent); } .start-btn .rv { stroke: var(--on-solid); } .start-btn .start-n { color: inherit; }
+.top .note-top { color: var(--muted); }
+.mfold-b > .card.link { display: block; width: 100%; margin: 8px 0; text-align: left; font: inherit; }
+.sec-back { margin-bottom: 10px; }

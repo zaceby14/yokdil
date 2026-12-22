@@ -18,6 +18,7 @@ import { estimate } from '../estimate.js';
 import { freeBtn } from './freeprac.js';
 import { normKey } from '../warm.js';
 import { SECTIONS, sectionOfType } from '../sections.js';
+import { menu, row, fold } from '../ui.js';
 
 const rr0busy = () => !!dayRec().busy;
 
@@ -38,8 +39,6 @@ function daySummary(r, today) {
   const parts = dayParts(r, today);
   return parts.length ? h('p.small.muted.daysum', 'Bugün: ' + parts.join(' · ')) : null;
 }
-// Ek kartlar tek "Daha fazla" altında (yorgun akşamda seçim yükü az)
-const moreBox = xs => { const ys = xs.filter(Boolean); return ys.length ? h('details.today-more', h('summary', h('b', 'Daha fazla'), h('span.small.muted', ` (${ys.length})`)), ...ys) : null; };
 // Son 7 günde çalışılan gün sayısı (seri bir gün atlayınca sıfırlanır; bu sayı moral bozmaz)
 const wk7 = () => { const mk = new Set(store.all('mocks').map(m => m.date)); let n = 0; for (let j = 0; j < 7; j++) { const k = addDays(dayKey(), -j); if (activeDay(store.get('days', k), mk) || mk.has(k)) n++; } return n; };
 
@@ -86,8 +85,10 @@ export default async function render(root) {
     const tasks = await todayTasks();
     const rr = dayRec();
     const T = Object.fromEntries(tasks.map(t => [t.key, t]));
-    const totalMin = tasks.filter(t => !t.done && !t.optional).reduce((a, t) => a + (t.min || 0), 0);
     const mainT = tasks.filter(t => !t.optional), optT = tasks.filter(t => t.optional);
+    // İlk iş büyük düğmede; liste onu tekrar etmez
+    const firstT = mainT.find(t => !t.done), restT = mainT.filter(t => t !== firstT);
+    const restMin = restT.filter(t => !t.done).reduce((a, t) => a + (t.min || 0), 0);
     const st = streakInfo();
     // Yarım kalan deneme (çıkmış)
     const exOpen = store.all('progress').filter(p => p.id?.startsWith('exam:') && p.startedAt && !p.done && (p.kisa || Object.keys(p.answers || {}).length)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 1);
@@ -122,17 +123,13 @@ export default async function render(root) {
         h('a.task', { href: t.go }, h('b', t.label), h('span.small.muted', t.sub), t.note ? h('span.small.task-note', t.note) : null),
         t.min ? h('span.small.muted.tmin', '~' + t.min + ' dk') : null, done ? h('span.chev', '›') : focusBtn(k));
     };
+    const moreOpen = !!root.querySelector('.today-more')?.open;
     root.innerHTML = '';
     root.append(
-      h('div.hero.today-head',
-        h('div', h('div.big', left > 0 ? left : 0), h('div.small', 'gün kaldı')),
-        h('div.hero-r',
-          h('div', w.beforeStart ? `Başlangıç: ${fmtDate(w.prog.start)}` : `Hafta ${w.n}/${(w.prog.weeks || []).length || w.n} · ${w.phase}`),
-          w.goal ? h('div.small.muted', w.goal) : null,
-          h('div.streak', 'Son 7 gün: ', h('b', wk7()), '/7 gün çalıştın', h('span.small.muted', ` · seri ${st.n}`), st.jokerNow ? h('span.small.muted.joker', ' · joker kullanıldı (dün)') : null),
-          h('a.known-count', { href: '#/kartlar' }, 'Net bildiğin: ', h('b', cardStats().knowTotal || 0), ' kelime')),
-        goalLine()
-      ),
+      h('div.hero.today-head.stat3',
+        h('div', h('b.big', left > 0 ? left : 0), h('span', 'gün kaldı')),
+        h('div.streak', h('b', wk7() + '/7'), h('span', 'gün çalıştın')),
+        h('a.known-count', { href: '#/kartlar' }, h('b', cardStats().knowTotal || 0), h('span', 'net kelime'))),
       !getToken() ? h('a.banner', { href: '#/ayarlar' }, 'Çıkmış sorular + senkron için GitHub anahtarını gir → Ayarlar') : null,
       phaseNew ? h('div.banner.phase', `Yeni faz: ${w.phase} · günde ${w.newWords ?? '-'} yeni kelime`) : null,
       ap ? h('a.banner.apply.' + ap.kind, { href: 'https://ais.osym.gov.tr', target: '_blank', rel: 'noopener' }, h('b', apText), h('span.small', ' · ÖSYM AİS ↗')) : null,
@@ -157,44 +154,42 @@ export default async function render(root) {
       }),
       ...open.map(o => h('a.banner.resume', { href: o.route }, `Yarım kaldı: ${o.name || 'Oturum'} · ${Math.min((o.i || 0) + 1, o.total || 1)}/${o.total || '?'} → Devam`)),
       startCard(mainT),
-      h('div.row.between.today-bar',
-        h('h2', 'Bugün', totalMin ? h('span.small.muted', ` · ${totalMin} dk`) : null),
-        h('button.btn.small.busy-btn' + (rr.busy ? '.primary' : ''), { 'aria-pressed': String(!!rr.busy),
-          onclick: () => { updateDay({ busy: !rr.busy }); draw(); }
-        }, rr.busy ? 'Yoğun gün: açık' : 'Yoğun gün')
-      ),
+      restT.length ? h('div.today-bar', h('h3', firstT ? 'Sonra' : 'Bugün', restMin ? h('span.small.muted', ` · ${restT.filter(t => !t.done).length} iş, ${restMin} dk`) : null)) : null,
       rr.busy ? h('p.small.muted', 'Kart tekrarı + 3 soru. Seri bozulmaz.') : null,
       !rr.busy && dueInfo().comeback && !tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('div.banner.comeback', h('b', 'Hoş geldin!'), ` Birikmiş tekrarları günlere böldüm. Bugün yalnız kart + günün soruları yeter (~15 dk).`) : null,
       optT.length && tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('p.small.muted.mockday-note', 'Deneme günü: kart tekrarı + deneme yeter.') : null,
-      h('ul.tasks', mainT.map(taskLi)),
-      optT.length ? h('details.optional-tasks', h('summary', h('b', 'İsteğe bağlı'), h('span.small.muted', ` · ${optT.length} görev`)), h('ul.tasks', optT.map(taskLi))) : null,
-      h('a.card.link.ek-link', { href: '#/ek' }, h('b', 'Ek çalış ›'), h('span.small.muted', ' kart, kelime, soru, okuma · görevi etkilemez')),
-      daySummary(rr, today),
-      rTasks.length ? h('ul.tasks.extra.rule-tasks', rTasks.map(t => h('li', { 'data-rule': t.topic },
-        h('span.check.ghost', { 'aria-hidden': 'true' }, '!'),
-        h('a.task', { href: '#/gramer/pratik/' + encodeURIComponent(t.topic) + '/kural' }, h('b', 'Günün konusu: ' + topicName(t.topic)), h('span.small.muted', `en zayıf konun · son ${t.n} cevapta %${Math.round(t.value * 100)} · ders + 5 soru`)),
-        h('span.small.muted.tmin', '~5 dk'), h('span.chev', '›')))) : null,
+      restT.length ? h('ul.tasks', restT.map(taskLi)) : null,
       mainT.length && mainT.every(t => t.done) && !rr.busy ? h('div.card.done-day', h('b', 'Bugün bitti ✓'), h('p.small', 'Yatmadan 1 dk: bugünkü yeni kelimelere bir göz at, sonra telefonu bırak. Uyku tekrar yapar.'), freeBtn()) : null,
-      moreBox([
-      tour ? h('ul.tasks.extra', h('li' + (rr.tasks?.hafiza ? '.done' : ''),
-        h('button.check', { 'aria-label': 'tamamlandı', onclick: () => { tick('hafiza', !rr.tasks?.hafiza); draw(); } }, rr.tasks?.hafiza ? '✓' : ''),
-        h('a.task', { href: '#/kartlar/hafiza' }, h('b', 'Hafıza turu'), h('span.small.muted', `${tour} kelime · seçmeli`)),
-        h('span.small.muted', '3–5 dk'), h('span.chev', '›'))) : null,
-      running() ? null : h('button.card.link.focus-start', { onclick: () => { startFocus('', 'Serbest'); draw(); } },
-        h('b', `Odak oturumu · ${work} dk`), h('span.small.muted', ` çalış, ${brk} dk ayağa kalk`)),
-      !rr.busy && !fin.on ? h('a.card.link', { href: '#/kartlar/tara' }, h('b', 'Kelime tara'), h('span.small.muted', ' bildiğin kelimeleri hızla ele (50\'şer)')) : null,
-      fin.on && !rr.busy ? h('a.card.link', { href: '#/okuma' }, h('b', 'Okuma'), h('span.small.muted', ' isteğe bağlı · bir parça')) : null,
-      left <= 21 && left > 1 && !rr.busy ? h('div.card.rehearse', h('b', 'Bölüm provası'), h('span.small.muted', ' sınav süresiyle tek bölüm'),
-        h('div.row', h('a.btn.small', { href: '#/deneme/yeni/okuma' }, 'Okuma: 5 parça · 60 dk'), h('a.btn.small', { href: '#/deneme/yeni/ceviri' }, 'Çeviri: 12 soru · 15 dk'))) : null,
-      w.phase !== 'Temel' && !rr.busy ? h('a.card.link.week-types', { href: (SECTIONS[sectionOfType((w.drills || [])[0])] || SECTIONS.kg).href }, h('b', 'Bu haftanın soru tipleri'), h('span.small.muted', ' ' + ((w.drills || []).map(typeName).join(' · ') || 'karışık'))) : null,
-      w.mock && !T.deneme ? h('a.card.link.mock-plan', { href: mockHref(w.mock) },
-        h('b', w.mock.kind === 'tam' ? 'Bu hafta tam deneme (180 dk)' : `Bu hafta yarım deneme (${w.mock.n || 40} soru · ${HALF_MIN} dk)`),
-        h('span.small.muted', ' ' + [w.mock.day, w.mock.title].filter(Boolean).join(' · ')), mockNote(w.mock) ? h('div.small.task-note', mockNote(w.mock)) : null) : null,
-      w.kisa && KISA[w.kisa.size] && !T.kisa ? h('a.card.link.kisa-plan', { href: '#/deneme' },
-        h('b', w.kisa.title || `Bu hafta kısa deneme (${KISA[w.kisa.size].n} soru · ${KISA[w.kisa.size].min} dk)`), h('span.small.muted', ' ' + (w.kisa.day || 'Paz') + ' · çıkmış değil, benzer sorular')) : null,
-      h('a.card.link', { href: '#/eksikler' }, h('b', 'Eksiklerim'), h('span.small.muted', ' nerede zorlanıyorsun, ne yapmalısın')),
-      ]),
-      h('div.small.muted.center.pad', `Sınav: ${fmtDate(w.prog.exam)} · Puan ≈ doğru × 1,25`)
+      daySummary(rr, today),
+      menu(
+        rTasks.map(t => row('#/gramer/pratik/' + encodeURIComponent(t.topic) + '/kural', 'Günün konusu: ' + topicName(t.topic), `son ${t.n} cevapta %${Math.round(t.value * 100)} · ders + 5 soru`, { cls: '.rule-tasks' })),
+        fold('Ek çalış ve diğerleri', 'görevi etkilemez', [
+          h('a.card.link.ek-link', { href: '#/ek' }, h('b', 'Ek çalış ›'), h('span.small.muted', ' kart, kelime, soru, okuma')),
+          optT.length ? h('div.optional-tasks', h('p.small.muted', 'İsteğe bağlı görevler'), h('ul.tasks.extra', optT.map(taskLi))) : null,
+          h('button.card.link.busy-btn' + (rr.busy ? '.on' : ''), { 'aria-pressed': String(!!rr.busy), onclick: () => { updateDay({ busy: !rr.busy }); draw(); } },
+            h('b', rr.busy ? 'Yoğun gün: açık' : 'Yoğun gün'), h('span.small.muted', rr.busy ? ' kapatmak için dokun' : ' iş azalır: kart + 3 soru')),
+          firstT ? h('button.card.link.first-done', { onclick: () => { tick(firstT.key, true); draw(); } }, h('b', 'Sıradaki işi bitti say'), h('span.small.muted', ' ' + firstT.label)) : null,
+          tour ? h('ul.tasks.extra', h('li' + (rr.tasks?.hafiza ? '.done' : ''),
+            h('button.check', { 'aria-label': 'tamamlandı', onclick: () => { tick('hafiza', !rr.tasks?.hafiza); draw(); } }, rr.tasks?.hafiza ? '✓' : ''),
+            h('a.task', { href: '#/kartlar/hafiza' }, h('b', 'Hafıza turu'), h('span.small.muted', `${tour} kelime · seçmeli`)),
+            h('span.small.muted', '3–5 dk'), h('span.chev', '›'))) : null,
+          running() ? null : h('button.card.link.focus-start', { onclick: () => { startFocus('', 'Serbest'); draw(); } },
+            h('b', `Odak oturumu · ${work} dk`), h('span.small.muted', ` çalış, ${brk} dk ayağa kalk`)),
+          !rr.busy && !fin.on ? h('a.card.link', { href: '#/kartlar/tara' }, h('b', 'Kelime tara'), h('span.small.muted', ' bildiğin kelimeleri hızla ele (50\'şer)')) : null,
+          fin.on && !rr.busy ? h('a.card.link', { href: '#/okuma' }, h('b', 'Okuma'), h('span.small.muted', ' isteğe bağlı · bir parça')) : null,
+          left <= 21 && left > 1 && !rr.busy ? h('div.card.rehearse', h('b', 'Bölüm provası'), h('span.small.muted', ' sınav süresiyle tek bölüm'),
+            h('div.row', h('a.btn.small', { href: '#/deneme/yeni/okuma' }, 'Okuma: 5 parça · 60 dk'), h('a.btn.small', { href: '#/deneme/yeni/ceviri' }, 'Çeviri: 12 soru · 15 dk'))) : null,
+          w.phase !== 'Temel' && !rr.busy ? h('a.card.link.week-types', { href: (SECTIONS[sectionOfType((w.drills || [])[0])] || SECTIONS.kg).href }, h('b', 'Bu haftanın soru tipleri'), h('span.small.muted', ' ' + ((w.drills || []).map(typeName).join(' · ') || 'karışık'))) : null,
+          w.mock && !T.deneme ? h('a.card.link.mock-plan', { href: mockHref(w.mock) },
+            h('b', w.mock.kind === 'tam' ? 'Bu hafta tam deneme (180 dk)' : `Bu hafta yarım deneme (${w.mock.n || 40} soru · ${HALF_MIN} dk)`),
+            h('span.small.muted', ' ' + [w.mock.day, w.mock.title].filter(Boolean).join(' · ')), mockNote(w.mock) ? h('div.small.task-note', mockNote(w.mock)) : null) : null,
+          w.kisa && KISA[w.kisa.size] && !T.kisa ? h('a.card.link.kisa-plan', { href: '#/deneme' },
+            h('b', w.kisa.title || `Bu hafta kısa deneme (${KISA[w.kisa.size].n} soru · ${KISA[w.kisa.size].min} dk)`), h('span.small.muted', ' ' + (w.kisa.day || 'Paz') + ' · çıkmış değil, benzer sorular')) : null,
+          h('a.card.link', { href: '#/eksikler' }, h('b', 'Eksiklerim'), h('span.small.muted', ' nerede zorlanıyorsun, ne yapmalısın')),
+          goalLine(),
+          h('p.small.muted', `Hafta ${w.n}/${(w.prog.weeks || []).length || w.n} · ${w.phase}${w.goal ? ' · ' + w.goal : ''} · seri ${st.n}${st.jokerNow ? ' · joker kullanıldı (dün)' : ''}`),
+          h('p.small.muted', w.beforeStart ? `Başlangıç: ${fmtDate(w.prog.start)}` : `Sınav: ${fmtDate(w.prog.exam)} · Puan ≈ doğru × 1,25`)
+        ], { cls: '.today-more', open: moreOpen }))
     );
   };
   await draw();

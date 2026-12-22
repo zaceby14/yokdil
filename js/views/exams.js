@@ -7,7 +7,7 @@ import { fromWrong } from '../autocard.js';
 import { runQuiz } from '../quiz.js';
 import { xItem } from '../qbank.js';
 import { tappable } from '../tappable.js';
-import { soruTabs, ekBtn, lessonLink } from './hub.js';
+import { soruTabs, lessonLink } from './hub.js';
 import { getToken } from '../sync.js';
 import { fetchPrivate, status as pstat, resetMeta } from '../private.js';
 import { setCtx } from '../ctx.js';
@@ -16,6 +16,7 @@ import { updateDay, tick as tickTask, week } from '../plan.js';
 import { mockNote } from '../tasks.js';
 import { aids } from '../data.js';
 import { SECTION_OF, SEC_LBL, HALF_N, HALF_MIN, secClock, planRows, stepOf } from '../strategy.js';
+import { goBtn, menu, row, fold } from '../ui.js';
 import { reasonList, reasonChips, reasonSummary } from '../reasons.js';
 import { KISA, scalePlan, kisaScore } from '../kisa.js';
 import { resolve as resolveKey } from '../qbank.js';
@@ -79,7 +80,7 @@ function uploader(onDone) {
 async function home(root) {
   const pack = await getPack();
   const redraw = () => { root.innerHTML = ''; home(root); };
-  root.append(soruTabs('cikmis'), h('h2', 'Çıkmış sorular'), h('p.small.muted.screen-why', 'Gerçek sınav soruları: tam deneme, yarım deneme ya da tipe göre.'), ekBtn(true));
+  root.append(soruTabs('cikmis'), h('h2', 'Çıkmış sorular'), h('p.small.muted.screen-why', 'Gerçek sınav soruları.'));
   if (!pack?.exams?.length) {
     if (!getToken()) {
       root.append(
@@ -98,9 +99,7 @@ async function home(root) {
   for (const e of pack.exams) for (const q of visibleQs(e)) { types[q.type] = (types[q.type] || 0) + 1; if (isOsym(e)) otypes[q.type] = (otypes[q.type] || 0) + 1; }
   // Tam sınavlar önce; tam olmayanlar (örnek sorular) sonra
   const exams = pack.exams.filter(e => visibleQs(e).length).sort((a, b) => (!!b.full - !!a.full) || (isOsym(b) - isOsym(a)));
-  root.append(
-    h('h3', 'Sınavlar'),
-    h('ul.list', exams.map(e => {
+  const examLi = e => {
       const pr = store.get('progress', 'exam:' + e.id);
       const b = bestOf(e, pr);
       const solved = !!b || !!pr?.done;
@@ -117,11 +116,25 @@ async function home(root) {
         h('div.grow', h('b', solved ? h('span.good-t.solved', '✓ ') : null, e.title || e.id, e.full ? null : h('span.chip.small.sample-chip', `Örnek sorular (${visibleQs(e).length})`)),
           h('div.small.muted', [isOsym(e) ? 'ÖSYM' : 'Yayınevi', e.date, e.full ? visibleQs(e).length + ' soru' : '', status].filter(Boolean).join(' · '))),
         pr?.done ? h('a.btn.small', { href: '#/cikmis/sonuc/' + encodeURIComponent(e.id) }, 'Sonuç') : null,
-        h('a.btn.small.primary', { href: '#/cikmis/sinav/' + encodeURIComponent(e.id) }, pr?.startedAt && !pr.done ? 'Devam' : (e.full ? 'Tam deneme' : 'Çöz'))), secRow);
-    })),
-    h('h3', 'Soru tipine göre çalış'),
-    h('ul.list.compact', Object.keys(TYPES).filter(t => types[t]).map(t =>
-      h('li', h('a', { href: '#/cikmis/tip/' + t }, h('b', typeName(t)), h('span.small.muted', `ÖSYM ${otypes[t] || 0} · toplam ${types[t]} soru`))))),
+        h('a.btn.small', { href: '#/cikmis/sinav/' + encodeURIComponent(e.id) }, pr?.startedAt && !pr.done ? 'Devam' : (e.full ? 'Tam deneme' : 'Çöz'))), secRow);
+    };
+  // Ana düğme: yarım kalan sınav, yoksa çözülmemiş ilk tam sınav (YÖKDİL önce)
+  const pOf = e => store.get('progress', 'exam:' + e.id);
+  const isOpen = e => { const p = pOf(e); return p?.startedAt && !p.done; };
+  const main = exams.find(isOpen) || exams.find(e => e.full && isOsym(e) && !pOf(e)?.done && !bestOf(e, pOf(e))) || exams[0];
+  const url = e => '#/cikmis/sinav/' + encodeURIComponent(e.id);
+  const kindOf = e => !isOsym(e) ? 'y' : /yds/i.test(e.kind || e.id || '') ? 'd' : 'f';
+  const groups = [['f', 'YÖKDİL Fen', n => n + ' sınav'], ['d', 'YDS', n => n + ' sınav · YÖKDİL\'e benzer'], ['y', 'Yayınevi', n => n + ' deneme · çıkmış değil']]
+    .map(([k, t, s]) => { const xs = exams.filter(e => kindOf(e) === k); return xs.length ? [t, s(xs.length), xs] : null; }).filter(Boolean);
+  root.append(
+    main ? goBtn(url(main), (isOpen(main) ? 'Devam: ' : '') + (main.title || main.id), isOpen(main) ? 'yarım kaldı' : main.full ? `Tam deneme · ${visibleQs(main).length} soru · ${main.durationMin || 180} dk` : `${visibleQs(main).length} soru`, '.exam-go') : null,
+    h('h3', 'Daha kısa çöz'),
+    menu(
+      main?.full ? row(url(main) + '/' + HALF, 'Yarım deneme', `aynı sınavın ilk ${HALF_N} sorusu · ${HALF_MIN} dk`, { ic: '½' }) : null,
+      fold('Soru tipine göre', 'cloze, çeviri, paragraf…', h('ul.list.compact', Object.keys(TYPES).filter(t => types[t]).map(t =>
+        h('li', h('a', { href: '#/cikmis/tip/' + t }, h('b', typeName(t)), h('span.small.muted', `ÖSYM ${otypes[t] || 0} · toplam ${types[t]} soru`))))), { ic: '≡', cls: '.by-type' })),
+    h('h3', 'Bütün sınavlar'),
+    menu(groups.map(([t, s, xs]) => fold(t, s, h('ul.list', xs.map(examLi)), { cls: '.exam-group', open: groups.length === 1 }))),
     h('p.small.muted', 'Sorular yalnızca bu cihazda; senkrona sadece cevapların gider.'),
     getToken() ? h('button.btn.wide', { onclick: async e => { e.currentTarget.disabled = true; const r = await fetchPrivate({ force: true }); toast(r.error ? 'Hata: ' + r.error : 'Sorular güncellendi'); redraw(); } }, 'Soruları güncelle') : null,
     h('details.small', h('summary', 'Dosya / sil'), ...uploader(redraw),
