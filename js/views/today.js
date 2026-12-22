@@ -66,9 +66,9 @@ function startCard(mainT) {
   const ring = h('span.start-ring', { 'aria-label': `${d}/${n} görev bitti`, role: 'img',
     html: `<svg viewBox="0 0 50 50" aria-hidden="true"><circle class="rt" cx="25" cy="25" r="${RING_R}"/><circle class="rv" cx="25" cy="25" r="${RING_R}" style="--c:${RING_C.toFixed(1)};--o:${(RING_C * (1 - d / n)).toFixed(1)}"/></svg>` },
     h('span.start-n', `${d}/${n}`));
-  return h('a.btn.primary.wide.big-btn.start-btn', { href: f.go }, ring,
-    h('span.start-txt', h('b', 'Başla: ' + f.label), h('span.start-sub', [f.sub, f.min ? `~${f.min} dk` : ''].filter(Boolean).join(' · '))),
-    h('span.start-go', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' }));
+  return h('ul.tasks.start-list', h('li', { 'data-task': f.key }, h('a.task.btn.primary.wide.big-btn.start-btn', { href: f.go }, ring,
+    h('span.start-txt', h('b', 'Başla: ' + f.label), h('span.start-sub', [f.sub, f.min ? `~${f.min} dk` : ''].filter(Boolean).join(' · ')), f.note ? h('span.start-sub.task-note', f.note) : null),
+    h('span.start-go', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' }))));
 }
 
 export default async function render(root) {

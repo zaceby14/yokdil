@@ -1,5 +1,6 @@
 # v58: 6 derse "ÖSYM tipi örnek" bloğu + telefon sadeleştirme (Kural notlarım / Alıştırmalar katlanır)
 import os, sys
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v58'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
@@ -56,7 +57,7 @@ with sync_playwright() as p:
     # Sorular: sekmeler + Günün soruları + katlanır Kural notlarım
     pg.goto(BASE + '#/gramer'); pg.wait_for_timeout(500)
     st = pg.locator('#view').inner_text()
-    check(pg.locator('.soru-tabs a').count() == 5 and 'Günün soruları' in st, 'Sorular: 5 sekme + Günün soruları')
+    check(pg.locator('a.sec-back[href="#/sorular"]').count() == 1, 'Gramer: geri Sorular')
     nw = pg.locator('details.notes-wrap')
     check(nw.count() == 1 and 'Kural notlarım' in st, 'Sorular: Kural notlarım tek katlanır başlıkta')
     check(nw.evaluate('e => e.open') == False, 'Sorular: Kural notlarım varsayılan kapalı')

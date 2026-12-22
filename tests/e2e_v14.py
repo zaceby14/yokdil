@@ -1,5 +1,6 @@
 # v14 uçtan uca: ısınma kartı, oturum içi kart, Eksikler eylemleri. python3 tests/e2e_v14.py (sunucu: python3 -m http.server 8765)
 import json, sys, os
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
@@ -350,7 +351,7 @@ with sync_playwright() as p:
     # O8: Bugün'de en fazla 1 kural kartı görevi
     ev("""Promise.all([import('./js/store.js'), import('./js/util.js')]).then(([m, u]) => { const d = u.dayKey(); for (const t of ['edat-esdizim', 'baglac-zitlik', 'relative']) for (let i = 0; i < 6; i++) m.put('grammarLog', { id: 'rw' + t + i, q: 'rq' + t + i, correct: false, at: Date.now(), day: d, kind: 'gramer', topic: t, dtype: 'bosluk' }); })""")
     go('bugun', 900)
-    check(page.locator('.rule-tasks li').count() == 1 and 'yanlış' not in page.inner_text('.rule-tasks'), 'Bugün: en fazla 1 kural kartı, sayı yok')
+    check(page.locator('a.rule-tasks').count() == 1 and 'yanlış' not in page.inner_text('.rule-tasks'), 'Bugün: en fazla 1 kural kartı, sayı yok')
     shot('kurul-bugun', True)
     ctx.close()
 

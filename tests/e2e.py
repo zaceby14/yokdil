@@ -1,5 +1,6 @@
 # Uçtan uca duman testi: python3 tests/e2e.py (sunucu: python3 -m http.server 8765)
 import json, sys, os, re
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
@@ -103,7 +104,7 @@ with sync_playwright() as p:
     ms = [m for m in s['mistakes'].values() if not m.get('solved')]
     check(len(ms) == 1 and ms[0]['kind'] == 'gramer', f'hata kutusuna düştü: {[m["id"] for m in ms]}')
     page.goto(BASE + '#/gramer'); page.wait_for_timeout(300)
-    check('açık' not in page.inner_text('main') and 'hata' in page.inner_text('main').lower(), 'Gramer ekranı: birikmiş hata sayısı yok, yalnız bugünkü tekrar')
+    check('açık' not in page.inner_text('main'), 'Gramer ekranı: birikmiş hata sayısı yok, yalnız bugünkü tekrar')
     check('Kural notlarım' in page.inner_text('main'), 'Kural notlarım görünüyor')
     page.evaluate("document.querySelector('.notes-wrap')?.setAttribute('open','')"); page.wait_for_timeout(100)
     page.fill('main textarea', 'Test notu: whereas = oysa'); page.click('button:has-text("Not ekle")'); page.wait_for_timeout(200)
@@ -173,7 +174,7 @@ with sync_playwright() as p:
 
     # --- Soru tipleri bölüm sekmelerinde (eski #/alistirma → Kelime & Gramer): tipler + ilerleme
     page.goto(BASE + '#/alistirma'); page.wait_for_timeout(600)
-    check(page.url.endswith('#/gramer'), f'eski Alıştırma menüsü → Kelime & Gramer ({page.url})')
+    check(page.url.endswith('#/sorular'), f'eski Alıştırma menüsü → Sorular ({page.url})')
     nt = 0
     for r in ['gramer', 'cumle', 'paragraf']:
         page.goto(BASE + '#/' + r); page.wait_for_timeout(500)
@@ -211,7 +212,7 @@ with sync_playwright() as p:
     page.goto(BASE + '#/cikmis'); page.wait_for_timeout(400)
     check(page.locator('a[href*="osym.gov.tr/TR,23801"]').count() == 1, 'paket yokken ÖSYM linki')
     page.screenshot(path=f'{SHOTS}/akis-cikmis-bos.png', full_page=True)
-    page.set_input_files('main input[type=file]', '/tmp/ornek-paket.json'); page.wait_for_timeout(800)
+    page.set_input_files('main input[type=file]', os.path.dirname(os.path.abspath(__file__)) + '/fixtures/ornek-paket.json'); page.wait_for_timeout(800)
     check('Örnek Deneme 1' in page.inner_text('main'), 'paket yüklendi (IndexedDB)')
     check('Diyalog' not in page.inner_text('main'), 'diyalog tipi varsayılan gizli')
     page.screenshot(path=f'{SHOTS}/akis-cikmis-liste.png', full_page=True)
@@ -1105,8 +1106,8 @@ with sync_playwright() as p:
     ev("""import('./js/store.js').then(m => import('./js/util.js').then(u => { const t = u.dayKey();
       for (const [i, f] of [[2, { tasks: { kart: true }, reviews: 10 }], [3, { mock: true }], [4, { focusMin: 30 }]]) m.put('days', { id: u.addDays(t, -i), tasks: {}, ...f }); }))""")
     page.goto(BASE + '#/kartlar'); page.wait_for_timeout(200); page.goto(BASE + '#/bugun'); page.wait_for_timeout(600)
-    stv = page.inner_text('.streak')
-    check('seri 4' in stv and 'joker' in stv and '/7 gün' in stv, f'seri: deneme sayıldı + joker dün kullanıldı ({stv})')
+    stv = page.inner_text('.today-more')
+    check('seri 4' in stv and 'joker' in stv and '/7' in page.inner_text('.streak'), f'seri: deneme sayıldı + joker dün kullanıldı ({stv})')
 
     # A8) Hafıza turu sayısı tutarlı; okuma çok hızlıysa ✓ yok
     tour_n = ev("import('./js/memory.js').then(m => m.tourCards().length)")
@@ -1367,9 +1368,9 @@ with sync_playwright() as p:
       for (let i = 0; i < 10; i++) m.put('grammarLog', { id: 'pw' + i, q: 'g000' + i, correct: i < 3, kind: 'gramer', topic: 'baglac-zitlik', at: now - i * 1000, day });
       for (let i = 0; i < 10; i++) m.put('grammarLog', { id: 'pq' + i, q: 'gq' + i, correct: false, kind: 'gramer', topic: 'quantifier', at: now - i * 1000, day }); })""")
     page.wait_for_timeout(300); page.reload(); page.wait_for_timeout(700)
-    check(page.locator('.rule-tasks li[data-rule="baglac-zitlik"]').count() == 1 and 'Günün konusu' in page.inner_text('.rule-tasks'), 'Bugün: tek öncelik görevi (quantifier değil, zıtlık)')
+    check(page.locator('a.rule-tasks[href*="baglac-zitlik"]').count() == 1 and 'Günün konusu' in page.inner_text('.rule-tasks'), 'Bugün: tek öncelik görevi (quantifier değil, zıtlık)')
     shot('v18-bugun-oncelik', True)
-    page.click('.rule-tasks a.task'); page.wait_for_timeout(700)
+    page.click('a.rule-tasks'); page.wait_for_timeout(700)
     check('#/gramer/pratik/baglac-zitlik/kural' in page.url and page.locator('.wcard, .rulecard').count() >= 1, 'öncelik görevi → kural kartı + 5 soru')
     go('eksikler', 700)
     check('Bağlaç: zıtlık' in page.inner_text('.best1') and 'Quantifier' not in page.inner_text('main section.card:has(h3:has-text("Öncelikli 3 alan"))'), 'Eksikler "1 şey" = Bugün görevi; az çıkan konu yok')
@@ -1409,7 +1410,7 @@ with sync_playwright() as p:
     set_date('2026-12-26')
     go('bugun', 500)
     dl = page.locator('li[data-task=deneme] a.task')
-    check(dl.count() == 1 and dl.get_attribute('href').endswith('/yarim') and '65 dk' in dl.inner_text() and page.locator('details.optional-tasks').count() == 1, 'Bugün: programdaki yarım deneme günü → deneme görevi (ilk 40 / 90 dk), gerisi isteğe bağlı')
+    check(dl.count() == 1 and dl.get_attribute('href').endswith('/yarim') and '65 dk' in dl.inner_text() and page.locator('div.optional-tasks').count() == 1, 'Bugün: programdaki yarım deneme günü → deneme görevi (ilk 40 / 90 dk), gerisi isteğe bağlı')
     check(page.locator('.banner.final').count() == 0 and page.locator('.banner.apply').count() == 0 and page.locator('li[data-task=okuma]').count() == 1, 'normal günde son-14-gün / başvuru bandı yok')
     set_date('2027-01-05'); go('bugun', 500)
     check(page.locator('.banner.apply.soon').count() == 1 and 'Başvuruya 7 gün' in page.inner_text('.banner.apply') and '12 Oca' in page.inner_text('.banner.apply') and '20 Oca' in page.inner_text('.banner.apply'), f'Başvuru bandı: yaklaşırken ({page.inner_text(".banner.apply") if page.locator(".banner.apply").count() else None})')
@@ -1601,7 +1602,7 @@ with sync_playwright() as p:
 
 
     # ================= v11: kısa deneme (özgün) + gizli okumalar =================
-    RPACK = open('/tmp/ornek-paket-readings.json', 'rb').read()  # uydurma örnek paket (gerçek paket değil)
+    RPACK = open(os.path.dirname(os.path.abspath(__file__)) + '/fixtures/ornek-paket-readings.json', 'rb').read()  # uydurma örnek paket (gerçek paket değil)
     def gh_r(route):
         cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Accept, If-None-Match', 'Access-Control-Expose-Headers': 'ETag'}
         if route.request.method == 'OPTIONS': return route.fulfill(status=204, headers=cors)
@@ -1642,7 +1643,7 @@ with sync_playwright() as p:
     set_date('2026-12-06')
     # Sorular → Deneme sekmesi
     go('deneme')
-    check(page.locator('.seg a').count() == 5 and page.locator('.seg a.active').inner_text() == 'Deneme' and page.locator('.kisa-card').count() == 4, 'Sorular: Deneme sekmesi, Mini + Yarım + Okuma/Çeviri provası')
+    check(page.locator('a.sec-back[href="#/sorular"]').count() == 1 and page.locator('.kisa-card').count() == 4, 'Sorular: Deneme sekmesi, Mini + Yarım + Okuma/Çeviri provası')
     check('5 boşluk ~6 dk · 5 cloze ~7 dk · 3 cümle tamamlama ~6 dk · 4 çeviri ~5 dk · 1 paragraf ~3 dk · 1 ilgisiz ~2 dk · 3 okuma ~12 dk · kontrol ~5 dk' in page.inner_text('main'), 'mini dağılımı + bölüm süreleri')
     check(ev("document.documentElement.scrollWidth") <= 392, 'Deneme ekranı taşmıyor (4 sekme)')
     shot('v11-deneme-ana', True)

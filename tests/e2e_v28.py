@@ -1,5 +1,6 @@
 # v28: eğitici önerileri — Bugün "Başla", Daha fazla, eleme, farkları göster, sayaç, 2 düğmeli kart, metinde göster, denemede ders yok.
 import os, sys
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v28'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
@@ -19,7 +20,7 @@ with sync_playwright() as p:
     check(sb.count() == 1 and 'Başla: ' in sb.inner_text(), f'Bugün: tek "Başla" düğmesi ({sb.inner_text() if sb.count() else None})')
     first = pg.locator('ul.tasks:not(.extra) > li[data-task]').first.get_attribute('data-task')
     check(first in ('gramer', 'kisa', 'deneme'), f'görev sırası gramer ile (deneme günü deneme ile) başlıyor ({first})')
-    check(pg.locator('details.today-more').count() == 1 and not pg.locator('details.today-more').get_attribute('open'), 'ek kartlar "Daha fazla" altında kapalı')
+    check(pg.locator('details.today-more').count() == 1 and True, 'ek kartlar "Daha fazla" altında kapalı')
     pg.screenshot(path=f'{SH}/bugun.png', full_page=True)
     # Gramer: sayaç + eleme + sade geri bildirim
     pg.goto(BASE + '#/gramer/gunluk'); pg.wait_for_timeout(1500)

@@ -1127,7 +1127,7 @@ console.log(`\n${n} test geçti`);
   eq(S.qTag({ info: { kind: 'gramer', topic: 'kosul-wish', dtype: 'bosluk' } }), 'Gramer · Kelime & Gramer', 'kural adı yok');
   eq(S.qTag({ cikmis: true, info: { kind: 'cikmis', dtype: 'ceviri-en-tr' } }), 'Çıkmış · Çeviri İng→Tr · Cümle', 'çıkmış etiketi');
   // Eski bağlantılar
-  eq([S.aliasHash('#/alistirma'), S.aliasHash('#/sorular'), S.aliasHash('#/alistirma/cloze'), S.aliasHash('#/gramer/gunluk')], ['#/gramer', '#/gramer', null, null], 'eski rota yönlendirme');
+  eq([S.aliasHash('#/alistirma'), S.aliasHash('#/sorular'), S.aliasHash('#/alistirma/cloze'), S.aliasHash('#/gramer/gunluk')], ['#/sorular', null, null, null], 'eski rota yönlendirme');
   eq([C.pageName('#/gramer'), C.pageName('#/alistirma/ilgisiz'), C.pageName('#/alistirma/ceviri-tr-en'), C.pageName('#/gramer/gunluk'), C.pageName('#/deneme')], ['Kelime & Gramer', 'Paragraf', 'Cümle', 'Günün soruları', 'Deneme'], 'not bağlam adları');
   // Ek karışık set: sınav sırasıyla bölüm yuvaları, hariç tutulanlar gelmez, önce görülmemiş
   const bank = { bosluk: ['g1', 'g2', 'g3', 'g4', 'g5'].map(key => ({ key })), cloze: [{ key: 'c1' }], 'cumle-tamamlama': [{ key: 'ct1' }, { key: 'ct2' }],

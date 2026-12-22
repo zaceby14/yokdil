@@ -1,5 +1,6 @@
 # v51: Sorular sınav bölümlerine göre (Kelime & Gramer · Cümle · Paragraf · Çıkmış · Deneme) · "Günün soruları" · soru etiketi (tip · bölüm) · Ek çalış
 import os, re, datetime
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v51'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
@@ -22,9 +23,13 @@ with sync_playwright() as p:
 
     # 1) Sekmeler
     go('gramer')
-    tabs = [x.strip() for x in pg.locator('.soru-tabs a').all_inner_texts()]
-    check([t.replace('\n', ' ') for t in tabs] == ['Kelime & Gramer', 'Cümle', 'Paragraf', 'Çıkmış', 'Deneme'], f'sekmeler: {tabs}')
-    check(pg.inner_text('#topTitle') == 'Sorular' and pg.locator('.tabs a.active span').inner_text() == 'Sorular', 'başlık + alt menü: Sorular')
+    check(pg.locator('a.sec-back[href="#/sorular"]').count() == 1, 'bölüm ekranı → geri Sorular')
+    check(pg.inner_text('#topTitle') == 'Gramer' and pg.locator('.tabs a.active span').inner_text() == 'Sorular', 'başlık Gramer, alt menü Sorular')
+    go('sorular')
+    rows = pg.locator('.sec-menu a').evaluate_all("as => as.map(a => a.getAttribute('href'))")
+    check(rows == ['#/gramer', '#/cumle', '#/paragraf', '#/cikmis', '#/deneme'], f'Sorular: 5 bölüm ({rows})')
+    check(pg.locator('main a[href="#/ek"]').count() == 1 and pg.locator('.gobtn').count() == 1, 'Sorular: tek büyük düğme + Ek çalış')
+    go('gramer')
 
     # 2) Sınıflama
     types = lambda: pg.locator('main ul.type-list li').evaluate_all("ls => ls.map(l => l.dataset.type)")
@@ -50,14 +55,9 @@ with sync_playwright() as p:
     check('anlam bütünlüğünü bozan' in pg.inner_text('li[data-type="ilgisiz"]') and 'sınavda 6 soru' in pg.inner_text('li[data-type="ilgisiz"]'), 'ilgisiz cümle Paragraf altında, sınavda 6 soru')
     check(pg.locator('a.okuma-link[href="#/okuma"]').count() == 1, 'Paragraf: Okuma ekranı bağlantısı')
     pg.screenshot(path=f'{SH}/m-paragraf.png'); check(not ow(), 'telefon: Paragraf taşma yok')
-    for r in ['gramer', 'cumle', 'paragraf', 'cikmis', 'deneme']:
-        go(r, 600)
-        if pg.locator('main a[href="#/ek"]').count() < 1: check(False, f'{r}: Ek çalış girişi yok')
-    check(True, 'her sekmede Ek çalış girişi')
-
     # 3) Eski rotalar
-    go('alistirma', 800); check(pg.url.endswith('#/gramer') and pg.locator('.soru-tabs a.active').inner_text().startswith('Kelime'), f'#/alistirma → Kelime & Gramer ({pg.url})')
-    go('sorular', 800); check(pg.url.endswith('#/gramer'), '#/sorular → Kelime & Gramer')
+    go('alistirma', 800); check(pg.url.endswith('#/sorular'), f'#/alistirma → Sorular ({pg.url})')
+    go('sorular', 800); check(pg.url.endswith('#/sorular'), '#/sorular kendi ekranı')
     go('alistirma/ilgisiz', 1200)
     check(pg.locator('.opt').count() >= 4 and pg.locator('a.sec-back[href="#/paragraf"]').count() == 1, 'eski #/alistirma/ilgisiz çalışır, geri → Paragraf')
     tg = pg.locator('.qlabel').first.inner_text()
@@ -93,7 +93,7 @@ with sync_playwright() as p:
     hrefs = pg.locator('ul.ek-list li a').evaluate_all("as => as.map(a => a.getAttribute('href'))")
     for hr in hrefs:
         pg.goto(BASE + hr); pg.wait_for_timeout(900)
-        if 'Hata:' in pg.inner_text('#view') or pg.locator('#view h2, #view .opt, #view .nf-head, #view .card').count() == 0: check(False, f'Ek: {hr} açılmadı')
+        if 'Hata:' in pg.inner_text('#view') or pg.locator('#view h2, #view .opt, #view .nf-head, #view .card, #view .gobtn').count() == 0: check(False, f'Ek: {hr} açılmadı')
     check(len(hrefs) >= 8, f'Ek çalış bağlantıları açılıyor ({len(hrefs)})')
     # Ek karışık set: 3 bölümden, etiketli; bitince görev işaretlenmez
     go('gramer/ek', 1500)

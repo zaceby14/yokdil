@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "exams": [
+  {
+   "id": "ornek-1",
+   "title": "Örnek Deneme 1",
+   "kind": "YÖKDİL Fen",
+   "full": true,
+   "durationMin": 180,
+   "questions": [
+    {
+     "n": 1,
+     "type": "bosluk",
+     "q": "Water freezes ---- zero degrees Celsius at normal pressure.",
+     "options": [
+      "on",
+      "at",
+      "by",
+      "of",
+      "from"
+     ],
+     "answer": 1,
+     "keySource": "osym"
+    },
+    {
+     "n": 2,
+     "type": "bosluk",
+     "q": "---- the theory is new, many laboratories have already tested it.",
+     "options": [
+      "Because",
+      "Although",
+      "Despite",
+      "Unless",
+      "So"
+     ],
+     "answer": 1,
+     "keySource": "osym"
+    },
+    {
+     "n": 21,
+     "type": "cloze",
+     "q": "Bridges need expansion joints ---- steel grows longer.",
+     "options": [
+      "because",
+      "although",
+      "unless",
+      "despite",
+      "so"
+     ],
+     "answer": 0,
+     "keySource": "osym",
+     "group": "c1"
+    },
+    {
+     "n": 22,
+     "type": "cloze",
+     "q": "Engineers ---- the change in length.",
+     "options": [
+      "measure",
+      "measures",
+      "measuring",
+      "to measure",
+      "measured by"
+     ],
+     "answer": 0,
+     "keySource": "claude",
+     "group": "c1"
+    },
+    {
+     "n": 66,
+     "type": "paragraf",
+     "q": "What is the passage mainly about?",
+     "options": [
+      "Colour of steel",
+      "Why bridges need joints",
+      "Cost of roads",
+      "Water supply",
+      "City planning"
+     ],
+     "answer": 1,
+     "keySource": "osym",
+     "group": "p1"
+    },
+    {
+     "n": 67,
+     "type": "diyalog",
+     "q": "Ann: Is the sample ready? Bob: ----",
+     "options": [
+      "Yes, it is on the desk.",
+      "It was blue.",
+      "Tomorrow is Monday.",
+      "I like tea.",
+      "He runs."
+     ],
+     "answer": 0,
+     "keySource": "osym"
+    }
+   ],
+   "groups": [
+    {
+     "id": "c1",
+     "type": "cloze",
+     "text": "Bridges move a little every day. They need expansion joints because steel grows longer when it is heated. Engineers measure the change in length before they design the deck."
+    },
+    {
+     "id": "p1",
+     "type": "paragraf",
+     "text": "Bridges move a little every day. They need expansion joints because steel grows longer when it is heated. Engineers measure the change in length before they design the deck."
+    }
+   ]
+  }
+ ]
+}

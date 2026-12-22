@@ -1,5 +1,6 @@
 # v15 uçtan uca: kurul (orta seviye) kalanları + arayüz dili. python3 tests/e2e_v15.py (sunucu: python3 -m http.server 8765)
 import json, sys, os, re, datetime
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
@@ -49,7 +50,7 @@ with sync_playwright() as p:
 
     # 1) Başlık: logo kısa, senkron yok → nokta gizli; odak sayacı küçük
     go('bugun', 500)
-    check(ev("getComputedStyle(document.querySelector('.brand b')).display") == 'none' and page.locator('.brand').inner_text().strip() == 'YÖKDİL', 'dar ekranda logo "YÖKDİL"')
+    check(page.inner_text('#topTitle') == 'Bugün', 'üst başlık: Bugün')
     check(page.locator('#syncDot.hidden').count() == 1, 'anahtar yokken senkron göstergesi yok')
     page.evaluate("document.querySelector('details.today-more')?.setAttribute('open', '')"); page.click('button.focus-start'); page.wait_for_timeout(400)
     hh = ev("document.querySelector('header.top').getBoundingClientRect().height")
@@ -113,7 +114,7 @@ with sync_playwright() as p:
     def days(spec):
         ev(f"""import('./js/store.js').then(m => import('./js/util.js').then(u => {{ const t = u.dayKey();
           for (const d of m.all('days')) m.del('days', d.id); for (const i of {json.dumps(spec)}) m.put('days', {{ id: u.addDays(t, -i), tasks: {{ kart: true }}, reviews: 10 }}); }}))""")
-        go('bugun', 500); return page.inner_text('.streak')
+        go('bugun', 500); return page.inner_text('.today-more')
     s1 = days([0, 2, 3])
     check('joker' in s1, f'dün atlandı → "joker kullanıldı (dün)" ({s1})')
     s2 = days([0, 1, 3, 4])
@@ -191,7 +192,7 @@ with sync_playwright() as p:
         li_f = page.locator(f'.exam-row:has-text("{full["title"]}")').first
         check('✓' in li_f.inner_text() and 'En iyi: 62,5 puan' in li_f.inner_text() and 'Örnek sorular' not in li_f.inner_text(), 'tam sınav: ✓ + en iyi puan')
         rows = [page.locator('.exam-row').nth(i).inner_text() for i in range(page.locator('.exam-row').count())]
-        first_s = next(i for i, r in enumerate(rows) if 'Örnek sorular' in r)
+        rows = [x.inner_text() for x in page.locator('.exam-group').first.locator('.exam-row').all()]; first_s = next(i for i, r in enumerate(rows) if 'Örnek sorular' in r)
         check(all('Örnek sorular' in r for r in rows[first_s:]), 'tam sınavlar önce, örnek sorular sonra')
         check(fits(), 'Çıkmış listesi taşmıyor')
         shot('cikmis-liste')
@@ -266,7 +267,7 @@ with sync_playwright() as p:
             if m: bad.append(f'{r}: {txt[max(0, m.start() - 25):m.end() + 25]!r}')
     check(not bad, 'ekranlarda jargon yok' + ('' if not bad else ': ' + ' | '.join(bad[:6])))
     why = []
-    for r in ['kartlar', 'gramer', 'alistirma', 'cikmis', 'deneme', 'eksikler', 'ayarlar', 'okuma', 'notlar', 'dersler']:
+    for r in ['kartlar', 'gramer', 'cikmis', 'deneme', 'eksikler', 'ayarlar', 'okuma', 'notlar', 'dersler']:
         go(r, 500)
         if page.locator('.screen-why, .kisa-why').count() == 0 and not (r == 'deneme' and 'Sınav gibi' in page.inner_text('main')): why.append(r)
     check(not why, f'her ana ekranda tek satır "ne işe yarar" ({why})')

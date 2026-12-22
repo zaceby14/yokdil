@@ -1,5 +1,6 @@
 # v26: çıkmış sorular günlük sete, konu setine, alıştırmaya ve ders testine serpiştirilir (paket varsa).
 import os, sys, json
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
 PACK = '/home/claude/private/cikmis-paket.json'

@@ -1,5 +1,6 @@
 # v34: gramer notu → gramer kartı; günlük gramer başında sorulur; yanlış kelime kartı geri alınır
 import os
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v34'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []

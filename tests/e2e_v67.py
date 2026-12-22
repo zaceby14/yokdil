@@ -1,5 +1,6 @@
 # v67: Boşluk doldurma aynı kartı üst üste sormasın (son sorulanlar geriye atılır)
 import os
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
 fails, errors = [], []

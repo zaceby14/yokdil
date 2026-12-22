@@ -1,5 +1,6 @@
 # v59: 25 dk odak modu kronometre panelinde — geri sayım, üst çubukta gösterim
 import os
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v59'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []

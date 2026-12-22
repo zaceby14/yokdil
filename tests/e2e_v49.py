@@ -1,5 +1,6 @@
 # v49: gün sınırı 04:00 (00:30 önceki güne sayılır, 04:30 yeni gün) · günlük sette 5 tip sorusu (9 soru) · sınav uzunluğunda sorular
 import os, datetime, json
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v49'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []

@@ -1,7 +1,8 @@
 # v21: 2 gün hatırlanmayan kelime yazdırılır; yanlışta kural notuna ekleme.
 import os, sys
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
-BASE = 'http://localhost:8765/'; SH = '/home/claude/shots/v21'; os.makedirs(SH, exist_ok=True)
+BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v21'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
 def check(c, m):
     print(('ok   ' if c else 'FAIL ') + m)

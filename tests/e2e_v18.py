@@ -1,6 +1,7 @@
 # v18 uçtan uca: anlık uyum, tek öncelik, karışık günlük set, kart tavanı, geri dönüş, puan tahmini, bölüm provası.
 # python3 tests/e2e_v18.py (sunucu: python3 -m http.server 8765)
 import json, sys, os, re
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE', 'http://localhost:8765/')

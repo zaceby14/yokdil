@@ -1,0 +1,60 @@
+{
+ "version": 1,
+ "exams": [],
+ "readings": [
+  {
+   "id": "tr-ornek-1",
+   "title": "Sample tr-ornek-1",
+   "source": "Test Kitabı A",
+   "topic": "fen",
+   "level": 2,
+   "text": "Heat treatment changes the inner structure of steel. The part is heated slowly and then cooled in water or oil.\n\nThis process makes the surface harder. Engineers choose the cooling speed with care.",
+   "tr": "Isıl işlem çeliğin iç yapısını değiştirir. Parça yavaşça ısıtılır, sonra suda ya da yağda soğutulur.\n\nBu işlem yüzeyi sertleştirir. Mühendisler soğutma hızını özenle seçer.",
+   "glossary": [
+    {
+     "w": "treatment",
+     "tr": "işlem"
+    }
+   ]
+  },
+  {
+   "id": "tr-ornek-2",
+   "title": "Sample tr-ornek-2",
+   "source": "Test Kitabı A",
+   "topic": "fen",
+   "level": 2,
+   "text": "Heat treatment changes the inner structure of steel. The part is heated slowly and then cooled in water or oil.\n\nThis process makes the surface harder. Engineers choose the cooling speed with care.",
+   "questions": [
+    {
+     "type": "tf",
+     "q": "Heat treatment never changes the structure of steel.",
+     "answer": 1,
+     "explain": "İlk cümle.",
+     "keySource": "kitap"
+    },
+    {
+     "type": "mc",
+     "q": "What becomes harder?",
+     "options": [
+      "water",
+      "oil",
+      "the surface",
+      "air",
+      "the speed"
+     ],
+     "answer": 2,
+     "explain": "İkinci paragraf.",
+     "keySource": "kitap"
+    }
+   ]
+  },
+  {
+   "id": "tr-ornek-3",
+   "title": "Sample tr-ornek-3",
+   "source": "Test Kitabı B",
+   "topic": "diger",
+   "level": 2,
+   "text": "Heat treatment changes the inner structure of steel. The part is heated slowly and then cooled in water or oil.\n\nThis process makes the surface harder. Engineers choose the cooling speed with care."
+  }
+ ]
+}

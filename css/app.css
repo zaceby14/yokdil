@@ -1450,3 +1450,8 @@ body:not(.qmode):not([data-route^="okuma-p-"]):not([data-route^="okuma-g-"]):not
 .top .note-top { color: var(--muted); }
 .mfold-b > .card.link { display: block; width: 100%; margin: 8px 0; text-align: left; font: inherit; }
 .sec-back { margin-bottom: 10px; }
+
+ul.tasks.start-list, ul.tasks.start-list > li { display: block; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; list-style: none; overflow: visible; }
+ul.tasks.start-list > li::before, ul.tasks.start-list > li::after { content: none; }
+ul.tasks.start-list { margin: 12px 0; } .start-list a.task.start-btn { display: flex; flex-direction: row; width: 100%; } .start-btn .task-note { font-size: .8rem; }
+.start-list .start-btn .start-txt { flex: 1 1 auto; } .start-list .start-btn .start-go { margin-left: auto; margin-right: 0; }

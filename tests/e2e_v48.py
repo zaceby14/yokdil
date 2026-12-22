@@ -1,6 +1,7 @@
 # v48 (genel denetim 2): kelime yuvası + sarmal günlük sette kalır, yeni kelimede takılınanlar için kart görevi yeniden açılır,
 # günde en çok 8 yazma, birikmiş tekrar freni, program başlangıcı değişince hafta tarihleri, son 14 gün hafta içi = deneme günü, sınav günü görev yok
 import os, datetime
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v48'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
@@ -77,7 +78,7 @@ with sync_playwright() as p:
     c, pg = ctx(b, datetime.datetime(2027, 2, 16, 20, 0))  # Salı, 12 gün kala
     pg.goto(BASE + '#/bugun'); pg.wait_for_selector('.hero', timeout=15000); pg.wait_for_timeout(800)
     main = pg.locator('ul.tasks:not(.extra) > li[data-task]').evaluate_all("els => els.filter(e => !e.closest('details')).map(e => e.dataset.task)")
-    opt = pg.locator('details.optional-tasks li[data-task]').evaluate_all('els => els.map(e => e.dataset.task)')
+    opt = pg.locator('div.optional-tasks li[data-task]').evaluate_all('els => els.map(e => e.dataset.task)')
     check(main[:1] == ['deneme'] and 'kart' in main and 'gramer' in opt and 'gramer' not in main, f'son 14 gün hafta içi: ana {main} · isteğe bağlı {opt}')
     pg.screenshot(path=f'{SH}/son14-hafta-ici.png', full_page=True)
     c.close()

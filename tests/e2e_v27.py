@@ -1,5 +1,6 @@
 # v27: yeni kelime akışı (Tanış → Hatırla → Pekiştir), serbest pratik (bonus), eski akış ayarı.
 import os, sys
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v27'; os.makedirs(SH, exist_ok=True)
 fails, errors = [], []
