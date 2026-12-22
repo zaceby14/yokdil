@@ -30,7 +30,7 @@ export default async function render(root, [mode, arg, arg2]) {
   return home(root);
 }
 
-const back = (href = '#/sorular', l = 'Sorular') => h('a.btn.small', { href }, '‹ ' + l);
+const back = (href = '#/sorular', l = 'Sorular') => h('a.btn.small.sec-back', { href }, '‹ ' + l);
 
 // Günlük set: haftanın konusu + sınav ağırlığı + seviye ilerlemesi (L1 → L2 → L3, konu bazında). Hatalar ayrı görevde.
 export async function dailySet() {
@@ -238,7 +238,7 @@ export async function speedOpt() {
   return it => SEC_Q[typeOf(it?.info || {})] || SEC_Q.bosluk;
 }
 
-const backP = () => h('a.btn.small', { href: '#/eksikler' }, '‹ Eksikler');
+const backP = () => h('a.btn.small.sec-back', { href: '#/eksikler' }, '‹ Eksikler');
 
 // "5 soru çöz": önce yanlış yapılanlar, sonra seviyeye uygun yeniler. kural=true → önce kural kartı
 async function practice(root, k, kural) {

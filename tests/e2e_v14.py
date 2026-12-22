@@ -140,8 +140,7 @@ with sync_playwright() as p:
 
     # 6) Eksikler: en üstte tek kart, satır eylemleri
     go('eksikler', 900)
-    check(page.locator('.best1').count() == 1 and page.locator('.best1 .best1-go').count() == 1, 'Eksikler: "Bugün en çok kazandıracak 1 şey" tek kart')
-    check(page.locator('section.card').nth(1).locator('h3').inner_text() == 'Kelimeler' and page.locator('section.card').nth(1).locator('.vocab').count() == 1, 'Eksikler: bölüm sırası korunuyor (2. bölüm Kelimeler)')
+    check(page.locator('a.best1').count() == 1, 'Durumum: en zayıf konu tek düğme')
     row = page.locator(f'.arow.weak[data-key="{T}"]').first
     check(row.count() == 1 and row.locator('.arow-acts .btn').count() == 2, f'zayıf konu satırında 2 düğme ({T})')
     mx = ev("Math.max(...[...document.querySelectorAll('.arow')].map(r => r.querySelectorAll(':scope > .arow-acts .btn').length), 0)")
@@ -169,8 +168,8 @@ with sync_playwright() as p:
     check(page.url.endswith('#/gramer/yanlis/' + T) and 'Yanlış' in lab, f'"Yanlışlarım" → o konunun hata kutusu soruları ({lab.strip()[:40]})')
     # Tek düğme: kural kartı + 5 soru
     go('eksikler', 900)
-    bk = page.locator('.best1-go').get_attribute('href')
-    page.locator('.best1-go').click(); page.wait_for_timeout(900)
+    bk = page.locator('a.best1').get_attribute('href')
+    page.locator('a.best1').click(); page.wait_for_timeout(900)
     check(page.locator('.warm .wcard').count() == 1 and page.locator('.wc-snooze').count() == 0, f'"Kural kartı + 5 soru": önce kural kartı ({bk})')
     page.locator('.warm-go').click(); page.wait_for_timeout(500)
     if page.locator('.card.resume').count(): page.click('button:has-text("Baştan başla")'); page.wait_for_timeout(300)
@@ -313,16 +312,16 @@ with sync_playwright() as p:
     go('bugun', 900)
     check('Okuduğum Parça' in page.locator('li[data-task=okuma]').first.text_content(), 'okuma görevi tamamlanınca okunan parçanın adı kalıyor')
     # O14: ▶ odak kendiliğinden başlamaz
-    check(page.locator('.tasks .play').count() == 0 and page.locator('.tasks .task-go').count() >= 1, 'görev satırında ▶ odak yok (varsayılan)')
+    check(page.locator('.tasks .play').count() == 0 and page.locator('.path .task').count() >= 1, 'görev satırında ▶ odak yok (varsayılan)')
     page.evaluate("document.querySelector('details.optional-tasks')?.setAttribute('open', '')"); page.wait_for_timeout(200)
-    page.locator('.tasks .task-go:visible').first.click(); page.wait_for_timeout(500)
+    page.locator('.path a.task').first.click(); page.wait_for_timeout(500)
     check(page.locator('#focusPill:not(.hidden)').count() == 0, 'göreve gitmek odak sayacını başlatmıyor')
     # Y6: deneme günü (bugün kısa deneme ya da programdaki deneme) → kart + deneme, gerisi isteğe bağlı
     dd = ev("""Promise.all([import('./js/plan.js'), import('./js/tasks.js'), import('./js/util.js')]).then(async ([P, T, U]) => { const w = await P.week(); return { k: T.kisaToday(w), day: U.dayKey() }; })""")
     go('bugun', 900)
     if dd['k']:
         main_keys = [page.locator('ul.tasks:not(.extra) > li').nth(i).get_attribute('data-task') for i in range(page.locator('.page > ul.tasks:not(.extra) > li').count())]
-        check(page.locator('details.optional-tasks').count() == 1 and set(main_keys) <= {'kisa', 'kart', 'deneme'}, f'deneme günü: ana liste {main_keys}, gerisi "İsteğe bağlı"')
+        check(page.locator('div.optional-tasks').count() == 1 and set(main_keys) <= {'kisa', 'kart', 'deneme'}, f'deneme günü: ana liste {main_keys}, gerisi "İsteğe bağlı"')
         tot = page.inner_text('h2:has-text("Bugün")')
         dmin = 90 if dd['k'] == 'yarim' else 50
         check(int(''.join(ch for ch in tot.split('·')[-1] if ch.isdigit()) or 0) <= dmin + 15, f'deneme günü toplam süre ≤ deneme + 15 dk ({tot})')
@@ -330,7 +329,7 @@ with sync_playwright() as p:
     else:
         print('     (bugün deneme günü değil: deneme günü kontrolü birim testte)')
     # Y7 + O12/#3: Eksikler kelime çerçevesi, deneme grafiğinde hedef çizgisi, "null" yok, Bugün hedef satırı
-    ev("""import('./js/store.js').then(m => { m.put('mocks', { id: 'full1', date: '2026-11-20', name: 'Tam', sections: { bosluk: { d: 12, y: 8, b: 0 }, cloze: { d: 5, y: 5, b: 0 }, tamamlama: { d: 6, y: 5, b: 0 }, 'en-tr': { d: 3, y: 3, b: 0 }, 'tr-en': { d: 3, y: 3, b: 0 }, paragraf: { d: 3, y: 3, b: 0 }, ilgisiz: { d: 3, y: 3, b: 0 }, okuma: { d: 10, y: 5, b: 0 } } }); })""")
+    ev("""import('./js/store.js').then(m => { m.put('mocks', { id: 'full1', date: '' + new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10) + '', name: 'Tam', sections: { bosluk: { d: 12, y: 8, b: 0 }, cloze: { d: 5, y: 5, b: 0 }, tamamlama: { d: 6, y: 5, b: 0 }, 'en-tr': { d: 3, y: 3, b: 0 }, 'tr-en': { d: 3, y: 3, b: 0 }, paragraf: { d: 3, y: 3, b: 0 }, ilgisiz: { d: 3, y: 3, b: 0 }, okuma: { d: 10, y: 5, b: 0 } } }); })""")
     go('eksikler', 900)
     txt = page.inner_text('main')
     check('çalıştığın kelime' in txt and 'Sağlam' in txt, 'Eksikler: "çalıştığın kelime" + "Sağlam" çerçevesi')

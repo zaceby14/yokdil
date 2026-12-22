@@ -32,7 +32,7 @@ export default async function render(root) {
   const li = r => h('li' + (r.href ? '' : '.dim'), { 'data-ek': r.k },
     h(r.href ? 'a' : 'span.ek-off', r.href ? { href: r.href } : null, h('b', r.b), h('span.small.muted', r.sub)));
   root.append(
-    h('a.btn.small', { href: '#/bugun' }, '‹ Bugün'),
+    h('a.btn.small.sec-back', { href: '#/bugun' }, '‹ Bugün'),
     h('h2', 'Ek çalış'),
     h('p.small.muted.screen-why', 'Görev dışı. Bugünkü görevleri ve tekrar günlerini bozmaz.'),
     GROUPS.map(([t, ks]) => [h('h3', t), h('ul.list.ek-list', ks.map(k => li(by[k])))])

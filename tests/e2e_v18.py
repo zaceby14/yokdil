@@ -107,7 +107,7 @@ with sync_playwright() as p:
     ev("document.querySelector('details.more-detail').open = true"); page.wait_for_timeout(200)
     row = page.locator('li.arow[data-key="edat-esdizim"]').first.inner_text()
     check('%50' in row and '↑ +50' in row and 'toplam %25' in row, f'konu satırı: son 30 %50, ↑ +50, toplam %25 ({row.strip()[:80]})')
-    check('güçlenenler' in page.inner_text('main') and 'Edat' in page.inner_text('.risers'), 'Eksikler: "güçlenenler" satırı')
+    check('Güçlenenler' in page.inner_text('main') and 'Edat' in page.inner_text('.risers'), 'Eksikler: "güçlenenler" satırı')
     shot('eksikler-egilim', True)
 
     # 7) Bölüm provası: okuma 15 soru / 60 dk

@@ -92,7 +92,7 @@ export default async function render(root, [mode, id, arg]) {
     // Yanlışlıkla dokununca süre başlamasın: yeni denemede tek onay (Kısa deneme ekranındaki "Başla" doğrudan gelir)
     if (!o && arg !== 'basla' && arg !== 'bastan') {
       const c = KISA[size];
-      root.append(h('a.btn.small', { href: '#/deneme' }, '‹ Deneme'), h('h2', kisaName(size)),
+      root.append(h('a.btn.small.sec-back', { href: '#/deneme' }, '‹ Deneme'), h('h2', kisaName(size)),
         h('section.card.kisa-confirm', h('p', h('b', `${c.n} soru · ${c.min} dk`), ' · ipucu yok'), h('p.small.muted', 'Başlayınca süre işler; sayfadan çıkınca durur.'),
           await privSwitch(),
           h('a.btn.primary.wide.big-btn.kisa-go', { href: `#/deneme/yeni/${size}/basla` }, 'Başla')));

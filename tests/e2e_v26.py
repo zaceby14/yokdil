@@ -34,8 +34,7 @@ with sync_playwright() as p:
     check(sum(k.startswith(('yokdil', 'yds')) for k in k3) == 1, f'alıştırma: 1 çıkmış ({k3})')
     check('Çıkmış' in pg.inner_text('main') or any(':' in k for k in k3[:1]) is False, 'çıkmış etiketi görünür ya da ilk soru özgün')
     pg.goto(BASE + '#/dersler/baglac-zitlik'); pg.wait_for_timeout(1200)
-    btn = pg.locator('button:has-text("test")').first
-    if btn.count(): btn.click(); pg.wait_for_timeout(1200)
+    pg.click('button:has-text("Teste başla")'); pg.wait_for_timeout(1200)
     k4 = st()['sessions'].get('ders:baglac-zitlik', {}).get('keys', [])
     X = lambda k: k.startswith(('yokdil', 'yds'))
     check(sum(X(k) for k in k4) == 2 and X(k4[-1]), f'ders testi sonunda 2 çıkmış ({k4[-3:]})')

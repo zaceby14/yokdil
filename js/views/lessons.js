@@ -63,7 +63,8 @@ export default async function render(root, [id, a1, a2]) {
 }
 
 // Sıradaki ders: bu haftanın okunmamışı, yoksa sıradaki okunmamış
-function nextLesson(ls, isCur, after) {
+export const weekFilter = w => { const g = new Set(w.grammar || []), l = new Set(w.lessons || []); return x => g.has(lessonTopic(x)) || l.has(x.id); };
+export function nextLesson(ls, isCur, after) {
   const un = l => !store.get('progress', 'ders:' + l.id)?.read && l.id !== after?.id;
   return (isCur && ls.find(l => isCur(l) && un(l))) || ls.find(l => un(l) && (!after || (l.order || 0) > (after.order || 0))) || ls.find(un) || null;
 }
@@ -78,7 +79,7 @@ function defterRehberi(root) {
   ];
   const pre = txt => { const p = h('pre'); p.textContent = txt; return p; };
   root.append(
-    h('a.btn.small', { href: '#/dersler' }, '‹ Dersler'),
+    h('a.btn.small.sec-back', { href: '#/dersler' }, '‹ Dersler'),
     h('h2', '📓 Defter rehberi'),
     h('p.note', 'Not karışıksa işe yaramaz. Defteri konuya göre tut; her konu kendi bölümünde dursun.'),
     ...steps.map(([t, m]) => h('section.card.lesson', h('h3', t), h('div', { html: md(m) }))),
@@ -105,32 +106,35 @@ function lesson(root, l, ls = []) {
       onEnd: () => read(), noNext: true
     });
   };
-  // Özet ve kural açık; örnek, çeldirici, ÖSYM… dokununca açılır
-  const OPEN = /^(Kısaca|Kural)$/;
+  // Adım adım: her ekranda tek bölüm. Yan bilgiler (ÖSYM'de nasıl çıkar, deftere, notun) son ekranda katlı
+  const SIDE = /ÖSYM|Deftere|Senin notun/;
   const blocks = l.blocks || [];
-  const hasShort = blocks.some(b => b.h === 'Kısaca');
+  const main = blocks.filter(b => !SIDE.test(b.h || '')), side = blocks.filter(b => SIDE.test(b.h || ''));
   const nx = nextLesson(ls, null, l);
-  const hasRule = blocks.some(b => b.h === 'Kural');
-  const opened = blocks.filter((b, i) => !b.h || OPEN.test(b.h) || (!hasRule && i === (hasShort ? 1 : 0)));
-  const rest = blocks.filter(b => !opened.includes(b));
-  const testCard = h('section.card.lesson-test.hidden', h('h3', `Mini test (${l.checks?.length || 0})`), qbox);
-  const bar = h('div.actbar.lesson-bar');
-  const openTest = () => { bar.remove(); testCard.classList.remove('hidden'); startTest(); testCard.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-  bar.append(l.checks?.length
-    ? h('button.btn.primary.wide', { onclick: openTest }, `Mini test · ${l.checks.length} soru`)
-    : h('button.btn.primary.wide', { onclick: () => { read(); location.hash = '#/dersler'; } }, 'Okudum'));
-  root.append(
-    h('a.btn.small.sec-back', { href: '#/dersler' }, '‹ Dersler'),
-    h('h2', l.title),
-    l.formula ? h('div.formula', l.formula) : null,
-    !hasShort && l.summary ? h('div.note', l.summary) : null,
-    ...lessonBlocks({ blocks: opened }),
-    rest.length ? menu(rest.map(b => fold(b.h, '', h('div.lesson', { html: md(b.md) }), { cls: '.lesson-part' }))) : null,
-    testCard,
-    menu(
-      l.checks?.length ? h('button.mrow.read-btn', { type: 'button', onclick: () => { read(); location.hash = '#/dersler'; } }, h('span.m-txt', h('b', 'Okudum'), h('span.m-sub', 'testi sonra çözerim'))) : null,
-      nx ? row('#/dersler/' + encodeURIComponent(nx.id), 'Sıradaki ders', nx.title, { cls: '.next-row' }) : null),
-    bar
-  );
-  if (store.get('sessions', sid)) setTimeout(openTest);
+  const steps = [...main, null]; // null = son ekran (test)
+  const bar = h('i'), box = h('div.lstep'), act = h('div.actbar.lesson-bar');
+  const prevB = h('button.linkbtn.lprev', { type: 'button', onclick: () => go(i - 1) }, '‹ Önceki');
+  let i = 0;
+  function go(k) {
+    i = Math.max(0, Math.min(k, steps.length - 1));
+    const b = steps[i], n = l.checks?.length || 0;
+    bar.style.width = Math.round((i + 1) / steps.length * 100) + '%';
+    prevB.classList.toggle('hidden', !i);
+    box.innerHTML = ''; act.innerHTML = '';
+    if (b) {
+      box.append(...[i === 0 && l.formula ? h('div.formula', l.formula) : null, ...lessonBlocks({ blocks: [b] })].filter(Boolean));
+      act.append(h('button.btn.primary.wide.lnext', { type: 'button', onclick: () => go(i + 1) }, i + 1 < main.length ? 'Anladım' : n ? 'Anladım, sorulara geç' : 'Anladım'));
+    } else {
+      const test = h('div.lesson-test', h('h3', n ? `${n} soruyla dene` : 'Ders bitti'), n ? null : h('p', 'Okuduysan bitir.'), qbox);
+      box.append(test, menu(side.map(x => fold(x.h.replace('📓 ', ''), '', h('div.lesson', { html: md(x.md) }), { cls: '.lesson-part' })),
+        nx ? row('#/dersler/' + encodeURIComponent(nx.id), 'Sıradaki ders', nx.title, { cls: '.next-row' }) : null));
+      const done = h('button.btn.wide.read-btn', { type: 'button', onclick: () => { read(); location.hash = '#/dersler'; } }, n ? 'Okudum, testi sonra çözerim' : 'Okudum');
+      if (n) act.append(h('button.btn.primary.wide', { type: 'button', onclick: () => { act.remove(); startTest(); } }, 'Teste başla'));
+      box.append(done);
+    }
+    window.scrollTo(0, 0);
+  }
+  root.append(h('div.lhead', h('div.lprog', { 'aria-hidden': 'true' }, bar), h('h2', l.title), prevB), box, act);
+  go(store.get('sessions', sid) ? steps.length - 1 : 0);
+  if (store.get('sessions', sid)) { act.remove(); startTest(); }
 }

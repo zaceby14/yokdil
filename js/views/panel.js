@@ -16,6 +16,7 @@ import { priorities, keyStats, risers, trendText, RECENT_N } from '../priority.j
 import { openRule } from './warmup.js';
 import { reasonCounts } from '../strategy.js';
 import { estimate } from '../estimate.js';
+import { wk7 } from './today.js';
 import { goBtn, menu, row, fold } from '../ui.js';
 const SEC_TR = { bosluk: 'boşluk', cloze: 'cloze', tamamlama: 'cümle tamamlama', 'en-tr': 'çeviri İng→Tr', 'tr-en': 'çeviri Tr→İng', paragraf: 'paragraf tamamlama', ilgisiz: 'ilgisiz cümle', okuma: 'okuma' };
 import { lessons } from '../data.js';
@@ -172,17 +173,19 @@ export default async function render(root) {
   const A = await aids().catch(() => null);
   const reasonBox = A?.errorReasons?.length ? reasonSummary(A.errorReasons) : null;
   LES = new Map();
-  for (const l of await lessons()) { LES.set(l.id, l.id); const t = lessonTopic(l); if (t && !LES.has(t)) LES.set(t, l.id); }
+  const lsAll = await lessons();
+  for (const l of lsAll) { LES.set(l.id, l.id); const t = lessonTopic(l); if (t && !LES.has(t)) LES.set(t, l.id); }
   const best = pri[0] ? { key: pri[0].k, value: pri[0].value, n: pri[0].n } : null;
   root.append(
+    h('div.stat3', h('div.streak', h('b', wk7() + '/7'), h('span', 'gün çalıştın')), h('a.known-count', { href: '#/kartlar' }, h('b', st.knowTotal || 0), h('span', 'net kelime')),
+      h('a', { href: '#/dersler' }, h('b', `${lsAll.filter(l => store.get('progress', 'ders:' + l.id)?.read).length}/${lsAll.length}`), h('span', 'ders bitti'))),
     best ? goBtn('#/gramer/pratik/' + enc(normKey(best.key)) + '/kural', topicName(normKey(best.key)), [best.value != null ? `en zayıf konun · %${Math.round(best.value * 100)} doğru` : 'buradan başla', 'ders + 5 soru'].join(' · '), '.best1') : h('p.muted', 'Biraz soru çözünce eksiklerin burada belirir.'),
     weak.length > 1 ? [h('h3', 'Sonra bunlar'), menu(weak.slice(1).map(w => row('#/gramer/pratik/' + enc(normKey(w.k)) + '/kural', w.label, [w.value != null ? `%${Math.round(w.value * 100)} doğru` : '', w.trend != null ? trendText(w.trend) : '', 'ders + 5 soru'].filter(Boolean).join(' · '), { cls: '.weak-row' })))] : null,
     h('p.small.muted.screen-why', 'Sınavda çok çıkan ve son cevaplarında zorlandığın konular.'),
     ups.length ? h('p.small.risers', '↑ Güçlenenler: ', ups.map(u => `${topicName(u.k)} (+${Math.round(u.trend * 100)})`).join(' · ')) : null,
-    sec('Puan tahmini ve denemeler', mockBox),
-    menu(fold('Kelime durumum', `${st.knowTotal || 0} net · hedef ${+store.settings().vocabGoal || progVocab(await program())}`, vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4)), { cls: '.vocab-fold' })),
+    menu(fold('Puan ve denemeler', 'tahmini puan, deneme sonuçları', mockBox, { cls: '.mock-fold' }), fold('Kelime durumum', `${st.knowTotal || 0} net · hedef ${+store.settings().vocabGoal || progVocab(await program())}`, vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4)), { cls: '.vocab-fold' }),
     // İkincil bölümler: "Ayrıntı ▸" altında (kapalı)
-    h('details.more-detail', h('summary.card', h('b', 'Ayrıntı ▸'), h('span.small.muted', ' konu konu doğruluk, hata nedenleri, unutulan kelimeler, okuma hızı, takvim')),
+    fold('Ayrıntılar', 'konu konu doğruluk, hata nedenleri, unuttuğun kelimeler', [
       sec('Gramer konu doğruluğu', actList(rows(gt, topicName)),
         hinted ? h('p.small.muted.hint-stat', `İpucuyla doğru: ${hinted} (doğruluğa katılmaz)`) : null),
       sec('Soru tipi doğruluğu', typeBox(rows)),
@@ -190,8 +193,8 @@ export default async function render(root) {
         reasonBox || h('p.small.muted', 'Yanlış bir sorunun altında "Neden?" çipine dokun; burada toplanır.'), reasonBox ? reasonAct(A.errorReasons, lapsed, best) : null) : null,
       sec('En çok unuttuğun kelimeler', lapsedBox(lapsed)),
       readLine(),
-      sec('Son 8 hafta', h('div.center', { html: heatmap(act) }), h('p.small.muted.center', `Koyu kare = çok çalışılan gün · odak: son 7 günde ${focusWeek} dk`)),
-      h('a.card.link', { href: '#/notlar' }, h('b', 'Notlarım'), h('span.small.muted', ` ${store.all('notes').filter(n => n.kind === 'quick' && !n.done).length} açık not`)))
+      sec('Son 8 hafta', h('div.center', { html: heatmap(act) }), h('p.small.muted.center', `Koyu kare = çok çalışılan gün · odak: son 7 günde ${focusWeek} dk`))], { cls: '.more-detail' }),
+    row('#/notlar', 'Notlarım', `${store.all('notes').filter(n => n.kind === 'quick' && !n.done).length} açık not`), row('#/ayarlar', 'Ayarlar', 'hedef, tema, senkron', { cls: '.set-row' }))
   );
   drawMocks(mockBox);
 }

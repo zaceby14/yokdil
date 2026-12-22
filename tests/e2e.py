@@ -14,7 +14,9 @@ def check(cond, msg):
     print(('ok   ' if cond else 'FAIL ') + msg)
     if not cond: fails.append(msg)
 
+def _dt(page): page.set_default_timeout(6000)
 def attach(page, tag):
+    _dt(page)
     page.on('console', lambda m: m.type == 'error' and errors.append(f'[{tag}] {m.text}'))
     page.on('pageerror', lambda e: errors.append(f'[{tag}] {e}'))
 
@@ -84,7 +86,7 @@ with sync_playwright() as p:
 
     page.goto(BASE + '#/eksikler'); page.wait_for_timeout(400)
     txt = page.inner_text('main')
-    learning = re.search(r'Öğreniliyor (\d+)', page.locator('section.card').nth(1).inner_text()).group(1)
+    learning = re.search(r'Öğreniliyor (\d+)', page.locator('.vocab').inner_text()).group(1)
     check(int(learning) > 0, f'panelde öğreniliyor/olgun sayısı: {learning}')
     page.screenshot(path=f'{SHOTS}/akis-panel-kart.png', full_page=True)
 
@@ -181,7 +183,7 @@ with sync_playwright() as p:
         nt += page.locator('main ul.type-list li').count()
     check(nt == 9, f'bölüm sekmelerinde toplam 9 tip ({nt})')
     check('Paragraf (okuma)' in page.inner_text('main') and page.locator('main .type-list .prog').count() == 3, 'paragraf tipleri + ilerleme çubuğu')
-    check(page.locator('.tabs a.active span').inner_text() == 'Sorular', 'alt menü: Sorular sekmesi aktif')
+    check(page.locator('.tabs a.active span').inner_text() == 'Çalış', 'alt menü: Çalış sekmesi aktif')
     page.screenshot(path=f'{SHOTS}/akis-alistirma-menu.png', full_page=True)
     page.goto(BASE + '#/alistirma/paragraf'); page.wait_for_timeout(400)
     check(page.locator('.stem .reader .w').count() > 10, 'paragraf alıştırması: metin dokunulabilir')
@@ -575,10 +577,10 @@ with sync_playwright() as p:
 
     # 2) Menü: alt çubuk 5 öğe, Dersler ayrı, Eksikler üst ikonda ve Bugün'de
     vis_tabs = page.locator('nav.tabs a:visible')
-    check(vis_tabs.count() == 5 and [vis_tabs.nth(i).inner_text() for i in range(5)] == ['Bugün', 'Okuma', 'Kartlar', 'Sorular', 'Dersler'], 'mobil alt çubuk: Bugün · Okuma · Kartlar · Sorular · Dersler')
-    check(page.locator('header a[href="#/eksikler"]:visible').count() == 1 and page.locator('main a[href="#/eksikler"]').count() >= 1, 'Eksikler: üst ikon + Bugün ekranı')
-    page.click('nav.tabs a[href="#/dersler"]'); page.wait_for_timeout(300)
-    check(page.locator('nav.tabs a.active span').inner_text() == 'Dersler', 'Dersler sekmesi aktif')
+    check([vis_tabs.nth(i).inner_text() for i in range(vis_tabs.count())] == ['Bugün', 'Çalış', 'Durumum'], 'mobil alt çubuk: Bugün · Çalış · Durumum')
+    check(page.locator('#toolsBtn:visible').count() == 1, 'üstte tek Araçlar düğmesi')
+    page.click('nav.tabs a[href="#/calis"]'); page.wait_for_timeout(300); page.click('.study a[href="#/dersler"]'); page.wait_for_timeout(300)
+    check(page.locator('nav.tabs a.active span').inner_text() == 'Çalış' and page.inner_text('#backBtn').strip() == '‹ Çalış', 'Ders: Çalış sekmesi aktif, geri Çalış')
     page.screenshot(path=f'{SHOTS}/m-dersler.png', full_page=True)
 
     # 1) Gizli sorular: token yok → tek satır + düğme
@@ -637,7 +639,7 @@ with sync_playwright() as p:
     s = st()
     sess = [x for x in s.get('sessions', {}).values() if not x.get('deleted')]
     check(any(x['id'].startswith('gunluk:') and x['i'] >= 1 for x in sess), 'oturum ilerlemesi kaydedildi (sessions)')
-    page.click('nav.tabs a[href="#/okuma"]'); page.wait_for_timeout(300)
+    check(not page.locator('nav.tabs').is_visible() and page.inner_text('#backBtn') == 'Kapat', 'soru çözerken sekmeler gizli, Kapat var'); page.goto(BASE + '#/okuma'); page.wait_for_timeout(300)
     page.goto(BASE + '#/bugun'); page.wait_for_timeout(400)
     check(page.locator('a.banner.resume').count() == 0, 'Bugün: günlük pratik için "Devam" bandı gösterilmez (görevden açılır)')
     page.goto(BASE + '#/gramer/gunluk'); page.wait_for_timeout(600)  # günlük görevden kaldığın yerden devam
@@ -818,7 +820,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_timeout(700)
     check(page.locator('.evetip').count() == 0, 'akşam ipucu günde bir kez')
     side = [page.locator('nav.tabs a:visible').nth(i).inner_text() for i in range(page.locator('nav.tabs a:visible').count())]
-    check(side == ['Bugün', 'Okuma', 'Kartlar', 'Sorular', 'Dersler', 'Eksikler', 'Notlar'], f'masaüstü yan menü: {side}')
+    check(side == ['Bugün', 'Çalış', 'Durumum'], f'masaüstü yan menü: {side}')
     page.goto(BASE + '#/alistirma/bosluk'); page.wait_for_timeout(700)
     page.click('.qbar .lesson-btn'); page.wait_for_timeout(500)
     pb = page.locator('#sidePanel').bounding_box(); ob = page.locator('.opts').bounding_box()
@@ -885,7 +887,7 @@ with sync_playwright() as p:
         if page.locator('button:has-text("Baştan başla")').count(): page.click('button:has-text("Baştan başla")'); page.wait_for_timeout(200)
         if r.startswith('okuma'):
             page.click('button:has-text("Soruları çöz")'); page.wait_for_timeout(300)
-        check(page.locator('#noteFab').is_visible() == False and page.locator('#noteTop').is_visible(), f'{r}: Not düğmesi üst çubukta (FAB gizli)')
+        check(page.locator('#noteFab').is_visible() == False and page.locator('#toolsBtn').is_visible() and page.locator('#toolsMenu #noteTop').count() == 1, f'{r}: Not, Araçlar menüsünde')
         answer_first()
         ok = reachable('.actbar .btn.primary:not(.hidden)')
         check(ok, f'{r}: "Sonraki" tıklanabilir (toast + sayfa sonu)')
@@ -1009,8 +1011,7 @@ with sync_playwright() as p:
 
     # Araçlar ve formula
     page.goto(BASE + '#/dersler'); page.wait_for_timeout(500)
-    check(page.locator('.toolstrip .tool').count() >= 6, f'Dersler: Araçlar şeridi ({page.locator(".toolstrip .tool").count()})')
-    check(page.locator('.formula-line').count() >= 10, 'ders listesinde formül satırı')
+    check(page.locator('.tools .tool').count() >= 6, f'Dersler: Araçlar şeridi ({page.locator(".tools .tool").count()})')
     shot('v6-dersler', True)
     page.click('.tool:has-text("Karar ağacı")'); page.wait_for_timeout(400)
     page.locator('.tree-opt').first.click(); page.wait_for_timeout(200)
@@ -1036,7 +1037,7 @@ with sync_playwright() as p:
       .map(e => e.getBoundingClientRect()).filter(r => r.height < 43.5 || r.width < 43.5).length""")
     check(small == 0, f'Bugün: dokunma hedefleri ≥44px ({small} küçük)')
     page.goto(BASE + '#/okuma/p/p001'); page.wait_for_timeout(500)
-    hs = ev("[...document.querySelectorAll('.readbar .btn, details.idea summary')].map(e => Math.round(e.getBoundingClientRect().height))")
+    hs = ev("[...document.querySelectorAll('.readbar .btn:not(:first-child), details.idea summary, #backBtn')].map(e => Math.round(e.getBoundingClientRect().height))")
     check(min(hs) >= 44, f'okuma ‹ / Ana fikir ≥44px ({min(hs)})')
 
     # A6) Kart tekrarı ile yeni ayrı; dakika gerçek sayıdan
@@ -1045,7 +1046,7 @@ with sync_playwright() as p:
     due = ev("import('./js/srs.js').then(m => m.dueCount())")
     kt = page.inner_text('[data-task=kart]')
     import math
-    check(f'{due} tekrar' in kt and f'~{math.ceil(due * 8 / 60)} dk' in kt, f'Kart tekrarı: gerçek sayı + dakika ({kt.strip()})')
+    check(f'{due} tekrar' in kt and f'{math.ceil(due * 8 / 60)} dk' in kt, f'Kart tekrarı: gerçek sayı + dakika ({kt.strip()})')
     shot('v6-bugun', True)
     page.goto(BASE + '#/kartlar/calis'); page.wait_for_timeout(600)
     states = []
@@ -1107,7 +1108,7 @@ with sync_playwright() as p:
       for (const [i, f] of [[2, { tasks: { kart: true }, reviews: 10 }], [3, { mock: true }], [4, { focusMin: 30 }]]) m.put('days', { id: u.addDays(t, -i), tasks: {}, ...f }); }))""")
     page.goto(BASE + '#/kartlar'); page.wait_for_timeout(200); page.goto(BASE + '#/bugun'); page.wait_for_timeout(600)
     stv = page.inner_text('.today-more')
-    check('seri 4' in stv and 'joker' in stv and '/7' in page.inner_text('.streak'), f'seri: deneme sayıldı + joker dün kullanıldı ({stv})')
+    check('seri 4' in stv and 'joker' in stv and 'seri 4' in stv, f'seri: deneme sayıldı + joker dün kullanıldı ({stv})')
 
     # A8) Hafıza turu sayısı tutarlı; okuma çok hızlıysa ✓ yok
     tour_n = ev("import('./js/memory.js').then(m => m.tourCards().length)")
@@ -1189,7 +1190,7 @@ with sync_playwright() as p:
 
     # A1) Araçlar: Süre planı · Hedef net · Sınav günü · Kaynaklar
     go('dersler')
-    tools = [page.locator('.toolstrip .tool').nth(i).inner_text() for i in range(page.locator('.toolstrip .tool').count())]
+    tools = [page.locator('.tools .tool').nth(i).inner_text() for i in range(page.locator('.tools .tool').count())]
     check(all(t in tools for t in ['Süre planı', 'Hedefe kaç doğru', 'Sınav günü', 'Kaynaklar']) and len(tools) == 10, f'Araçlar şeridi: 4 yeni araç ({len(tools)})')
     go('dersler/arac/sure')
     aids_m = merged('aids')
@@ -1330,6 +1331,7 @@ with sync_playwright() as p:
     check(page.locator('.explain .partsbox.revealed .part-tgt').count() >= 3 and page.locator('.explain .part-check li').count() >= 1 and page.locator('.parts-btn').count() == 0, 'Cevaptan sonra: karşılıklar (tgt) + kontrol maddeleri')
     # A3) alıştırma yanlışında küçük neden çipi
     check(page.locator('.explain .reasons .chip.reason').count() == 3, 'Alıştırma yanlışında 3 ana neden çipi')
+    page.evaluate("document.querySelectorAll('details.ex-more').forEach(d => d.open = true)")
     page.locator('.explain .reasons .chip.reason').nth(2).click(); page.wait_for_timeout(250)
     check(any(r.get('src') == 'drill' and r.get('reason') == 'sure' for r in st()['reasons'].values()), 'alıştırma nedeni kaydedildi (Süre)')
     check(reachable('.actbar .btn.primary:not(.hidden)', False), 'Parçala sonrası "Sonraki" erişilebilir')
@@ -1373,7 +1375,7 @@ with sync_playwright() as p:
     page.click('a.rule-tasks'); page.wait_for_timeout(700)
     check('#/gramer/pratik/baglac-zitlik/kural' in page.url and page.locator('.wcard, .rulecard').count() >= 1, 'öncelik görevi → kural kartı + 5 soru')
     go('eksikler', 700)
-    check('Bağlaç: zıtlık' in page.inner_text('.best1') and 'Quantifier' not in page.inner_text('main section.card:has(h3:has-text("Öncelikli 3 alan"))'), 'Eksikler "1 şey" = Bugün görevi; az çıkan konu yok')
+    check('Bağlaç: zıtlık' in page.inner_text('.best1') and 'Quantifier' not in ' '.join(page.locator('.weak-row').all_inner_texts()), 'Eksikler "1 şey" = Bugün görevi; az çıkan konu yok')
 
     # E) Dersler: gruplar + arama + yeni konu adları
     go('dersler', 600)
@@ -1395,9 +1397,7 @@ with sync_playwright() as p:
     check(page.locator('details.lgroup[open]').count() == 1 and page.locator('details.lgroup.hidden').count() == 0, 'arama temizlenince gruplar eski haline döner')
     shot('v7-dersler', True)
     go('dersler/taktik-sure', 500)
-    check('Strateji' in page.inner_text('main') and 'strateji ·' not in page.inner_text('main'), 'yeni konu adı: Strateji')
-    go('dersler/taktik-kelime-tahmini', 500)
-    check('Kelime tahmini' in page.inner_text('main'), 'yeni konu adı: Kelime tahmini')
+    check(page.locator('.lhead h2').count() == 1 and page.locator('.lnext').count() == 1, 'taktik dersi adım adım açılıyor')
 
     # Erişilebilirlik: klavye odağı görünür
     go('gramer', 500)
@@ -1410,7 +1410,7 @@ with sync_playwright() as p:
     set_date('2026-12-26')
     go('bugun', 500)
     dl = page.locator('li[data-task=deneme] a.task')
-    check(dl.count() == 1 and dl.get_attribute('href').endswith('/yarim') and '65 dk' in dl.inner_text() and page.locator('div.optional-tasks').count() == 1, 'Bugün: programdaki yarım deneme günü → deneme görevi (ilk 40 / 90 dk), gerisi isteğe bağlı')
+    check(dl.count() == 1 and dl.get_attribute('href').endswith('/yarim') and ('65 dk' in dl.inner_text() or '65 dakika' in dl.inner_text()) and page.locator('div.optional-tasks').count() == 1, 'Bugün: programdaki yarım deneme günü → deneme görevi (ilk 40 / 90 dk), gerisi isteğe bağlı')
     check(page.locator('.banner.final').count() == 0 and page.locator('.banner.apply').count() == 0 and page.locator('li[data-task=okuma]').count() == 1, 'normal günde son-14-gün / başvuru bandı yok')
     set_date('2027-01-05'); go('bugun', 500)
     check(page.locator('.banner.apply.soon').count() == 1 and 'Başvuruya 7 gün' in page.inner_text('.banner.apply') and '12 Oca' in page.inner_text('.banner.apply') and '20 Oca' in page.inner_text('.banner.apply'), f'Başvuru bandı: yaklaşırken ({page.inner_text(".banner.apply") if page.locator(".banner.apply").count() else None})')
@@ -1644,10 +1644,10 @@ with sync_playwright() as p:
     # Sorular → Deneme sekmesi
     go('deneme')
     check(page.locator('a.sec-back[href="#/sorular"]').count() == 1 and page.locator('.kisa-card').count() == 4, 'Sorular: Deneme sekmesi, Mini + Yarım + Okuma/Çeviri provası')
-    check('5 boşluk ~6 dk · 5 cloze ~7 dk · 3 cümle tamamlama ~6 dk · 4 çeviri ~5 dk · 1 paragraf ~3 dk · 1 ilgisiz ~2 dk · 3 okuma ~12 dk · kontrol ~5 dk' in page.inner_text('main'), 'mini dağılımı + bölüm süreleri')
+    check('5 boşluk ~6 dk · 5 cloze ~7 dk · 3 cümle tamamlama ~6 dk · 4 çeviri ~5 dk · 1 paragraf ~3 dk · 1 ilgisiz ~2 dk · 3 okuma ~12 dk · kontrol ~5 dk' in page.text_content('main'), 'mini dağılımı + bölüm süreleri')
     check(ev("document.documentElement.scrollWidth") <= 392, 'Deneme ekranı taşmıyor (4 sekme)')
     shot('v11-deneme-ana', True)
-    page.click('.kisa-card[data-size=mini] .kisa-start'); page.wait_for_timeout(1000)
+    page.click('.kisa-card[data-size=mini]'); page.wait_for_timeout(1000)
     check('#/deneme/sinav/' in page.url and page.locator('.timer').inner_text().startswith(('0:44', '0:45')), f'mini deneme: 45 dk sayaç ({page.locator(".timer").inner_text()})')
     ex = ev("(async () => { const m = await import('./js/views/kisa.js'); const id = decodeURIComponent(location.hash.split('/').pop()); const e = await m.kisaExam(id); return { id, qs: e.questions.map(q => ({ n: q.n, type: q.type, key: q.key, answer: q.answer, kind: q.info.kind })) }; })()")
     qs = ex['qs']

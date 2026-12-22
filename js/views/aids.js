@@ -32,7 +32,7 @@ export async function toolsList() {
   return on.sort((x, y) => STRIP.indexOf(x[0]) - STRIP.indexOf(y[0]));
 }
 
-const back = () => h('a.btn.small', { href: '#/dersler' }, '‹ Dersler');
+const back = () => h('a.btn.small.sec-back', { href: '#/dersler' }, '‹ Dersler');
 const arr = x => Array.isArray(x) ? x : [];
 
 export async function toolView(root, kind, id) {

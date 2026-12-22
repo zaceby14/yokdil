@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.click('.foc-go'); pg.wait_for_timeout(1600)
     t = pg.locator('.foc-big').inner_text()
     check(t.startswith('24:'), f'odak geri sayıyor ({t})')
-    check('focusing' in (pg.locator('#swTop').get_attribute('class') or '') and pg.locator('#swTop .sw-time').inner_text().startswith('24:'), 'üst çubukta odak geri sayımı')
+    check('focusing' in (pg.locator('#swTop').get_attribute('class') or '') and pg.locator('#toolsBtn .tools-time').inner_text().startswith('24:'), 'üst çubukta odak geri sayımı')
     # Duraklat kalanı korur
     pg.click('.foc-go'); pg.wait_for_timeout(300)
     paused = pg.locator('.foc-big').inner_text()

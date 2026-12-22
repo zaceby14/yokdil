@@ -1,5 +1,7 @@
 // Uygulama kabuğu: tema, tohum veri, router
 import * as store from './store.js';
+import study from './views/study.js';
+import { initTools, updateBar } from './tools.js';
 import questions from './views/questions.js';
 import * as sync from './sync.js';
 import { loadAll, seedUser, usedSample, wordIndex } from './data.js';
@@ -30,8 +32,8 @@ import { dailyFetch } from './private.js';
 import { finalMode } from './plan.js';
 
 // Sorular sekmesi sınav bölümlerine göre: gramer (= Kelime & Gramer) · cumle · paragraf · cikmis · deneme. alistirma/<tip> = tip oturumu.
-const routes = { sorular: questions, bugun: today, okuma: reading, kartlar: cards, gramer: grammar, cumle: sectionView('cumle'), paragraf: sectionView('paragraf'), alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes, ek };
-const TAB = { gramer: 'sorular', cumle: 'sorular', paragraf: 'sorular', alistirma: 'sorular', cikmis: 'sorular', deneme: 'sorular', ek: 'bugun' };
+const routes = { calis: study, sorular: questions, bugun: today, okuma: reading, kartlar: cards, gramer: grammar, cumle: sectionView('cumle'), paragraf: sectionView('paragraf'), alistirma: drills, eksikler: panel, ayarlar: settings, cikmis: exams, deneme: kisa, dersler: lessons, notlar: notes, ek };
+const TAB = { kartlar: 'calis', okuma: 'calis', sorular: 'calis', gramer: 'calis', cumle: 'calis', paragraf: 'calis', alistirma: 'calis', cikmis: 'calis', deneme: 'calis', dersler: 'calis', ek: 'calis', ayarlar: 'eksikler', notlar: 'eksikler' };
 
 const view = document.getElementById('view');
 let cleanup = null, current = '';
@@ -60,7 +62,7 @@ async function seed() {
 }
 
 // Üst çubuk başlığı: ekranın adı (Bugün'de tarih — "Bugün" görev listesinin başlığında)
-const TITLE = { sorular: 'Sorular', okuma: 'Okuma', kartlar: 'Kartlar', gramer: 'Gramer', cumle: 'Cümle', paragraf: 'Paragraf', alistirma: 'Sorular', cikmis: 'Çıkmış', deneme: 'Deneme', ek: 'Ek çalış', dersler: 'Dersler', eksikler: 'Eksikler', ayarlar: 'Ayarlar', notlar: 'Notlar' };
+const TITLE = { calis: 'Çalış', sorular: 'Soru', okuma: 'Okuma', kartlar: 'Kelime', gramer: 'Kelime ve gramer', cumle: 'Cümle', paragraf: 'Paragraf', alistirma: 'Soru', cikmis: 'Çıkmış sınavlar', deneme: 'Kısa deneme', ek: 'Ek çalış', dersler: 'Ders', eksikler: 'Durumum', ayarlar: 'Ayarlar', notlar: 'Notlarım' };
 function setTitle(name) {
   const t = document.getElementById('topTitle');
   if (!t) return;
@@ -100,7 +102,7 @@ addEventListener('scroll', onScroll, { passive: true });
 
 // Sayfa geçişi: View Transitions varsa içerik yöne göre kayar (üst/alt çubuk sabit); yoksa hafif giriş.
 // Hareket azaltma açıksa geçiş yok. İlk açılış ve senkron yenilemesi geçişsiz.
-const ORDER = ['bugun', 'okuma', 'kartlar', 'sorular', 'dersler', 'eksikler', 'notlar', 'ayarlar'];
+const ORDER = ['bugun', 'calis', 'eksikler'];
 let lastHash = location.hash, navTok = 0;
 const parts = hs => (hs.replace(/^#\/?/, '') || 'bugun').split('/');
 function navDir(prev, next) {
@@ -136,6 +138,7 @@ async function route(anim) {
   setCtx(null);
   document.body.classList.remove('qmode');
   document.body.dataset.route = [r, ...rest].join('-');
+  updateBar();
   setActive(r);
   view.innerHTML = '';
   const root = h('div.page' + (anim === 'sync' ? '' : '.fresh') + (anim === true ? '.enter' : ''));
@@ -186,13 +189,14 @@ async function main() {
     try { dedupeCards(store); } catch {}
     // oturum ekranlarını bozma; liste/özet ekranlarını yenile
     const deep = (location.hash.split('/').length > 2);
-    if (['bugun', 'eksikler', 'ayarlar', 'kartlar', 'okuma', 'dersler', 'notlar'].includes(current) && !deep) route('sync');
+    if (['bugun', 'calis', 'sorular', 'eksikler', 'ayarlar', 'kartlar', 'okuma', 'dersler', 'notlar'].includes(current) && !deep) route('sync');
   });
   addEventListener('hashchange', navigate);
   initNotes();
   initFocus();
   initStopwatch();
   initPen();
+  initTools();
   keyboardWatch();
   route();
   setTimeout(() => eveTip(), 25 * 60000); // uyku uyarısı açılışta değil, 25 dk çalışınca

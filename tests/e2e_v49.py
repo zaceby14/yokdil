@@ -24,7 +24,7 @@ with sync_playwright() as p:
     check(r['tset'] == 5 and r['total'] == 9, f"günlük set: 9 soru, 5 tip sorusu ({r})")
     pg.goto(BASE + '#/bugun')
     pg.wait_for_timeout(800)
-    check('9 soru' in pg.inner_text('li[data-task="gramer"]') and '~12 dk' in pg.inner_text('li[data-task="gramer"]'), 'Bugün: gramer 9 soru · ~12 dk')
+    check('9 soru' in pg.inner_text('li[data-task="gramer"]') and '12 dakika' in pg.inner_text('li[data-task="gramer"]'), 'Bugün: gramer 9 soru · ~12 dk')
     # 2) 00:30 → hâlâ 30 Kasım (önceki gün); kart 'İyi' → vadesi 1 Aralık 04:00
     ev("import('./js/plan.js').then(P => P.tick('gramer'))")
     c.clock.set_system_time(datetime.datetime(2026, 12, 1, 0, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=3))))

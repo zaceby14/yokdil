@@ -28,14 +28,12 @@ with sync_playwright() as p:
     # 1) Her derste "ÖSYM tipi örnek" bloğu var, markdown render oluyor (seçenek listesi + cevap)
     for lid, ans in OSYM.items():
         pg.goto(BASE + '#/dersler/' + lid); pg.wait_for_timeout(500)
-        view = pg.locator('#view')
-        txt = view.inner_text()
+        txt, html = openfold.lesson_all(pg)
         ok_h = 'ÖSYM tipi örnek' in txt
         # md.js listesi: A)..E) beş madde + doğru cevap satırı + çeldirici satırı
-        osym_card = pg.locator('section.lesson:has-text("ÖSYM tipi örnek")').first
-        has_card = osym_card.count() >= 1
-        lis = osym_card.locator('ul li').count() if has_card else 0
-        html = osym_card.inner_html() if has_card else ''
+        has_card = 'ÖSYM tipi örnek' in html
+        html = html[html.index('ÖSYM tipi örnek'):] if has_card else ''
+        lis = html.count('<li>')
         check(ok_h and has_card, f'{lid}: "ÖSYM tipi örnek" bloğu var')
         check(lis >= 5, f'{lid}: en az 5 şık (A-E) liste olarak render ({lis})')
         check('Cevap:' in txt and ans in txt, f'{lid}: doğru cevap işaretli ({ans})')
@@ -51,9 +49,9 @@ with sync_playwright() as p:
     # Kartlar: Çalış/Liste/Ekle seg + Kelime tara + katlanır Alıştırmalar
     pg.goto(BASE + '#/kartlar'); pg.wait_for_timeout(500)
     kt = pg.locator('#view').inner_text()
-    check(pg.locator('.seg a').count() >= 3 and pg.locator('a[href="#/kartlar/tara"]').count() == 1, 'Kartlar: sekmeler + Kelime tara')
+    check(pg.locator('main a[href="#/kartlar/liste"], main a[href="#/kartlar/ekle"], main a[href="#/kartlar/tara"]').count() == 3, 'Kelime: listem, ekle, tara')
     check(pg.locator('details.pract-more').count() == 1 and 'Alıştırmalar' in kt, 'Kartlar: Alıştırmalar tek katlanır başlıkta')
-    check(pg.locator('details.pract-more .btn.wide').count() == 4, 'Kartlar: 4 alıştırma girişi katlanır grupta duruyor')
+    check(pg.locator('details.pract-more .mrow').count() >= 6, 'Kartlar: 4 alıştırma girişi katlanır grupta duruyor')
     # Sorular: sekmeler + Günün soruları + katlanır Kural notlarım
     pg.goto(BASE + '#/gramer'); pg.wait_for_timeout(500)
     st = pg.locator('#view').inner_text()

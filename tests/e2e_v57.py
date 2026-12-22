@@ -16,9 +16,9 @@ with sync_playwright() as p:
 
     # 1) Ders: çeldirici + 📓 Deftere blokları görünür
     pg.goto(BASE + '#/dersler/baglac-zitlik'); pg.wait_for_timeout(500)
-    txt = pg.locator('#view').inner_text()
+    txt, _h = openfold.lesson_all(pg)
     check('Çeldirici / sık hata' in txt, 'derste "Çeldirici / sık hata" bloğu var')
-    check('📓 Deftere' in txt and 'Deftere başlık' in txt, 'derste "📓 Deftere" bloğu + başlık önerisi var')
+    check('Deftere' in txt and 'Deftere başlık' in txt, 'derste "📓 Deftere" bloğu + başlık önerisi var')
     check("ÖSYM'de nasıl çıkar" in txt, 'derste "ÖSYM\'de nasıl çıkar" notu var')
     pg.screenshot(path=f'{SH}/ders-zengin.png', full_page=True)
 

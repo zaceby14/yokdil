@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ev("import('./js/store.js').then(m => { m.setSetting('warmup', false); m.setSetting('adapt', true); })")
     pg.goto(BASE + '#/kartlar'); pg.wait_for_timeout(200); pg.goto(BASE + '#/bugun'); pg.wait_for_timeout(800)
     sb = pg.locator('.start-btn')
-    check(sb.count() == 1 and 'Başla: ' in sb.inner_text(), f'Bugün: tek "Başla" düğmesi ({sb.inner_text() if sb.count() else None})')
+    check(sb.count() == 1 and 'Başla' in sb.inner_text(), f'Bugün: tek "Başla" düğmesi ({sb.inner_text() if sb.count() else None})')
     first = pg.locator('ul.tasks:not(.extra) > li[data-task]').first.get_attribute('data-task')
     check(first in ('gramer', 'kisa', 'deneme'), f'görev sırası gramer ile (deneme günü deneme ile) başlıyor ({first})')
     check(pg.locator('details.today-more').count() == 1 and True, 'ek kartlar "Daha fazla" altında kapalı')

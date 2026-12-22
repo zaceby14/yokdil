@@ -78,8 +78,7 @@ async function home(root) {
         h('p.small.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
         ad.rate != null ? h('p.small.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null,
         nWrite ? h('p.small.muted.write-count', `✍ ${nWrite} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${nWrite > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null,
-        r.wrote ? h('p.small.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null], { cls: '.card-state' }),
-      row('#/notlar', 'Notlarım', 'hızlı notlar, karta çevir')));
+        r.wrote ? h('p.small.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null], { cls: '.card-state' })));
 }
 
 function hl(ctx, word) {

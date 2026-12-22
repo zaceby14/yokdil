@@ -24,10 +24,12 @@ with sync_playwright() as p:
     # 1) Sekmeler
     go('gramer')
     check(pg.locator('a.sec-back[href="#/sorular"]').count() == 1, 'bölüm ekranı → geri Sorular')
-    check(pg.inner_text('#topTitle') == 'Gramer' and pg.locator('.tabs a.active span').inner_text() == 'Sorular', 'başlık Gramer, alt menü Sorular')
+    check(pg.inner_text('#topTitle') == 'Kelime ve gramer' and pg.locator('.tabs a.active span').inner_text() == 'Çalış' and pg.inner_text('#backBtn').strip() == '‹ Soru', 'başlık, alt menü Çalış, geri Soru')
     go('sorular')
     rows = pg.locator('.sec-menu a').evaluate_all("as => as.map(a => a.getAttribute('href'))")
-    check(rows == ['#/gramer', '#/cumle', '#/paragraf', '#/cikmis', '#/deneme'], f'Sorular: 5 bölüm ({rows})')
+    check(rows == ['#/gramer', '#/cumle', '#/paragraf'], f'Sorular: 3 bölüm ({rows})')
+    go('calis'); rows = pg.locator('.study a').evaluate_all("as => as.map(a => a.getAttribute('href'))")
+    check(rows == ['#/kartlar', '#/sorular', '#/okuma', '#/dersler', '#/cikmis', '#/deneme'], f'Çalış: 6 giriş ({rows})'); go('sorular')
     check(pg.locator('main a[href="#/ek"]').count() == 1 and pg.locator('.gobtn').count() == 1, 'Sorular: tek büyük düğme + Ek çalış')
     go('gramer')
 

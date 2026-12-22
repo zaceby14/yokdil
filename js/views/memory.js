@@ -55,7 +55,7 @@ export async function counts() {
 }
 
 export default async function memory(root, mode, tabs) {
-  root.append(tabs, h('a.btn.small', { href: '#/kartlar' }, '‹ Kartlar'), h('h2', EX[mode] || 'Alıştırma'));
+  root.append(tabs, h('a.btn.small.sec-back', { href: '#/kartlar' }, '‹ Kartlar'), h('h2', EX[mode] || 'Alıştırma'));
   const box = h('div');
   root.append(box);
   const done = doneToday(mode);

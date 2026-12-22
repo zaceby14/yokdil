@@ -506,7 +506,7 @@ function wrongMode(root, e, sec, half = false) {
   const qs = halfQs(e, half).filter(q => (sec === ALL || (SECTION_OF[q.type] || 'diger') === sec) && pr?.answers?.[q.n] !== q.answer);
   const el = h('div');
   const nm = sec === ALL ? 'Tüm yanlışlar' : `${SEC_LBL[sec] || sec} · yanlışlar`;
-  root.append(h('a.btn.small', { href: baseOf(e) + '/sonuc/' + encodeURIComponent(e.id) + sfx(half) }, '‹ Sonuç'), h('h2', nm), el);
+  root.append(h('a.btn.small.sec-back', { href: baseOf(e) + '/sonuc/' + encodeURIComponent(e.id) + sfx(half) }, '‹ Sonuç'), h('h2', nm), el);
   if (!qs.length) { el.append(h('p.muted', 'Bu bölümde yanlış yok.')); return; }
   const go = its => runQuiz(el, its, { extra: lessonLink, name: `${e.title || e.id} · ${sec === ALL ? 'yanlışlar' : SEC_LBL[sec] || sec}`, source: e.kisa ? 'Kısa deneme' : 'Çıkmış',
     onAnswer: (it, ok, k, m) => answer(it.key, ok, e.kisa ? { ...it.info, src: 'kisa' } : it.info, m) });
@@ -526,7 +526,7 @@ async function typeMode(root, type, srcF = 'osym') {
   const order = (srcF === 'hepsi' ? [...ord(pick.filter(x => x.osym)), ...ord(pick.filter(x => !x.osym))] : ord(pick)).slice(0, 10).map(x => x.it);
   const el = h('div');
   const cnt = k => all.filter(x => k === 'hepsi' || (k === 'yayinevi') !== x.osym).length;
-  root.append(h('a.btn.small', { href: '#/cikmis' }, '‹ Çıkmış'), h('h2', typeName(type)),
+  root.append(h('a.btn.small.sec-back', { href: '#/cikmis' }, '‹ Çıkmış'), h('h2', typeName(type)),
     h('div.seg.small.srcseg', [['osym', 'ÖSYM'], ['yayinevi', 'Yayınevi'], ['hepsi', 'Hepsi']].map(([k, l]) =>
       h('a' + (srcF === k ? '.active' : ''), { href: `#/cikmis/tip/${type}/${k}` }, `${l} (${cnt(k)})`))), el);
   if (!order.length) { el.append(h('p.muted', 'Bu kaynakta bu tipte soru yok')); return; }

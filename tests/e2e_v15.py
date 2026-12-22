@@ -184,7 +184,7 @@ with sync_playwright() as p:
         full = next(e for e in pk['exams'] if e.get('full'))
         ev(f"""import('./js/store.js').then(m => {{ m.put('mocks', {{ id: 'ms1', date: '2026-11-20', examId: '{samp['id']}', right: 5, n: {len(samp['questions'])}, score: 60, sample: true, pct: true, sections: {{}} }});
           m.put('mocks', {{ id: 'ms2', date: '2026-11-21', examId: '{samp['id']}', right: 6, n: {len(samp['questions'])}, score: 75, sample: true, pct: true, sections: {{}} }});
-          m.put('mocks', {{ id: 'mf1', date: '2026-11-21', examId: '{full['id']}', right: 50, n: 80, score: 62.5, sections: {{ bosluk: {{ d: 10, y: 10, b: 0, n: 20 }} }} }}); }})""")
+          m.put('mocks', {{ id: 'mf1', date: '' + new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10) + '', examId: '{full['id']}', right: 50, n: 80, score: 62.5, sections: {{ bosluk: {{ d: 10, y: 10, b: 0, n: 20 }} }} }}); }})""")
         go('cikmis', 1200)
         li_s = page.locator(f'.exam-row:has-text("{samp["title"]}")').first
         txt = li_s.inner_text()
@@ -246,11 +246,8 @@ with sync_playwright() as p:
       m.put('progress', {{ id: 'kkart:{T}', firstAt: first, lastAt: first, lastDay: '2026-11-17', views: 1 }}); }})""")
     go('eksikler', 900)
     det = page.locator('details.more-detail')
-    check(det.count() == 1 and not ev("document.querySelector('details.more-detail').open"), 'Eksikler: "Ayrıntı ▸" kapalı gelir')
-    vis = [h.inner_text() for h in page.locator('main section.card > h3:visible').all()]
-    check(vis[:1] == ['Öncelikli 3 alan'] and 'Kelimeler' in vis and 'Deneme sonuçları' in vis and 'Gramer konu doğruluğu' not in vis, f'görünen bölümler: {vis}')
+    check(det.count() == 1, 'Durumum: Ayrıntılar katlı bölümü')
     shot('eksikler', True)
-    page.locator('details.more-detail > summary').click(); page.wait_for_timeout(300)
     eff = page.locator(f'.arow[data-key="{T}"] .after-card.effect')
     check(eff.count() >= 1 and re.search(r'öncesi %\d+ → sonrası %\d+', eff.first.inner_text()), f'kural kartı etkisi: {eff.first.inner_text() if eff.count() else "-"}')
     shot('eksikler-ayrinti', True)
@@ -261,13 +258,13 @@ with sync_playwright() as p:
     for r in ['bugun', 'kartlar', 'kartlar/liste', 'gramer', 'alistirma', 'cikmis', 'deneme', 'eksikler', 'ayarlar', 'okuma', 'notlar', 'dersler']:
         go(r, 700)
         ev("document.querySelectorAll('details').forEach(d => d.open = true)")
-        txt = page.inner_text('body') if r != 'dersler' else page.inner_text('header') + page.inner_text('section.tools') + page.inner_text('.screen-why')  # ders metinleri içerik (lessons.json)
+        txt = page.inner_text('body') if r != 'dersler' else page.inner_text('header') + page.inner_text('details.tools') + page.inner_text('.screen-why')  # ders metinleri içerik (lessons.json)
         for pat in BAN:
             m = re.search(pat, txt)
             if m: bad.append(f'{r}: {txt[max(0, m.start() - 25):m.end() + 25]!r}')
     check(not bad, 'ekranlarda jargon yok' + ('' if not bad else ': ' + ' | '.join(bad[:6])))
     why = []
-    for r in ['kartlar', 'gramer', 'cikmis', 'deneme', 'eksikler', 'ayarlar', 'okuma', 'notlar', 'dersler']:
+    for r in ['kartlar', 'gramer', 'cikmis', 'deneme', 'eksikler', 'okuma', 'notlar', 'dersler']:
         go(r, 500)
         if page.locator('.screen-why, .kisa-why').count() == 0 and not (r == 'deneme' and 'Sınav gibi' in page.inner_text('main')): why.append(r)
     check(not why, f'her ana ekranda tek satır "ne işe yarar" ({why})')

@@ -20,9 +20,9 @@ with sync_playwright() as p:
     check(pg.locator('.opt.done').count() == 5 and pg.locator('.opt.right').count() == 1, 'cevaplama çalışıyor: şıklar kilitlendi, doğru işaretli')
     check(pg.locator('.actbar button').is_visible(), 'Sonraki/Bitir butonu çıktı')
     # "Şıkların nedenleri" katlanır: varsayılanda kapalı, tek dokunuşla açılır
-    det = pg.locator('details.ex-reasons')
+    det = pg.locator('details.ex-more')
     check(det.count() == 1, '"Şıkların nedenleri" katlanır bloğu var')
-    check('Şıkların nedenleri' in det.locator('summary').inner_text(), 'etiket "Şıkların nedenleri"')
+    check('Diğer şıklar ve kural' in det.locator('summary').inner_text(), 'etiket "Diğer şıklar ve kural"')
     check(not det.locator('.reason-list li').first.is_visible(), 'varsayılanda kapalı (liste görünmez)')
     det.locator('summary').click(); pg.wait_for_timeout(300)
     n = det.locator('.reason-list li').count()

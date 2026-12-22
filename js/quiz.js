@@ -138,11 +138,12 @@ export function runQuiz(root, items, opts = {}) {
         const tipEl = it.tip ? h('div.tip', (it.why ? 'Kalıp / taktik: ' : 'Taktik: ') + it.tip) : null;
         // Şıkların nedenleri: her yanlış şık için tek satır gerekçe (tek dokunuşla açılır)
         const reasons = optionReasons(it, ok ? null : k);
-        if (reasons.length) exp.append(h('details.ex-reasons',
-          h('summary.small', 'Şıkların nedenleri'),
+        const reasonsEl = reasons.length ? h('div.ex-reasons',
+          h('b.small', 'Diğer şıklar'),
           h('ul.reason-list', reasons.map(r => h('li' + (r.mine ? '.mine' : ''),
-            h('span.rl', r.letter + ')'), h('span', r.text))))));
-        const more = h('details.ex-more', h('summary.small', tipEl || !ok ? 'Kural ve not ▸' : 'Daha ▸'));
+            h('span.rl', r.letter + ')'), h('span', r.text))))) : null;
+        const more = h('details.ex-more', h('summary', reasons.length ? 'Diğer şıklar ve kural' : 'Kural ve not'));
+        if (reasonsEl) more.append(reasonsEl);
         if (tipEl) more.append(tipEl);
     // Yanlışta: kuralı not defterine (site + kâğıt defter)
     const tpc = it.info?.topic;
@@ -157,7 +158,7 @@ export function runQuiz(root, items, opts = {}) {
     }
         hintBtn?.remove();
         // Tek kural kutusu: kişisel kural varsa "Kalıp" gizlenir
-        if (!ok) ruleFor(it.info?.topic, [it.options[it.answer], it.options[k]].map(String)).then(r => { if (!r || !exp.isConnected) return; tipEl?.remove(); more.insertBefore(ruleBox(r), more.children[1] || null); });
+        if (!ok) ruleFor(it.info?.topic, [it.options[it.answer], it.options[k]].map(String)).then(r => { if (!r || !exp.isConnected) return; tipEl?.remove(); more.append(ruleBox(r)); });
         // 2. yanlış aynı konudan: kural kartı burada, geri bildirimde (sonraki soruya değil)
         if (!ok && !replay && opts.coach) { const ck = keyOf(it.info); if (ck) { wrongN[ck] = (wrongN[ck] || 0) + 1;
           if (wrongN[ck] >= 3 && !paneled.has(ck)) { paneled.add(ck); import('./views/warmup.js').then(m => m.choicePanel(ck)).then(el => { if (el && exp.isConnected) exp.insertBefore(el, exp.querySelector('.ex-more')); }).catch(() => {}); }
@@ -168,7 +169,7 @@ export function runQuiz(root, items, opts = {}) {
         // Çeviri: blokların karşılıkları + kontrol maddeleri
         if (it.parts?.length) { partsBtn?.remove(); partsSlot.innerHTML = ''; const pb = it.autoParts ? null : partsBox(it, true); if (pb) exp.append(h('div.small.muted', 'Parça parça:'), pb); }
         // Yanlışta küçük "neden" çipleri (isteğe bağlı)
-        if (!ok && it.info?.kind && opts.reasons !== false) reasonList().then(rs => { const row = reasonChips(rs, it.key, { src: it.info.kind, dtype: it.info.dtype || '', topic: it.info.topic || '' }); if (row && exp.isConnected) exp.insertBefore(row, exp.querySelector('.ex-more')); }).catch(() => {});
+        if (!ok && it.info?.kind && opts.reasons !== false) reasonList().then(rs => { const row = reasonChips(rs, it.key, { src: it.info.kind, dtype: it.info.dtype || '', topic: it.info.topic || '' }); if (row && exp.isConnected) more.append(row); }).catch(() => {});
         const x = opts.extra?.(it, ok); if (x) Promise.resolve(x).then(n => n && more.append(n));
         more.append(h('div.small.muted', 'Kelimeye dokun → karta ekle'));
         const xt = opts.extraTop?.(it, ok); if (xt) exp.append(xt);

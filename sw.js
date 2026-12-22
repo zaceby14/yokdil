@@ -1,5 +1,5 @@
 // Service worker: uygulama kabuğu önbellekte, data/ ağ öncelikli
-const VER = 'yokdil-v78';
+const VER = 'yokdil-v80';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/util.js', 'js/merge.js', 'js/store.js', 'js/data.js', 'js/plan.js', 'js/srs.js', 'js/mistakes.js',
@@ -14,7 +14,8 @@ const SHELL = [
   'js/strategy.js', 'js/reasons.js', 'js/views/strategy.js', 'js/views/guess.js', 'js/stars.js',
   'js/kisa.js', 'js/readpick.js', 'js/views/kisa.js',
   'js/warm.js', 'js/views/warmup.js', 'js/autoparts.js', 'js/priority.js', 'js/adapt.js', 'js/estimate.js', 'js/stopwatch.js', 'js/pen.js', 'js/views/newflow.js', 'js/views/freeprac.js',
-  'js/sections.js', 'js/views/section.js', 'js/views/ek.js', 'js/views/questions.js', 'js/ui.js'
+  'js/sections.js', 'js/views/section.js', 'js/views/ek.js', 'js/views/questions.js', 'js/ui.js', 'js/tools.js', 'js/views/study.js',
+  'fonts/schibsted-grotesk-latin.woff2', 'fonts/schibsted-grotesk-latin-ext.woff2', 'fonts/literata-latin.woff2', 'fonts/literata-latin-ext.woff2'
 ];
 
 // Yeni sürüm: önbelleği HTTP önbelleğini atlayarak doldur; sayfa "Yenile" deyince devreye gir
