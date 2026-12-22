@@ -17,6 +17,7 @@ import { SPK } from '../tappable.js';
 import { inLadder, hardAgain, needWrite, writeResult, useWrite, WRITE_MAX, tallyWrite } from '../srs.js';
 import { typoOk, blank } from '../memory.js';
 import { setCtx } from '../ctx.js';
+import { goBtn, menu, row, fold } from '../ui.js';
 import { nextTaskBtn, cardMin, NEW_VIEWS } from '../tasks.js';
 import { loadStars, hasStars, starOf, starsEl, starRow, STAR_TIP } from '../stars.js';
 
@@ -28,10 +29,8 @@ const POS_TR = { n: 'isim', v: 'fiil', adj: 'sıfat', adv: 'zarf', conj: 'bağla
 const STATE_TR = { new: 'Yeni', learning: 'Öğreniliyor', relearn: 'Unuttuğun', review: 'Tekrarda', known: 'Biliyorum' };
 const stateTr = c => isGraduated(c) ? 'Öğrenildi' : STATE_TR[c.state || 'new'] || c.state;
 
-function tabs(active) {
-  return h('div.seg', [['', 'Çalış'], ['liste', 'Liste'], ['ekle', '+ Ekle']].map(([k, l]) =>
-    h('a' + (active === k ? '.active' : ''), { href: '#/kartlar' + (k ? '/' + k : '') }, l)));
-}
+// Alt ekranlarda tek geri yolu
+const tabs = () => h('a.btn.small.sec-back', { href: '#/kartlar' }, '‹ Kartlar');
 
 export default async function render(root, [mode, id]) {
   await loadStars();
@@ -57,31 +56,30 @@ async function home(root) {
   const st = stats();
   const gp = gapPool().length;
   const ec = await exCounts();
-  const exBtn = (k, sub) => ec[k] ? h('a.btn.wide', { href: '#/kartlar/' + k }, h('span', h('b', EX[k]), h('br'), h('span.small.muted', sub)))
-    : h('span.btn.wide.disabled', h('span', h('b', EX[k]), h('br'), h('span.small.muted', 'kart çalıştıkça açılır')));
+  const exRow = (k, sub) => ec[k] ? row('#/kartlar/' + k, EX[k], sub) : h('div.mrow.dim', h('span.m-txt', h('b', EX[k]), h('span.m-sub', 'kart çalıştıkça açılır')));
   const ladder = store.all('cards').filter(inLadder).length;
-  root.append(tabs(''),
-    h('p.small.muted.screen-why', 'Kelimeleri unutmadan, tam zamanında tekrar et.'),
-    h('div.stats3', h('div', h('b', due), h('span', 'tekrar')), h('div', h('b', nq), h('span', 'yeni (bugün)')),
-      h('div.known-box', { title: 'Biliyorum + öğrenildi + 21 günü geçmiş kalıcı kartlar' }, h('b', st.knowTotal || 0), h('span', `net biliyorsun / ${store.all('cards').length}`))),
-    h('div.row2',
-      h('a.btn.wide.big-btn' + (due || !nq ? '.primary' : '') + (due ? '' : '.disabled'), { href: '#/kartlar/calis' }, h('span', h('b', due ? `Tekrar (${due})` : 'Tekrar yok'), h('br'), h('span.small', due ? `~${cardMin(due)} dk` : 'bugünlük bitti'))),
-      h('a.btn.wide.big-btn' + (nq && !due ? '.primary' : '') + (nq ? '' : '.disabled'), { href: '#/kartlar/yeni' }, h('span', h('b', nq ? `Yeni (${nq})` : 'Yeni yok'), h('br'), h('span.small.muted', nq ? `~${cardMin(nq * NEW_VIEWS)} dk` : 'bugünkü sayı doldu')))),
-    freeBtn(!due && !nq),
-    (() => { const ad = adaptNew(store.all('cards'), dayKey()); return ad.rate != null ? h('p.small.center.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null; })(),
-    (() => { const n = store.all('cards').filter(c => needWrite(c)).length; return n ? h('p.small.center.write-count', `✍ ${n} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${n > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null; })(),
-    (() => { const r = dayRec(); return r.wrote ? h('p.small.center.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null; })(),
-    h('p.small.muted.center.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
-    h('div.row2',
-      h('a.btn.wide', { href: '#/kartlar/tara' }, h('span', h('b', 'Kelime tara'), h('br'), h('span.small.muted', 'bildiklerini hızla ele'))),
-      gp >= GAP_MIN ? h('a.btn.wide', { href: '#/kartlar/bosluk' }, h('span', h('b', 'Boşluk doldurma'), h('br'), h('span.small.muted', 'kendi kartlarınla')))
-        : h('span.btn.wide.disabled', h('span', h('b', 'Boşluk doldurma'), h('br'), h('span.small.muted', `${gp}/${GAP_MIN} kartta açılır`)))),
-    h('a.btn.wide.guess-link', { href: '#/kartlar/tahmin' }, h('span', h('b', 'Bağlamdan tahmin'), h('br'), h('span.small.muted', 'cümleden anlamı çıkar · 10 soru'))),
-    h('details.pract-more.more-group', { open: ec.yaz || ec.es || ec.aile || ec.hafiza ? true : null },
-      h('summary', h('b', 'Alıştırmalar'), ladder ? h('span.small.muted', ` · ${ladder} kart pekiştiriliyor`) : null),
-      h('div.row2', exBtn('yaz', 'anlamdan kelimeyi yaz'), exBtn('es', 'eş anlamlısını bul'), exBtn('aile', 'doğru biçimi seç'), exBtn('hafiza', 'zorlandıkların + bugünkü yanlışlar'))),
-    h('a.card.link.small', { href: '#/notlar' }, h('b', 'Notlarım'), h('span.small.muted', ' hızlı notlar, karta çevir'))
-  );
+  const rep = ['#/kartlar/calis', `Tekrar · ${due} kart`, `~${cardMin(due)} dk`], nw = ['#/kartlar/yeni', `Yeni kelime · ${nq}`, `~${cardMin(nq * NEW_VIEWS)} dk`];
+  const nWrite = store.all('cards').filter(c => needWrite(c)).length, r = dayRec(), ad = adaptNew(store.all('cards'), dayKey());
+  root.append(
+    due ? goBtn(...rep, '.go-rep') : nq ? goBtn(...nw, '.go-new') : h('div.card.done-day', h('b', 'Kartlar bugünlük bitti ✓')),
+    !due && !nq ? freeBtn(true) : null,
+    due && nq ? menu(row(...nw, { cls: '.go-new' })) : null,
+    h('p.small.muted.screen-why', `${st.knowTotal || 0} kelimeyi net biliyorsun · destende ${store.all('cards').length} kart var.`),
+    menu(
+      row('#/kartlar/liste', 'Kelime listem', 'ara, düzenle'),
+      row('#/kartlar/ekle', 'Kelime ekle', ''),
+      row('#/kartlar/tara', 'Kelime tara', 'bildiklerini hızla ele')),
+    menu(
+      fold('Alıştırmalar', 'boşluk, tahmin, yazma, eş anlamlı' + (ladder ? ` · ${ladder} kart pekişiyor` : ''), menu(
+        gp >= GAP_MIN ? row('#/kartlar/bosluk', 'Boşluk doldurma', 'kendi kartlarınla') : h('div.mrow.dim', h('span.m-txt', h('b', 'Boşluk doldurma'), h('span.m-sub', `${gp}/${GAP_MIN} kartta açılır`))),
+        row('#/kartlar/tahmin', 'Bağlamdan tahmin', 'cümleden anlamı çıkar · 10 soru', { cls: '.guess-link' }),
+        exRow('yaz', 'anlamdan kelimeyi yaz'), exRow('es', 'eş anlamlısını bul'), exRow('aile', 'doğru biçimi seç'), exRow('hafiza', 'zorlandıkların + bugünkü yanlışlar')), { cls: '.pract-more' }),
+      fold('Kart durumum', `${st.learning} öğreniliyor · ${st.mature} oturmuş`, [
+        h('p.small.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
+        ad.rate != null ? h('p.small.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null,
+        nWrite ? h('p.small.muted.write-count', `✍ ${nWrite} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${nWrite > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null,
+        r.wrote ? h('p.small.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null], { cls: '.card-state' }),
+      row('#/notlar', 'Notlarım', 'hızlı notlar, karta çevir')));
 }
 
 function hl(ctx, word) {
@@ -367,6 +365,7 @@ function list(root) {
   let widx = null;
   const tagOk = (c, t) => (c.tags || []).includes(t) || (widx?.get((c.word || '').trim().toLowerCase())?.tags || []).includes(t);
   wordIndex().then(m => { widx = m; if (fs.value.startsWith('tag:')) draw(); });
+  let show = 40;
   const draw = () => {
     const s = q.value.trim().toLowerCase();
     let cs = store.all('cards').filter(c =>
@@ -376,17 +375,17 @@ function list(root) {
     cs.sort((a, b) => (sort.value === 'star' ? (starOf(b.word) || 0) - (starOf(a.word) || 0) : 0) || (a.word || '').localeCompare(b.word || '', 'en'));
     count.textContent = cs.length + ' kart';
     ul.innerHTML = '';
-    for (const c of cs.slice(0, 300)) ul.append(h('li', h('a', { href: '#/kartlar/duzenle/' + encodeURIComponent(c.id) },
+    for (const c of cs.slice(0, show)) ul.append(h('li', h('a', { href: '#/kartlar/duzenle/' + encodeURIComponent(c.id) },
       h('b', { lang: 'en' }, c.word), stars ? starsEl(c.word, { tag: 'span' }) : null, h('span.small.muted', `${c.tr || ''}`),
       !(c.tr || '').trim() ? h('span.chip.bad.small', 'anlam eksik') : null,
       h('span.chip.small', stateTr(c)), needWrite(c) ? h('span.chip.small.warn', 'yazma') : null),
       c.state === 'known' ? h('button.btn.small.undo', { onclick: () => { unKnow(c); toast('Yeni kelimelere geri alındı'); draw(); } }, 'Geri al') : null));
-    if (cs.length > 300) ul.append(h('li.muted.small', 'İlk 300 gösteriliyor, aramayı daralt'));
+    if (cs.length > show) ul.append(h('li', h('button.btn.wide.list-more', { onclick: () => { show += 100; draw(); } }, `Daha göster (${cs.length - show})`)));
   };
   q.oninput = draw; fs.onchange = draw; fst.onchange = draw; sort.onchange = draw; top.onchange = draw;
-  root.append(tabs('liste'), q, h('div.row', fs, fst),
+  root.append(tabs('liste'), q, h('details.list-filter', h('summary.small', 'Süz ve sırala'), h('div.row', fs, fst),
     stars ? h('div.row.starbar', sort, h('label.switch.inline', top, h('span', '4★ ve üstü')),
-      h('button.stars.info', { type: 'button', 'aria-label': STAR_TIP, onclick: () => toast(STAR_TIP) }, '?')) : null,
+      h('button.stars.info', { type: 'button', 'aria-label': STAR_TIP, onclick: () => toast(STAR_TIP) }, '?')) : null),
     count, ul);
   draw();
 }
@@ -414,9 +413,10 @@ function form(root, c) {
   page.inputMode = 'numeric';
   root.append(tabs(c ? '' : 'ekle'),
     h('h2', c ? 'Kartı düzenle' : 'Yeni kart'),
-    h('label', 'Kelime', word), h('label', 'Anlam', tr), h('label', 'Eş anlamlı', syn), h('label', 'Kalıp (eşdizim)', coll),
+    h('label', 'Kelime', word), h('label', 'Anlam', tr),
+    h('details.form-more', { open: c ? true : null }, h('summary.small', 'Daha fazla alan (isteğe bağlı)'), h('label', 'Eş anlamlı', syn), h('label', 'Kalıp (eşdizim)', coll),
     h('label', 'Not', note),
-    h('div.row', h('label.grow', 'Kaynak', src), h('label', { style: 'width:7rem' }, 'Sayfa', page)),
+    h('div.row', h('label.grow', 'Kaynak', src), h('label', { style: 'width:7rem' }, 'Sayfa', page))),
     c?.ctx ? h('div.ctx.small', { lang: 'en' }, c.ctx) : null,
     preview,
     h('button.btn.primary.wide', {

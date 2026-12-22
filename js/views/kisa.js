@@ -9,6 +9,7 @@ import { SEC_ORDER } from '../strategy.js';
 import { gItem } from '../qbank.js';
 import { runExam, examResult, examWrong } from './exams.js';
 import { soruTabs } from './hub.js';
+import { goBtn, menu, row } from '../ui.js';
 
 const DEF = 'kisadef:';
 export const kisaDefs = () => store.all('progress').filter(p => p.id?.startsWith(DEF));
@@ -117,18 +118,24 @@ async function privSwitch() {
     h('span', 'Okuma sorusuna kaynaklarımdan parça kat', h('span.small.muted', ` (${n} parça)`)));
 }
 
+// Ana düğme: yarım kalan, yoksa Mini; ötekiler satır
+function sizeRows() {
+  const info = KISA_SIZES.map(size => { const o = openKisa(size); return { size, c: KISA[size], o, n: o ? Object.keys(o.answers || {}).length : 0 }; });
+  const main = info.find(x => x.o) || info[0];
+  const href = x => '#/deneme/yeni/' + x.size + (x.o ? '' : '/basla');
+  const sub = x => x.o ? `yarım kaldı · ${x.n} cevap` : `${x.c.n} soru · ${x.c.min} dk`;
+  const mark = (el, x) => { el.dataset.size = x.size; return el; };
+  const again = x => x.o ? h('a.mrow.kisa-again', { href: `#/deneme/yeni/${x.size}/bastan`, onclick: ev => { if (!confirm('Yarım kalan deneme silinsin, yenisi başlasın mı?')) ev.preventDefault(); } }, h('span.m-txt', h('b', x.c.label + ': baştan başla'))) : null;
+  return [mark(goBtn(href(main), (main.o ? 'Devam et: ' : '') + main.c.label, sub(main), '.kisa-start.kisa-card'), main),
+    menu(info.map(x => [x === main ? null : mark(row(href(x), x.c.label, sub(x), { cls: '.kisa-start.kisa-card' }), x), again(x)]))];
+}
+
 async function home(root) {
   const mocks = store.all('mocks').filter(m => m.kind === 'kisa').sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0));
   root.append(soruTabs('deneme'), h('h2', 'Kısa deneme'),
     h('p.small.muted.screen-why', 'Sınav gibi, uygulamanın kendi sorularıyla (çıkmış değil). İpucu yok.'),
-    ...KISA_SIZES.map(size => {
-      const c = KISA[size], o = openKisa(size), n = o ? Object.keys(o.answers || {}).length : 0;
-      return h('section.card.kisa-card', { 'data-size': size },
-        h('b', `${c.label} · ${c.n} soru · ${c.min} dk`), h('div.small.muted', breakdown(size)),
-        h('div.row',
-          h('a.btn.primary.grow.kisa-start', { href: '#/deneme/yeni/' + size + (o ? '' : '/basla') }, o ? `Devam et (${n} cevap)` : 'Başla'),
-          o ? h('a.btn', { href: `#/deneme/yeni/${size}/bastan`, onclick: ev => { if (!confirm('Yarım kalan deneme silinsin, yenisi başlasın mı?')) ev.preventDefault(); } }, 'Yeni') : null));
-    }),
+    ...sizeRows(),
+    h('details.kisa-what', h('summary.small.muted', 'İçinde ne var?'), KISA_SIZES.map(s => h('p.small.muted', h('b', KISA[s].label + ': '), breakdown(s)))),
     await privSwitch(),
     h('p.small.muted', 'Süre bitince kendiliğinden biter. Sonuç: kaç doğru (sınav puanı değil). Aynı soru son 3 denemede tekrar gelmez.'),
     mocks.length ? h('h3', 'Geçmiş') : null,

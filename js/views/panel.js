@@ -16,6 +16,7 @@ import { priorities, keyStats, risers, trendText, RECENT_N } from '../priority.j
 import { openRule } from './warmup.js';
 import { reasonCounts } from '../strategy.js';
 import { estimate } from '../estimate.js';
+import { goBtn, menu, row, fold } from '../ui.js';
 const SEC_TR = { bosluk: 'boşluk', cloze: 'cloze', tamamlama: 'cümle tamamlama', 'en-tr': 'çeviri İng→Tr', 'tr-en': 'çeviri Tr→İng', paragraf: 'paragraf tamamlama', ilgisiz: 'ilgisiz cümle', okuma: 'okuma' };
 import { lessons } from '../data.js';
 import { TOPIC_LESSON, TYPE_LESSON } from '../util.js';
@@ -174,17 +175,12 @@ export default async function render(root) {
   for (const l of await lessons()) { LES.set(l.id, l.id); const t = lessonTopic(l); if (t && !LES.has(t)) LES.set(t, l.id); }
   const best = pri[0] ? { key: pri[0].k, value: pri[0].value, n: pri[0].n } : null;
   root.append(
-    h('h2', 'Eksiklerim'),
-    h('p.small.muted.screen-why', 'Nerede zorlanıyorsun, ne yapmalısın: tek bakışta.'),
-    best ? h('div.card.best1', h('div.small.muted', 'Bugün en çok işine yarayacak 1 şey'),
-      h('div.best1-row', h('b', topicName(normKey(best.key))), best.value != null ? h('span.chip.bad.small', `%${Math.round(best.value * 100)}`) : null),
-      h('a.btn.primary.wide.best1-go', { href: '#/gramer/pratik/' + enc(normKey(best.key)) + '/kural' }, 'Kural kartı + 5 soru')) : null,
-    sec('Öncelikli 3 alan', h('p.small.muted.pri-why', pri.some(p => p.n > 0) ? 'Sınavda çok çıkan ve son 30 cevabında zorlandığın konular. Her cevapla güncellenir.' : 'Başlangıç önceliği (başta verdiğin bilgilerden). Soru çözdükçe cevaplarına göre değişir.'),
-      weak.length ? h('ol.weak', weak.map(w => h('li', h('b', w.label), w.value != null ? ` %${Math.round(w.value * 100)}` : '', w.trend != null ? h('span.small.trend' + (w.trend >= 0.05 ? '.up' : w.trend <= -0.05 ? '.down' : ''), ' ' + trendText(w.trend)) : null,
-        h('div.small', TIP[w.k] || 'Bu konuda günlük 5 soru çöz.'), h('div.arow-acts', ruleBtn(normKey(w.k)), practiceBtn(normKey(w.k)))))) : h('p.small.muted', 'Biraz soru çözünce burada belirir.'),
-      ups.length ? h('p.small.risers', '↑ Bu dönem güçlenenler: ', ups.map(u => `${topicName(u.k)} (+${Math.round(u.trend * 100)})`).join(' · ')) : null),
-    sec('Kelimeler', vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4))),
-    sec('Deneme sonuçları', mockBox),
+    best ? goBtn('#/gramer/pratik/' + enc(normKey(best.key)) + '/kural', topicName(normKey(best.key)), [best.value != null ? `en zayıf konun · %${Math.round(best.value * 100)} doğru` : 'buradan başla', 'ders + 5 soru'].join(' · '), '.best1') : h('p.muted', 'Biraz soru çözünce eksiklerin burada belirir.'),
+    weak.length > 1 ? [h('h3', 'Sonra bunlar'), menu(weak.slice(1).map(w => row('#/gramer/pratik/' + enc(normKey(w.k)) + '/kural', w.label, [w.value != null ? `%${Math.round(w.value * 100)} doğru` : '', w.trend != null ? trendText(w.trend) : '', 'ders + 5 soru'].filter(Boolean).join(' · '), { cls: '.weak-row' })))] : null,
+    h('p.small.muted.screen-why', 'Sınavda çok çıkan ve son cevaplarında zorlandığın konular.'),
+    ups.length ? h('p.small.risers', '↑ Güçlenenler: ', ups.map(u => `${topicName(u.k)} (+${Math.round(u.trend * 100)})`).join(' · ')) : null,
+    sec('Puan tahmini ve denemeler', mockBox),
+    menu(fold('Kelime durumum', `${st.knowTotal || 0} net · hedef ${+store.settings().vocabGoal || progVocab(await program())}`, vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4)), { cls: '.vocab-fold' })),
     // İkincil bölümler: "Ayrıntı ▸" altında (kapalı)
     h('details.more-detail', h('summary.card', h('b', 'Ayrıntı ▸'), h('span.small.muted', ' konu konu doğruluk, hata nedenleri, unutulan kelimeler, okuma hızı, takvim')),
       sec('Gramer konu doğruluğu', actList(rows(gt, topicName)),

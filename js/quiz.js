@@ -136,14 +136,14 @@ export function runQuiz(root, items, opts = {}) {
         if (ex) exp.append(h('div.exrow2', h('span.exl', `Doğru (${L[it.answer] || ''})`), h('span', ex)));
         if (mineWhy) exp.append(h('div.exrow2.mine', h('span.exl', `Senin seçimin (${L[k]})`), h('span', mineWhy)));
         const tipEl = it.tip ? h('div.tip', (it.why ? 'Kalıp / taktik: ' : 'Taktik: ') + it.tip) : null;
-        if (tipEl) exp.append(tipEl);
         // Şıkların nedenleri: her yanlış şık için tek satır gerekçe (tek dokunuşla açılır)
         const reasons = optionReasons(it, ok ? null : k);
         if (reasons.length) exp.append(h('details.ex-reasons',
           h('summary.small', 'Şıkların nedenleri'),
           h('ul.reason-list', reasons.map(r => h('li' + (r.mine ? '.mine' : ''),
             h('span.rl', r.letter + ')'), h('span', r.text))))));
-        const more = h('details.ex-more', h('summary.small', 'Daha ▸'));
+        const more = h('details.ex-more', h('summary.small', tipEl || !ok ? 'Kural ve not ▸' : 'Daha ▸'));
+        if (tipEl) more.append(tipEl);
     // Yanlışta: kuralı not defterine (site + kâğıt defter)
     const tpc = it.info?.topic;
     if (!ok && tpc && (it.tip || ex) && !opts.exam) {
@@ -157,7 +157,7 @@ export function runQuiz(root, items, opts = {}) {
     }
         hintBtn?.remove();
         // Tek kural kutusu: kişisel kural varsa "Kalıp" gizlenir
-        if (!ok) ruleFor(it.info?.topic, [it.options[it.answer], it.options[k]].map(String)).then(r => { if (!r || !exp.isConnected) return; tipEl?.remove(); exp.insertBefore(ruleBox(r), exp.querySelector('.ex-more')); });
+        if (!ok) ruleFor(it.info?.topic, [it.options[it.answer], it.options[k]].map(String)).then(r => { if (!r || !exp.isConnected) return; tipEl?.remove(); more.insertBefore(ruleBox(r), more.children[1] || null); });
         // 2. yanlış aynı konudan: kural kartı burada, geri bildirimde (sonraki soruya değil)
         if (!ok && !replay && opts.coach) { const ck = keyOf(it.info); if (ck) { wrongN[ck] = (wrongN[ck] || 0) + 1;
           if (wrongN[ck] >= 3 && !paneled.has(ck)) { paneled.add(ck); import('./views/warmup.js').then(m => m.choicePanel(ck)).then(el => { if (el && exp.isConnected) exp.insertBefore(el, exp.querySelector('.ex-more')); }).catch(() => {}); }

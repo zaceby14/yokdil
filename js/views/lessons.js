@@ -12,7 +12,8 @@ import { lessonBlocks, openLesson } from '../side.js';
 import { setCtx } from '../ctx.js';
 import { pickX } from './grammar.js';
 import { inProgress } from './warmup.js';
-import { toolsStrip, toolView } from './aids.js';
+import { toolsList, toolView } from './aids.js';
+import { goBtn, menu, row, fold } from '../ui.js';
 import { LESSON_GROUPS, lessonGroup } from '../strategy.js';
 
 export default async function render(root, [id, a1, a2]) {
@@ -21,7 +22,7 @@ export default async function render(root, [id, a1, a2]) {
   const ls = (await lessons()).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
   if (id) {
     const l = ls.find(x => x.id === id);
-    if (l) return lesson(root, l);
+    if (l) return lesson(root, l, ls);
   }
   const w = await week();
   const cur = new Set(w.grammar || []), curL = new Set(w.lessons || []);
@@ -29,15 +30,13 @@ export default async function render(root, [id, a1, a2]) {
   const item = l => {
     const read = store.get('progress', 'ders:' + l.id)?.read;
     return h('li' + (read ? '.done' : ''), { 'data-q': norm([l.title, l.summary, l.formula, topicName(lessonTopic(l))].join(' ')) }, h('a', { href: '#/dersler/' + encodeURIComponent(l.id) },
-      h('b', (read ? '✓ ' : '') + l.title), isCur(l) ? h('span.chip.ok.small', 'bu hafta') : null,
-      l.formula ? h('span.small.formula-line', l.formula) : null,
-      h('span.small.muted', `${l.minutes ? l.minutes + ' dk · ' : ''}${l.summary || ''}`)));
+      h('b', (read ? '✓ ' : '') + l.title), h('span.small.muted', l.minutes ? l.minutes + ' dk' : '')));
   };
   // Gruplar: Bu hafta (açık) · Bağlaçlar · Edatlar · Zaman · Cümle yapıları · Kelime · Soru tipi taktikleri · Strateji (katlanır)
   const groups = [['hafta', 'Bu hafta', ls.filter(isCur)], ...LESSON_GROUPS.map(([k, t]) => [k, t, ls.filter(l => lessonGroup(l) === k)])].filter(g => g[2].length);
   const readN = list => list.filter(l => store.get('progress', 'ders:' + l.id)?.read).length;
-  const wrap = h('div.lgroups', groups.map(([k, t, list], i) => h('details.lgroup', { 'data-g': k, open: i === 0 ? true : null },
-    h('summary', h('b', t), h('span.small.muted', ` ${readN(list)}/${list.length}`)), h('ul.list', list.map(item)))));
+  const wrap = h('div.lgroups.menu', groups.map(([k, t, list], i) => { const f = fold(t, `${readN(list)}/${list.length} okundu`, h('ul.list', list.map(item)), { cls: '.lgroup', open: k === 'hafta' }); f.dataset.g = k; return f; }));
+  const next = nextLesson(ls, isCur);
   const none = h('p.muted.hidden', 'Eşleşen ders yok.');
   const search = h('input.lsearch', { type: 'search', placeholder: 'Derslerde ara (ör. despite, which)', 'aria-label': 'Derslerde ara', autocomplete: 'off',
     oninput: () => {
@@ -48,16 +47,25 @@ export default async function render(root, [id, a1, a2]) {
         d.querySelectorAll('li').forEach(li => { const ok = !q || li.dataset.q.includes(q); li.classList.toggle('hidden', !ok); if (ok) n++; });
         // Arama sırasında "Bu hafta" kopyaları gizlenir, eşleşen gruplar açılır
         d.classList.toggle('hidden', !n || (!!q && d.dataset.g === 'hafta'));
-        d.open = q ? n > 0 : i === 0;
+        d.open = q ? n > 0 : d.dataset.g === 'hafta';
         if (n && !(q && d.dataset.g === 'hafta')) any = true;
       });
       none.classList.toggle('hidden', any);
     } });
-  const tools = await toolsStrip();
-  root.append(tools, h('h2', 'Dersler'),
-    ls.length ? h('p.small.muted.screen-why', `Kurallar kısa ve örnekli. ${ls.length} ders · ${readN(ls)} okundu. Soru çözerken "Ders" düğmesiyle de açılır.`) : null,
-    h('a.card.link.defter-link', { href: '#/dersler/defter' }, h('b', '📓 Defter rehberi'), h('span.small.muted', ' kağıt defterini konuya göre nasıl tutarsın')),
-    ls.length ? [ls.length > 8 ? search : null, wrap, none] : emptyData('Dersler'));
+  const tools = await toolsList();
+  root.append(
+    next ? goBtn('#/dersler/' + encodeURIComponent(next.id), next.title, `sıradaki ders${next.minutes ? ' · ' + next.minutes + ' dk' : ''}`, '.next-lesson') : null,
+    ls.length ? h('p.small.muted.screen-why', `${ls.length} dersin ${readN(ls)} tanesini okudun.`) : null,
+    ls.length ? [ls.length > 8 ? search : null, wrap, none] : emptyData('Dersler'),
+    menu(
+      tools.length ? fold('Araçlar', 'süre planı, zaman tablosu, kopya kağıtları…', menu(tools.map(([k, l]) => row('#/dersler/arac/' + k, l, '', { cls: '.tool' }))), { cls: '.tools' }) : null,
+      row('#/dersler/defter', 'Defter rehberi', 'kağıt defter nasıl tutulur', { cls: '.defter-link' })));
+}
+
+// Sıradaki ders: bu haftanın okunmamışı, yoksa sıradaki okunmamış
+function nextLesson(ls, isCur, after) {
+  const un = l => !store.get('progress', 'ders:' + l.id)?.read && l.id !== after?.id;
+  return (isCur && ls.find(l => isCur(l) && un(l))) || ls.find(l => un(l) && (!after || (l.order || 0) > (after.order || 0))) || ls.find(un) || null;
 }
 
 // Kağıt defter rehberi: tek ekran, kısa ve uygulanabilir
@@ -82,7 +90,7 @@ function defterRehberi(root) {
 
 const norm = s => String(s || '').toLocaleLowerCase('tr-TR');
 
-function lesson(root, l) {
+function lesson(root, l, ls = []) {
   const read = () => store.patch('progress', 'ders:' + l.id, { read: true, at: Date.now() });
   const qbox = h('div');
   setCtx({ type: 'ders', key: 'ders:' + l.id, label: 'Ders · ' + l.title });
@@ -97,15 +105,32 @@ function lesson(root, l) {
       onEnd: () => read(), noNext: true
     });
   };
+  // Özet ve kural açık; örnek, çeldirici, ÖSYM… dokununca açılır
+  const OPEN = /^(Kısaca|Kural)$/;
+  const blocks = l.blocks || [];
+  const hasShort = blocks.some(b => b.h === 'Kısaca');
+  const nx = nextLesson(ls, null, l);
+  const hasRule = blocks.some(b => b.h === 'Kural');
+  const opened = blocks.filter((b, i) => !b.h || OPEN.test(b.h) || (!hasRule && i === (hasShort ? 1 : 0)));
+  const rest = blocks.filter(b => !opened.includes(b));
+  const testCard = h('section.card.lesson-test.hidden', h('h3', `Mini test (${l.checks?.length || 0})`), qbox);
+  const bar = h('div.actbar.lesson-bar');
+  const openTest = () => { bar.remove(); testCard.classList.remove('hidden'); startTest(); testCard.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  bar.append(l.checks?.length
+    ? h('button.btn.primary.wide', { onclick: openTest }, `Mini test · ${l.checks.length} soru`)
+    : h('button.btn.primary.wide', { onclick: () => { read(); location.hash = '#/dersler'; } }, 'Okudum'));
   root.append(
-    h('a.btn.small', { href: '#/dersler' }, '‹ Dersler'),
+    h('a.btn.small.sec-back', { href: '#/dersler' }, '‹ Dersler'),
     h('h2', l.title),
-    l.formula ? h('div.formula', h('b', '30 sn özet: '), l.formula) : null,
-    h('div.small.muted', [topicName(lessonTopic(l)), l.minutes ? l.minutes + ' dk' : ''].filter(Boolean).join(' · ')),
-    l.summary ? h('div.note', l.summary) : null,
-    ...lessonBlocks(l),
-    l.checks?.length ? h('section.card', h('h3', `Mini test (${l.checks.length})`),
-      store.get('sessions', sid) ? (setTimeout(() => startTest()), null) : h('button.btn.primary.wide', { onclick: e => startTest(e.currentTarget) }, 'Teste başla'), qbox) : null,
-    h('button.btn.wide', { onclick: () => { read(); location.hash = '#/dersler'; } }, 'Okudum')
+    l.formula ? h('div.formula', l.formula) : null,
+    !hasShort && l.summary ? h('div.note', l.summary) : null,
+    ...lessonBlocks({ blocks: opened }),
+    rest.length ? menu(rest.map(b => fold(b.h, '', h('div.lesson', { html: md(b.md) }), { cls: '.lesson-part' }))) : null,
+    testCard,
+    menu(
+      l.checks?.length ? h('button.mrow.read-btn', { type: 'button', onclick: () => { read(); location.hash = '#/dersler'; } }, h('span.m-txt', h('b', 'Okudum'), h('span.m-sub', 'testi sonra çözerim'))) : null,
+      nx ? row('#/dersler/' + encodeURIComponent(nx.id), 'Sıradaki ders', nx.title, { cls: '.next-row' }) : null),
+    bar
   );
+  if (store.get('sessions', sid)) setTimeout(openTest);
 }

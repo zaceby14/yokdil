@@ -25,14 +25,11 @@ const STRIP = ['sure', 'net', 'gun', 'agac', 'kutup', 'zaman', 'kopya', 'eleme',
 const COLORS = { kirmizi: 'red', 'kırmızı': 'red', red: 'red', yesil: 'green', 'yeşil': 'green', green: 'green', mavi: 'blue', blue: 'blue',
   mor: 'purple', purple: 'purple', gri: 'gray', gray: 'gray', grey: 'gray', turuncu: 'orange', orange: 'orange' };
 
-export async function toolsStrip() {
+export async function toolsList() {
   const a = await aids().catch(() => null);
-  if (!a) return null;
+  if (!a) return [];
   const on = TOOLS.filter(([, , ok]) => { try { return ok(a); } catch { return false; } });
-  if (!on.length) return null;
-  on.sort((x, y) => STRIP.indexOf(x[0]) - STRIP.indexOf(y[0]));
-  return h('section.tools', h('div.small.muted', 'Araçlar', on.length > 3 ? h('span.swipe-hint', ' · kaydır →') : ''),
-    h('div.toolstrip', { tabindex: '0', role: 'group', 'aria-label': 'Araçlar' }, on.map(([k, l]) => h('a.tool', { href: '#/dersler/arac/' + k }, l))));
+  return on.sort((x, y) => STRIP.indexOf(x[0]) - STRIP.indexOf(y[0]));
 }
 
 const back = () => h('a.btn.small', { href: '#/dersler' }, '‹ Dersler');

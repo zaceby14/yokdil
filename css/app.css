@@ -729,13 +729,6 @@ ul.part-check { margin: 8px 0 0; padding-left: 1.1rem; font-size: .9rem; }
 .core-seen { margin-top: 8px; }
 /* Dersler: gruplar + arama */
 .lsearch { width: 100%; margin: 0 0 10px; }
-details.lgroup { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); margin-bottom: 8px; padding: 0 10px; }
-details.lgroup > summary { min-height: 48px; display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
-details.lgroup > summary::-webkit-details-marker { display: none; }
-details.lgroup > summary::after { content: '›'; margin-left: auto; font-size: 1.3rem; color: var(--muted); transition: transform .15s; }
-details.lgroup[open] > summary::after { transform: rotate(90deg); }
-details.lgroup .list { margin-bottom: 4px; }
-details.lgroup .list li:last-child { border-bottom: 0; }
 .rulecard.focus { border-left-width: 6px; box-shadow: 0 0 0 2px var(--accent); }
 /* Okuma hızı grafiği */
 .chart .goalL { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -1168,10 +1161,6 @@ div.card.nf-sent { text-align: left; padding: var(--s4); }
 .sheet label { margin-top: var(--s2); }
 
 /* --- Dersler: grup listesi --- */
-details.lgroup { border-radius: var(--r); padding: 0 14px; box-shadow: var(--shadow-1); margin-bottom: 10px; }
-details.lgroup > summary { min-height: 56px; font-weight: 600; }
-details.lgroup > summary::after { content: ''; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); font-size: 0; transition: transform var(--t) var(--ease); margin-right: 4px; }
-details.lgroup[open] > summary::after { transform: rotate(45deg); }
 .toolstrip { gap: 8px; padding: 2px 0 6px; scrollbar-width: none; }
 .toolstrip::-webkit-scrollbar, .secstrip::-webkit-scrollbar { display: none; }
 .tool { border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 600; background: var(--surface); }
@@ -1455,3 +1444,13 @@ ul.tasks.start-list, ul.tasks.start-list > li { display: block; margin: 0; paddi
 ul.tasks.start-list > li::before, ul.tasks.start-list > li::after { content: none; }
 ul.tasks.start-list { margin: 12px 0; } .start-list a.task.start-btn { display: flex; flex-direction: row; width: 100%; } .start-btn .task-note { font-size: .8rem; }
 .start-list .start-btn .start-txt { flex: 1 1 auto; } .start-list .start-btn .start-go { margin-left: auto; margin-right: 0; }
+/* v79: ders, soru sonrası, kartlar */
+.mrow.dim { opacity: .55; cursor: default; } .mrow.dim::after { content: ''; }
+button.mrow { width: 100%; border: 0; background: none; font: inherit; text-align: left; }
+.lesson-part .mrow { min-height: 52px; }
+.lsearch { margin: 4px 0 2px; }
+.list-filter > summary, .form-more > summary, .read-how > summary, .kisa-what > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.list-filter > summary::after, .form-more > summary::after, .kisa-what > summary::after { content: '▾'; margin-left: 6px; color: var(--muted); }
+details.set-key > summary { min-height: 44px; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.explain .ex-more .tip, .explain .ex-more > .rulebox { margin-top: 8px; }
+.set-basic > h3 { margin-top: 4px; padding-top: 8px; } .set-adv > summary { padding: 6px 0; }

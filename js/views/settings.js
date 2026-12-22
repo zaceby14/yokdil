@@ -86,11 +86,10 @@ export default async function render(root) {
   }
   const sw = (key, label, on, name) => h('label.switch', h('input', { type: 'checkbox', name: name || key, checked: on, onchange: e => store.setSetting(key, e.target.checked) }), h('span', label));
   // Temel: anahtar, hedef puan, tema, günlük yeni kelime. Gerisi "Gelişmiş ▸" altında (kapalı)
-  root.append(
-    h('h2', 'Ayarlar'),
-    h('p.small.muted.screen-why', 'Çoğu kişi yalnız üstteki 4 ayarı kullanır.'),
-    h('section.card.set-key',
-      h('h3', 'GitHub anahtarı'),
+  // Anahtar çalışıyorsa kapalı ve altta; yoksa / hata varsa en üstte açık
+  const hasKey = !!sync.getToken() && sync.status.state !== 'error';
+  const keyBox = h('details.card.set-key', { open: hasKey ? null : true },
+    h('summary', h('b', 'GitHub anahtarı'), h('span.small.muted', hasKey ? ' · çalışıyor ✓' : ' · çıkmış sorular + senkron')),
       h('p.small', 'Tek anahtar: cihazlar arası senkron + çıkmış sorular.'),
       h('ol.small.steps', h('li', h('a', { href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'Anahtar oluştur'), ' ("gist" ve "repo" kutuları işaretli gelir)'),
         h('li', 'Buraya yapıştır → Kaydet')),
@@ -102,18 +101,9 @@ export default async function render(root) {
       stat,
       h('div.row.between', pinfo, sync.getToken() ? h('button.btn.small', { onclick: async e => { e.currentTarget.disabled = true; const r = await fetchPrivate({ force: true }); toast(r.error ? 'Hata: ' + r.error : r.changed ? 'Sorular güncellendi' : 'Sorular güncel'); drawP(); e.target.disabled = false; } }, 'Soruları güncelle') : null),
       sync.isPackOnly() ? h('p.small.packonly', 'Bu cihaz davet bağlantısıyla açıldı: çıkmış sorular var, senkron kapalı (ilerleme yalnız bu cihazda).') : null,
-      h('p.small.muted', 'Anahtar yalnız bu cihazda kalır. Soru metinleri senkrona girmez.')
-    ),
-    sync.getToken() && !sync.isPackOnly() ? shareBox() : null,
-    (() => {
-      const sk = skippedWords();
-      if (!sk.length) return null;
-      return h('details.card.set-skip',
-        h('summary', h('b', `Listeden çıkardığın kelimeler (${sk.length})`), h('span.small.muted', ' · geri alabilirsin')),
-        h('ul.list.compact', sk.map(c => h('li.skip-row',
-          h('span.grow', h('b', { lang: 'en' }, c.word), c.tr ? h('span.small.muted', ' · ' + c.tr) : null),
-          h('button.btn.small', { onclick: () => { unSkip(c); toast(`"${c.word}" geri eklendi`); render2(); } }, 'Geri al')))));
-    })(),
+      h('p.small.muted', 'Anahtar yalnız bu cihazda kalır. Soru metinleri senkrona girmez.'));
+  root.append(
+    hasKey ? null : keyBox,
     h('section.card.set-basic',
       h('h3', 'Temel'),
       h('div.field', h('span', 'Hedef puan'), tgt), h('p.small.muted', 'Deneme grafiğindeki çizgi. ', h('a', { href: '#/dersler/arac/net' }, 'Kaç doğru gerekir? ›')),
@@ -126,6 +116,17 @@ export default async function render(root) {
           h('p.small.muted', '15 haftalık program bu tarihten başlar (1. hafta). Başka biri kullanıyorsa kendi tarihlerini girsin.'));
       })()
     ),
+    hasKey ? keyBox : null,
+    sync.getToken() && !sync.isPackOnly() ? shareBox() : null,
+    (() => {
+      const sk = skippedWords();
+      if (!sk.length) return null;
+      return h('details.card.set-skip',
+        h('summary', h('b', `Listeden çıkardığın kelimeler (${sk.length})`), h('span.small.muted', ' · geri alabilirsin')),
+        h('ul.list.compact', sk.map(c => h('li.skip-row',
+          h('span.grow', h('b', { lang: 'en' }, c.word), c.tr ? h('span.small.muted', ' · ' + c.tr) : null),
+          h('button.btn.small', { onclick: () => { unSkip(c); toast(`"${c.word}" geri eklendi`); render2(); } }, 'Geri al')))));
+    })(),
     h('details.card.set-adv',
       h('summary', h('b', 'Gelişmiş ▸'), h('span.small.muted', ' kelime, soru, okuma, deneme, odak, yedek')),
       h('h3', 'Kelime'),
