@@ -24,6 +24,9 @@ with sync_playwright() as p:
         ok = pg.inner_text('#topTitle') == title and pg.inner_text('#backBtn').strip() == '‹ Çalış'
         pg.click('#backBtn'); pg.wait_for_timeout(400); check(ok and pg.url.endswith('#/calis'), f'Çalış → {title} → geri')
     pg.goto(BASE + '#/dersler'); pg.wait_for_timeout(500); pg.click('.next-lesson'); pg.wait_for_timeout(600)
+    check(pg.locator('.lstep .card.lesson').count() == 2, 'Kısaca + kural tek ekranda')
+    pg.click('.lskip'); pg.wait_for_timeout(200); check(pg.locator('button:has-text("Teste başla")').count() == 1 and not pg.locator('.lskip').is_visible(), 'Teste geç → son ekran')
+    while pg.locator('.lprev').is_visible(): pg.click('.lprev')
     n = 0
     while pg.locator('.lnext').count(): pg.click('.lnext'); pg.wait_for_timeout(80); n += 1
     check(n >= 2 and pg.locator('button:has-text("Teste başla")').count() == 1, f'ders {n} adım + test')

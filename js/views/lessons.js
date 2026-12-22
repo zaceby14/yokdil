@@ -111,19 +111,25 @@ function lesson(root, l, ls = []) {
   const blocks = l.blocks || [];
   const main = blocks.filter(b => !SIDE.test(b.h || '')), side = blocks.filter(b => SIDE.test(b.h || ''));
   const nx = nextLesson(ls, null, l);
-  const steps = [...main, null]; // null = son ekran (test)
+  // "Kısaca" tek başına ekran olmasın: sonraki bölümle birleşir (toplam çok uzunsa ayrı kalır)
+  const words = b => (b.md || '').split(/\s+/).length;
+  const groups = main.map(b => [b]);
+  if (main.length > 1 && main[0].h === 'Kısaca' && words(main[0]) + words(main[1]) <= 160) groups.splice(0, 2, [main[0], main[1]]);
+  const steps = [...groups, null]; // null = son ekran (test)
   const bar = h('i'), box = h('div.lstep'), act = h('div.actbar.lesson-bar');
   const prevB = h('button.linkbtn.lprev', { type: 'button', onclick: () => go(i - 1) }, '‹ Önceki');
+  const skipB = h('button.linkbtn.lskip', { type: 'button', onclick: () => go(steps.length - 1) }, l.checks?.length ? 'Teste geç ›' : 'Sona geç ›');
   let i = 0;
   function go(k) {
     i = Math.max(0, Math.min(k, steps.length - 1));
     const b = steps[i], n = l.checks?.length || 0;
     bar.style.width = Math.round((i + 1) / steps.length * 100) + '%';
     prevB.classList.toggle('hidden', !i);
+    skipB.classList.toggle('hidden', i >= steps.length - 2);
     box.innerHTML = ''; act.innerHTML = '';
     if (b) {
-      box.append(...[i === 0 && l.formula ? h('div.formula', l.formula) : null, ...lessonBlocks({ blocks: [b] })].filter(Boolean));
-      act.append(h('button.btn.primary.wide.lnext', { type: 'button', onclick: () => go(i + 1) }, i + 1 < main.length ? 'Anladım' : n ? 'Anladım, sorulara geç' : 'Anladım'));
+      box.append(...[i === 0 && l.formula ? h('div.formula', l.formula) : null, ...lessonBlocks({ blocks: b })].filter(Boolean));
+      act.append(h('button.btn.primary.wide.lnext', { type: 'button', onclick: () => go(i + 1) }, i + 1 < groups.length ? 'Anladım' : n ? 'Anladım, sorulara geç' : 'Anladım'));
     } else {
       const test = h('div.lesson-test', h('h3', n ? `${n} soruyla dene` : 'Ders bitti'), n ? null : h('p', 'Okuduysan bitir.'), qbox);
       box.append(test, menu(side.map(x => fold(x.h.replace('📓 ', ''), '', h('div.lesson', { html: md(x.md) }), { cls: '.lesson-part' })),
@@ -134,7 +140,7 @@ function lesson(root, l, ls = []) {
     }
     window.scrollTo(0, 0);
   }
-  root.append(h('div.lhead', h('div.lprog', { 'aria-hidden': 'true' }, bar), h('h2', l.title), prevB), box, act);
+  root.append(h('div.lhead', h('div.lprog', { 'aria-hidden': 'true' }, bar), h('h2', l.title), h('div.lnav', prevB, skipB)), box, act);
   go(store.get('sessions', sid) ? steps.length - 1 : 0);
   if (store.get('sessions', sid)) { act.remove(); startTest(); }
 }
