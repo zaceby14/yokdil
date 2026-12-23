@@ -32,7 +32,7 @@
   /* Tipografi */
   --font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-read: "Literata", "Iowan Old Style", "Charter", "Source Serif 4", "Source Serif Pro", "Noto Serif", Georgia, Cambria, serif;
-  --fs-xs: .75rem; --fs-sm: .875rem; --fs-base: 1rem; --fs-md: 1.125rem; --fs-lg: 1.375rem; --fs-xl: 1.75rem; --fs-2xl: 2.25rem;
+  --fs-xs: .8125rem; --fs-sm: .875rem; --fs-base: 1rem; --fs-md: 1.125rem; --fs-lg: 1.375rem; --fs-xl: 1.75rem; --fs-2xl: 2.25rem;
   --fs-3xl: 2.25rem;
   --lh: 1.5; --lh-read: 1.65;
   /* Aralık (4/8) */
@@ -210,7 +210,7 @@ label > input, label > select, label > textarea { color: var(--text); font-size:
   transition: background-color var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) var(--ease); }
 .chip.ok { background: var(--accent-soft); color: var(--accent-ink); }
 .chip.bad { background: var(--bad-soft); color: var(--bad); }
-.chip.small { font-size: .7rem; padding: 1px 8px; }
+.chip.small { font-size: .78rem; padding: 1px 8px; }
 button.chip { cursor: pointer; min-height: 36px; padding: 0 14px; font-size: var(--fs-sm); }
 button.chip::after, a.chip::after { content: ''; position: absolute; inset: -4px -2px; }
 button.chip:active { transform: scale(.96); }
@@ -752,7 +752,7 @@ button.stars { cursor: pointer; min-height: 32px; padding: 0 6px; border-radius:
 button.stars:active { background: var(--surface2); }
 .starrow { margin: -6px 0 6px; white-space: nowrap; overflow: hidden; }
 .starrow .stars { font-size: 1rem; }
-.list.compact li > a > .stars { font-size: .72rem; }
+.list.compact li > a > .stars { font-size: .82rem; }
 .starbar { flex-wrap: nowrap; }
 .starbar select { flex: 1; min-width: 0; }
 .starbar .switch { flex: 0 0 auto; font-size: .9rem; gap: 6px; }
@@ -840,7 +840,7 @@ details.more[open] > summary { background: var(--surface2); }
 .lap > a { flex: 1; min-width: 0; }
 .reason-go { margin-top: 8px; }
 .wc-acts { justify-content: space-between; margin-top: 2px; }
-.wc-acts .linkbtn { min-height: 36px; padding: 4px 2px; }
+.wc-acts .linkbtn { min-height: 44px; padding: 4px 2px; }
 .wc-acts .wc-snooze { color: var(--muted); }
 .auto-note { font-size: .76rem; opacity: .8; }
 .mock-legend { flex-wrap: wrap; }
@@ -1522,3 +1522,10 @@ ul.tasks.path .check { width: 44px; height: 44px; border: 5px solid transparent 
 
 .lnav { display: flex; align-items: center; min-height: 44px; } .lnav .linkbtn { min-height: 44px; padding: 0 4px; } .lnav .lskip { margin-left: auto; }
 .lstep > .card.lesson + .card.lesson { margin-top: 18px; }
+
+/* v82: inceleme düzeltmeleri */
+.reader .blank.own::after { content: none; }
+h2.dup { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wronglist .wq { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1 1 100%; }
+.warm .wcard + .wcard { margin-top: 4px; }
+details.why { margin-top: 28px; background: none; border: 0; box-shadow: none; padding: 0 2px; color: var(--muted); }

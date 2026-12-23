@@ -68,7 +68,7 @@ export function ruleCardEl(d, { onSnooze, full, compact } = {}) {
     r && (r.wrong || r.right) ? h('div.wc-rule', h('b.small', 'Notlarından'),
       r.wrong ? h('div.small.bad-t', { lang: 'en' }, '✗ ' + r.wrong) : null,
       r.right ? h('div.small.good-t', { lang: 'en' }, '✓ ' + r.right) : null) : null,
-    extraEl(d.extra, full),
+    compact ? null : extraEl(d.extra, full),
     full ? null : h('div.wc-acts',
       l ? h('button.linkbtn.small.wc-lesson', { type: 'button', onclick: () => openLesson(l.id) }, 'Dersi aç') : null,
       onSnooze ? h('button.linkbtn.small.wc-snooze.muted', { type: 'button', onclick: onSnooze }, 'Bir hafta gösterme') : null));

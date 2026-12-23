@@ -63,11 +63,12 @@ async function seed() {
 
 // Üst çubuk başlığı: ekranın adı (Bugün'de tarih — "Bugün" görev listesinin başlığında)
 const TITLE = { calis: 'Çalış', sorular: 'Soru', okuma: 'Okuma', kartlar: 'Kelime', gramer: 'Kelime ve gramer', cumle: 'Cümle', paragraf: 'Paragraf', alistirma: 'Soru', cikmis: 'Çıkmış sınavlar', deneme: 'Kısa deneme', ek: 'Ek çalış', dersler: 'Ders', eksikler: 'Durumum', ayarlar: 'Ayarlar', notlar: 'Notlarım' };
+const SUBT = { 'kartlar/liste': 'Kelime listem', 'kartlar/ekle': 'Kelime ekle', 'kartlar/tara': 'Kelime tara', 'kartlar/bosluk': 'Boşluk doldurma', 'kartlar/tahmin': 'Bağlamdan tahmin' };
 function setTitle(name) {
   const t = document.getElementById('topTitle');
   if (!t) return;
-  const txt = TITLE[name] || 'Bugün';
-  t.textContent = txt; document.title = (TITLE[name] || 'Bugün') + ' · YÖKDİL Fen';
+  const txt = SUBT[parts(location.hash).slice(0, 2).join('/')] || TITLE[name] || 'Bugün';
+  t.textContent = txt; document.title = txt + ' · YÖKDİL Fen';
 }
 
 // Alt gezinme: etkin sekmenin hapı bir sekmeden ötekine kayar (yalnız transform)
@@ -148,7 +149,12 @@ async function route(anim) {
   root.append = (...k) => Element.prototype.append.apply(root, k.flat(Infinity).filter(x => x != null && x !== false));
   view.append(root);
   window.scrollTo(0, 0); onScroll();
-  try { cleanup = (await routes[r](root, rest.map(decodeURIComponent))) || null; }
+  try {
+    cleanup = (await routes[r](root, rest.map(decodeURIComponent))) || null;
+    // Üst çubukta yazan başlık içerikte ikinci kez görünmesin (ekran okuyucuda kalır)
+    const t2 = root.querySelector(':scope > h2'), tt = document.getElementById('topTitle');
+    if (t2 && tt && !document.body.classList.contains('work') && t2.textContent.trim() === tt.textContent) t2.classList.add('dup');
+  }
   catch (e) { console.error(e); root.append(h('div.card', h('b', 'Hata: '), String(e.message || e))); }
 }
 

@@ -79,7 +79,7 @@ export function xItem(e, q) {
   const long = q.type !== 'ceviri-tr-en' && String(q.q || '').length > 140;
   return {
     key: `${e.id}:${q.n}`, stemNode: g?.text ? () => tappable(g.text, src).el : null,
-    qNode: long ? () => tappable(q.q, src).el : null, q: q.q,
+    qNode: long ? () => tappable(q.q, src).el : null, q: q.q, gist: g?.text || '',
     options: (q.options || []).map(optText), answer: q.answer, explain: q.explain || '', anlam: q.anlam || '', why: q.why || null,
     label: `${e.title || e.id} · ${q.n}`, unverified: q.keySource === 'claude', osym: q.keySource === 'osym',
     info: { kind: 'cikmis', topic: q.topic || '', dtype: q.type || '', src: 'cikmis' },

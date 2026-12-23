@@ -1455,7 +1455,7 @@ with sync_playwright() as p:
                    'cikmis/sinav/yokdil-fen-2019', 'cikmis/sinav/yds-2019-2/yarim', 'cikmis/tip/cloze', 'cikmis/sonuc/yokdil-fen-2021-1']
     CLIP = """() => [...document.querySelectorAll('main .btn, main .chip, main .tool, main .seg > *, main h2, main h3, main th, main td, nav.tabs a span, header .btn-label')].filter(e => {
         if (!e.offsetParent || e.closest('.toolstrip, .secstrip, .polcards, .ellipsis, .list.compact')) return false;
-        return e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible'; }).map(e => e.className + ':' + e.textContent.slice(0, 30))"""
+        return !e.classList.contains('dup') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible'; }).map(e => e.className + ':' + e.textContent.slice(0, 30))"""
     OVER = """() => { const vw = document.documentElement.clientWidth; return [...document.querySelectorAll('main *')].filter(e => { if (!e.offsetParent || e.closest('.toolstrip, .secstrip, .polcards, .tblwrap, .tbl, svg')) return false;
         const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > vw + 2 || r.left < -2); }).slice(0, 5).map(e => e.tagName + '.' + e.className); }"""
     for name, vp, mobile in [('m', {'width': 390, 'height': 844}, True), ('d', {'width': 1280, 'height': 860}, False)]:

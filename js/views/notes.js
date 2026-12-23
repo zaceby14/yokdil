@@ -19,7 +19,7 @@ export default function render(root) {
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     ul.innerHTML = '';
     if (!ns.length) {
-      ul.append(h('p.muted.center.pad', quickNotes().length ? 'Bu filtrede not yok.' : 'Henüz not yok. "Not" düğmesiyle her ekranda not alabilirsin.'));
+      ul.append(h('p.muted.center.pad', quickNotes().length ? 'Bu filtrede not yok.' : 'Henüz not yok. Sağ üstteki Araçlar › Not al ile her ekranda not alabilirsin.'));
       return;
     }
     for (const n of ns) ul.append(item(n, draw));

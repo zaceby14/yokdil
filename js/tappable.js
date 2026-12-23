@@ -32,19 +32,34 @@ export function tokenize(text) {
 // inline: <span> içinde (şık metni). tapOpens:false → kısa dokunuş üst öğeye (şık seçimi) gider, UZUN bas = kelime paneli
 // ctx: bağlam cümlesi yerine kullanılacak metin (fonksiyon(cümle) ya da metin)
 // afterPara(i): her paragrafın ardına eklenecek öğe (aktif okuma kutusu)
+// Cloze: sorulan boşluğu vurgula. "(3)" ya da "Parçadaki (20) numaralı boşluk…"
+export const askedBlank = q => String(q || '').match(/^\s*\((\d+)\)|\((\d+)\)\s*numaralı/)?.slice(1).find(Boolean) || null;
+export function markBlank(stem, q, block = 'center') {
+  const n = stem && askedBlank(q);
+  if (n) setTimeout(() => { const b = stem.querySelector(`.blank[data-b="${n}"]`); if (b) { b.classList.add('on'); b.scrollIntoView({ block, behavior: 'smooth' }); } }, 60);
+}
+
 export function tappable(text, opts = {}) {
   const { tokens, sentences, paras } = tokenize(text);
   const tapOpens = opts.tapOpens !== false;
   let phraseMode = false, selStart = null, lpTimer = null, lpFired = false, startXY = null;
   const body = h((opts.inline ? 'span' : 'div') + '.reader' + (opts.inline ? '.inline' : '') + (opts.cls ? '.' + opts.cls : ''), { lang: 'en' });
+  // Boşluk numarası metinde yazıyorsa ("(17) ----") o geçerlidir; üstüne ikinci bir numara yazılmaz
   let nb = 0;
   paras.forEach((pt, pi) => {
     const p = h(opts.inline ? 'span' : 'p');
-    for (const t of pt) p.append(t.w ? h('span.w', { 'data-i': t.i }, t.t) : /^(-{2,}|_{3,})$/.test(t.t) ? h('span.blank', { 'data-b': ++nb }, t.t) : t.t);
+    let before = '';
+    for (const t of pt) {
+      if (t.w) p.append(h('span.w', { 'data-i': t.i }, t.t));
+      else if (/^(-{2,}|_{3,})$/.test(t.t)) { nb++; const own = before.match(/\((\d+)\)\s*$/)?.[1]; p.append(h('span.blank' + (own ? '.own' : ''), { 'data-b': own || nb }, t.t)); }
+      else p.append(t.t);
+      before = (before + t.t).slice(-12);
+    }
     body.append(p);
     const extra = opts.afterPara?.(pi, pt.map(t => t.t).join(''));
     if (extra) body.append(extra);
   });
+  if (nb < 2) body.querySelector('.blank')?.classList.add('own'); // tek boşluk: numara gereksiz
   const ctxOf = sent => typeof opts.ctx === 'function' ? (opts.ctx(sent) || sent) : (opts.ctx || sent);
   const elAt = i => body.querySelector(`.w[data-i="${i}"]`);
   const clearSel = () => body.querySelectorAll('.sel').forEach(e => e.classList.remove('sel'));

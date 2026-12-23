@@ -6,7 +6,7 @@ import { answer } from '../mistakes.js';
 import { fromWrong } from '../autocard.js';
 import { runQuiz } from '../quiz.js';
 import { xItem } from '../qbank.js';
-import { tappable } from '../tappable.js';
+import { tappable, markBlank } from '../tappable.js';
 import { soruTabs, lessonLink } from './hub.js';
 import { getToken } from '../sync.js';
 import { fetchPrivate, status as pstat, resetMeta } from '../private.js';
@@ -84,7 +84,7 @@ async function home(root) {
   if (!pack?.exams?.length) {
     if (!getToken()) {
       root.append(
-        h('div.card.row.between', h('span', 'Soruları görmek için Ayarlar\'dan GitHub anahtarını gir'), h('a.btn.primary', { href: '#/ayarlar' }, 'Ayarlar')),
+        h('div.card.empty', h('p', 'Soruları görmek için Ayarlar\'dan GitHub anahtarını gir.'), h('a.btn.primary.wide', { href: '#/ayarlar' }, 'Ayarları aç')),
         h('details.small', h('summary', 'Dosyadan yükle'), ...uploader(redraw),
           h('p.small', h('a', { href: OSYM, target: '_blank', rel: 'noopener' }, 'ÖSYM çıkmış sorular (resmi sayfa)'))));
       return;
@@ -296,12 +296,14 @@ function examMode(root, e, startSec) {
     const strikeEx = (n, k) => { if (locked) return; const st = { ...(pr.struck || {}) }; const xs = new Set(st[n] || []); xs.has(k) ? xs.delete(k) : xs.add(k); st[n] = [...xs]; pr.struck = st; save(); draw(); };
     const trq = q.type === 'ceviri-tr-en', tro = q.type === 'ceviri-en-tr';
     const it = { q: q.q, info: { topic: q.topic || '', dtype: q.type || '' } };
+    const stemEl = g?.text ? h('div.stem.tap', tappable(g.text, src).el) : null;
+    markBlank(stemEl, q.q, 'nearest');
     add(main,
       h('div.qhead', h('span.muted', `Soru ${q.n} · ${pr.cur + 1}/${qs.length}`),
         h('span.qtools', q.keySource === 'claude' ? h('span.chip.bad.small', 'cevap kesin değil') : null, h('span.chip', typeName(q.type)))),
       // Deneme sınav provası: ders yardımı yok (sonuç ekranında var)
       locked ? h('div.qbar', h('button.chip.lesson-btn', { type: 'button', onclick: () => openFor(it) }, 'Ders')) : h('p.small.muted.elim-tip', 'Eleme: şıkkı sola kaydır ya da harfine uzun bas → üstü çizilir.'),
-      g?.text ? h('div.stem.tap', tappable(g.text, src).el) : null,
+      stemEl,
       trq ? h('div.q', q.q) : h('div.q.tap', tappable(q.q, src).el),
       h('div.opts' + (locked ? '.locked' : ''), q.options.map((o, k) => h('button.opt' + (pr.answers[q.n] === k ? '.chosen' : '') + (locked && k === q.answer ? '.right.done' : '') + (locked && pr.answers[q.n] === k && k !== q.answer ? '.wrong.done' : ''), {
         type: 'button',

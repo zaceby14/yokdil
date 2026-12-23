@@ -152,6 +152,7 @@ export const DRILL_TYPES = {
 };
 
 // Tüm soru tipleri (sınav sırası)
+export const POS_TR = { n: 'isim', v: 'fiil', adj: 'sıfat', adv: 'zarf', conj: 'bağlaç', prep: 'edat', phr: 'öbek' };
 export const TYPES = {
   'bosluk': 'Cümlede boşluk', 'cloze': 'Cloze (boşluklu paragraf)', 'cumle-tamamlama': 'Cümle tamamlama', 'ceviri-en-tr': 'Çeviri İng→Tr',
   'ceviri-tr-en': 'Çeviri Tr→İng', 'paragraf-tamamlama': 'Paragraf tamamlama', 'ilgisiz': 'İlgisiz cümle',

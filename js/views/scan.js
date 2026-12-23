@@ -1,7 +1,7 @@
 // Hızlı kelime tarama: çekirdek listeden görülmemiş kelimeler 50'şer → Biliyorum / Bilmiyorum (isteğe bağlı: 1–2★ atla)
 import * as store from '../store.js';
 import { words } from '../data.js';
-import { h, add } from '../util.js';
+import { h, add, POS_TR } from '../util.js';
 import { cardFromWord, coreOrder, starFirst } from '../srs.js';
 import { loadStars, starRow, starOf, hasStars } from '../stars.js';
 import { markKnown, counts } from '../vocab.js';
@@ -66,7 +66,7 @@ export default async function scan(root, tabs) {
       h('div.small.muted', `${i + 1} / ${list.length}`),
       h('div.fword', { lang: 'en' }, w.word),
       starRow(w.word),
-      w.pos ? h('div.small.muted', w.pos) : null,
+      w.pos ? h('div.small.muted', POS_TR[w.pos] || w.pos) : null,
       tr, show);
     unsw = swipe(card, { right: () => act(true), left: () => act(false) });
     const lowSw = hasStars() ? h('label.switch.inline.scan-low', h('input', { type: 'checkbox', name: 'scanSkipLow', checked: !!store.settings().scanSkipLow,

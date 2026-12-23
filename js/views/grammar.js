@@ -1,5 +1,6 @@
 // Gramer: günlük set, hata kutusu, konu çalışması, kural notlarım
 import * as store from '../store.js';
+import { nextTaskBtn } from '../tasks.js';
 import { grammar, program, drills, passages } from '../data.js';
 import { h, dayKey, seeded, uid, toast, TOPICS, topicName, addDays, fmtDate } from '../util.js';
 import { freqLabel, TOPIC_FREQ, TOPIC_PARENT } from '../examfreq.js';
@@ -125,7 +126,7 @@ async function daily(root) {
   root.append(back(), box);
   if (!items.length) { box.append(emptyData()); return; }
   const sid = 'gunluk:' + dayKey();
-  root.insertBefore(await whyCard(ids, qs), box);
+  box.after(await whyCard(ids, qs)); // soruların altında: soru ekranın başında kalsın
   const spd = await speedOpt();
   const go = () => runQuiz(box, items, {
     title: 'Günlük', extra: lessonLink, sid, name: 'Günün soruları', source: 'Sorular', task: 'gramer', coach: true, tag: qTag,
@@ -322,9 +323,9 @@ async function box(root) {
   const items = (await Promise.all(left.map(id => resolve(id)))).filter(Boolean);
   const el = h('div');
   const cw = closedWeek(store.all('mistakes'));
-  root.append(back(), h('h2', `Hata tekrarı · bugün ${hs.total}`), cw ? h('p.small.good-t.closed-week', `Bu hafta ${cw} yanlışı kapattın ✓`) : null, el);
+  root.append(back(), h('h2', 'Hata tekrarı' + (hs.total ? ` · bugün ${hs.total}` : '')), cw ? h('p.small.good-t.closed-week', `Bu hafta ${cw} yanlışı kapattın ✓`) : null, el);
   if (!items.length) {
-    el.append(h('div.card', h('p', hs.total ? 'Bugünkü hata tekrarı bitti.' : 'Bugün tekrar edilecek hata yok.'), nextMistakes()));
+    el.append(h('div.card', h('p', hs.total ? 'Bugünkü hata tekrarı bitti.' : 'Bugün tekrar edilecek hata yok.'), nextMistakes()), h('div.endnext.actbar', await nextTaskBtn('hata')));
     if (hs.total) tick('hata');
     return;
   }

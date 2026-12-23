@@ -14,16 +14,11 @@ export function ekRows({ free = { ok: true }, final = false, wrongs = 0 } = {}) 
     { k: 'yeni', b: `Yeni kelime · +${EK_NEW}`, sub: final ? 'son 14 gün: yeni kelime yok' : 'isteğe bağlı · günlük sayıdan ayrı · yarın tekrarı artar', href: final ? null : '#/kartlar/yeni/ek' },
     { k: 'karisik', b: 'Ek karışık set', sub: '3 bölümden karışık + 1 çıkmış', href: '#/gramer/ek' },
     { k: 'hata', b: 'Hata tekrarı', sub: wrongs ? `${wrongs} bekleyen yanlış · tekrar günü değişmez` : 'bekleyen başka yanlış yok', href: wrongs ? '#/gramer/yanlis/hepsi' : null },
-    { k: 'kg', b: 'Kelime & Gramer', sub: 'boşluk, cloze, her konu', href: '#/gramer' },
-    { k: 'cumle', b: 'Cümle', sub: 'cümle tamamlama, çeviri', href: '#/cumle' },
-    { k: 'paragraf', b: 'Paragraf', sub: 'okuma soruları, paragraf tamamlama, ilgisiz cümle', href: '#/paragraf' },
-    { k: 'okuma', b: 'Okuma', sub: 'başka bir parça', href: '#/okuma' },
-    { k: 'kisa', b: 'Kısa deneme', sub: 'sınav gibi · 22 ya da 40 soru', href: '#/deneme' },
-    { k: 'cikmis', b: 'Çıkmış sorular', sub: 'tam, yarım ya da tipe göre', href: '#/cikmis' }
+    { k: 'sec', b: 'Konu ya da bölüm seç', sub: 'ders, soru, okuma, deneme, çıkmış', href: '#/calis' }
   ];
 }
 
-const GROUPS = [['Kelime', ['kart', 'yeni']], ['Soru', ['karisik', 'hata', 'kg', 'cumle', 'paragraf']], ['Okuma ve deneme', ['okuma', 'kisa', 'cikmis']]];
+const GROUPS = [['Kelime', ['kart', 'yeni']], ['Soru', ['karisik', 'hata']], ['Kendin seç', ['sec']]];
 
 export default async function render(root) {
   const fin = await finalMode();

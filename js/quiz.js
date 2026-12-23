@@ -4,7 +4,7 @@
 import { h, elimGesture, uid, add, realExplain, topicName, exEl, dayKey } from './util.js';
 import * as store from './store.js';
 import { fromWrong, fillContext } from './autocard.js';
-import { tappable } from './tappable.js';
+import { tappable, markBlank } from './tappable.js';
 import { setCtx } from './ctx.js';
 import { openFor } from './side.js';
 import { resolve as resolveKey, hintFor } from './qbank.js';
@@ -210,8 +210,7 @@ export function runQuiz(root, items, opts = {}) {
       });
       const stem = it.stemNode ? h('div.stem.tap', it.stemNode()) : it.stem ? h('div.stem.tap', tappable(it.stem, { ...src, ctx }).el) : null;
       // Cloze: sorulan boşluğu vurgula ve göster
-      const bn = it.stem && String(it.q || '').match(/^\s*\((\d+)\)/)?.[1];
-      if (bn && stem) setTimeout(() => { const b = stem.querySelector(`.blank[data-b="${bn}"]`); if (b) { b.classList.add('on'); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 60);
+      markBlank(stem, it.q, it.stem ? 'center' : 'nearest');
       const q = it.qNode ? h('div.q.tap', it.qNode()) : it.q ? (it.hl ? h('div.q.hlq', { lang: 'en' }, markHl(it.q, it.hl)) : trQ(it) ? h('div.q', it.q) : h('div.q.tap', tappable(it.q, { ...src, ctx }).el)) : null;
       // Parçala: cevaptan önce kaynak cümle blokları (karşılıklar gizli)
       const partsSlot = h('div');
@@ -255,6 +254,9 @@ export function runQuiz(root, items, opts = {}) {
   }
 }
 
+// Saf: soru kökü yalnız yönerge mi? ("Boşluğa uygun cümleyi seçin.") → bitiş listesinde metnin kendisi gösterilir
+export const isAsk = q => { const t = String(q || '').trim(); return !t || /^\(\d+\)$/.test(t) || /(hangisidir|seçin(iz)?|bulun(uz)?)\s*[.?:]*$/i.test(t); };
+
 // Bitiş ekranı: sonuç + yanlışların kısa listesi (dokun → açıklama) + "Yanlışları tekrar çöz" + sıradaki görev
 function endScreen(root, items, picks, right, opts) {
   const wrong = items.map((it, k) => ({ it, k, pick: picks[k] })).filter(x => x.pick != null && x.pick !== x.it.answer);
@@ -265,7 +267,7 @@ function endScreen(root, items, picks, right, opts) {
   if (wrong.length) {
     root.append(h('section.card.wronglist', h('h3', 'Yanlışların'),
       ...wrong.map(({ it, pick }) => h('details',
-        h('summary', h('span.small.muted', (it.label || '') + ' '), short(it.q && !/^\s*\(\d+\)\s*$/.test(it.q) ? it.q : it.stem || it.label)),
+        h('summary', h('span.small.muted', (it.label || '') + ' '), h('span.wq', short(isAsk(it.q) ? it.stem || it.gist || it.q || it.label : it.q))),
         h('div.small', h('span.bad-t', `Senin: ${L[pick]}) ${it.options[pick]}`), ' · ', h('span.good-t', `Doğru: ${L[it.answer]}) ${it.options[it.answer]}`)),
         realExplain(it.explain) ? h('div.explain', realExplain(it.explain)) : null)),
       h('button.btn.wide.retry-wrong', {
@@ -275,7 +277,7 @@ function endScreen(root, items, picks, right, opts) {
         }
       }, `Yanlışları tekrar çöz (${wrong.length})`)));
   }
-  const slot = h('div.endnext');
+  const slot = h('div.endnext.actbar');
   root.append(slot);
   if (opts.noNext) return;
   nextTaskBtn(opts.task).then(b => slot.append(b));

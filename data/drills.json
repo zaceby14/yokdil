@@ -4245,7 +4245,7 @@
         "options": [
           "Blood is pumped by the heart through a network of arteries and veins.",
           "It is usually measured with an inflatable cuff placed around the upper arm.",
-          "Most patients feel severe pain as soon as their blood pressure starts to rise.",
+          "Most patients feel severe pain in the chest as soon as their blood pressure starts to rise.",
           "Measurements should therefore be avoided by people with heart problems.",
           "High blood pressure rarely causes symptoms but sharply raises the risk of stroke."
         ],
@@ -4397,7 +4397,7 @@
           "The first working laser was built in 1960, only a few years after the idea was proposed.",
           "Its light has a single wavelength and is coherent, which means that the peaks of all its waves line up.",
           "However, lasers can seriously damage the eyes if they are pointed at people carelessly.",
-          "Eye surgery with lasers has become a common operation among older people in many countries."
+          "Eye surgery with lasers has become a common operation among older people in many countries around the world."
         ],
         "answer": 2,
         "explain": "Boşluk farkın ne olduğunu söylemeli. C: tek dalga boyu var ve uyumlu (koherent), tepeleri üst üste gelir; sonraki 'in step' bunu sürdürüyor.",
@@ -4455,7 +4455,7 @@
         "options": [
           "Many of the lakes in North America were formed by glaciers at the end of the last ice age.",
           "Without the natural predators that keep them in check at home, some of them multiply quickly and cause serious harm.",
-          "Most introduced species, however, fail to survive in their new environment and disappear within a few years.",
+          "Most introduced species, however, fail to survive in their new environment and disappear within a few years of their arrival.",
           "Ships remain the cheapest way to transport large amounts of goods from one continent to another.",
           "These organisms are always carried on purpose by people who want to sell them as pets or plants."
         ],
@@ -4546,7 +4546,7 @@
           "Personal computers became widely available in ordinary homes for the first time during the 1980s.",
           "Modern chatbots therefore still depend entirely on rules of this kind written by human programmers.",
           "These statistical patterns were written down by hand by large teams of skilled programmers.",
-          "Today, chatbots are used mainly in hospitals, where they help doctors to reach their diagnoses.",
+          "Today, chatbots are used mainly in hospitals, where they help doctors and nurses to reach their diagnoses more quickly.",
           "Such programs were predictable, but they failed as soon as users typed something that the designers had not expected."
         ],
         "answer": 4,
@@ -4574,7 +4574,7 @@
         "q": "Boşluğa getirilebilecek en uygun cümleyi seçin.",
         "options": [
           "They achieve this by showing the body a harmless piece or form of the germ.",
-          "Many vaccines are injected into the muscle of the upper arm by a nurse.",
+          "Many vaccines are injected into the muscle of the upper arm by a trained nurse.",
           "The first hospitals were built in ancient times in Egypt and Greece.",
           "However, some people cannot be vaccinated because of illness or age.",
           "These hospitals are very expensive to build and difficult to run."
@@ -4637,7 +4637,7 @@
           "Catalysts can also speed up a reaction, and unlike heat, they are not used up in the process.",
           "This is mainly because heating makes the molecules move faster on average and hit each other with more force.",
           "Some reactions release heat into their surroundings, while others absorb heat from outside.",
-          "These collisions between molecules are now recorded with special high-speed cameras in modern laboratories."
+          "These collisions between molecules are now recorded with special high-speed cameras in modern laboratories around the world."
         ],
         "answer": 2,
         "explain": "Boşluk 'neden?' sorusuna ilk cevabı vermeli. C: 'Bunun nedeni ısınmanın molekülleri ortalamada hızlandırmasıdır'; sonraki 'faster molecules' buna bağlanıyor.",
@@ -4696,7 +4696,7 @@
           "Wind farms are often built far out at sea, where the wind is both stronger and steadier.",
           "Solar panels, by contrast, produce less electricity on cloudy days than on clear ones.",
           "Tides are driven by the pull of the Moon and the Sun, whose movements can be calculated very precisely.",
-          "Tidal power plants are usually built in narrow bays and river mouths, where the water moves fastest.",
+          "Tidal power plants are usually built in narrow bays and river mouths, where the water moves fastest between high and low tide.",
           "These sites are often protected by law because large numbers of birds feed there in winter."
         ],
         "answer": 2,
@@ -4753,7 +4753,7 @@
       {
         "q": "Boşluğa getirilebilecek en uygun cümleyi seçin.",
         "options": [
-          "Bacteria were first observed under a simple microscope by a Dutch scientist in the seventeenth century.",
+          "Bacteria were first observed under a simple microscope by a Dutch scientist working in his own home in the seventeenth century.",
           "Some bacteria can divide into two new cells as often as once every twenty minutes.",
           "Most bacteria, however, are harmless to humans, and many of them are actually useful in digestion.",
           "This disease spreads most easily in crowded hospitals, where many patients are already weak.",
@@ -4844,7 +4844,7 @@
         "q": "Boşluğa getirilebilecek en uygun cümleyi seçin.",
         "options": [
           "One reason is that the old, cold crust in these regions carries seismic waves very efficiently, so the shaking spreads over a wide area.",
-          "Most volcanoes, like most earthquakes, are located at plate boundaries rather than in plate interiors.",
+          "Most volcanoes, like most earthquakes, are located at plate boundaries rather than in plate interiors, because molten rock can rise more easily there.",
           "Plate boundaries are often marked by long chains of volcanoes and deep trenches in the ocean floor.",
           "Therefore, scientists usually study them with seismometers placed at the bottom of deep boreholes.",
           "These boundaries are moving apart from each other by only a few centimetres every year."
@@ -4903,7 +4903,7 @@
       {
         "q": "İngilizce cümlenin en yakın Türkçe çevirisini seçin.",
         "options": [
-          "Alüminyum demir gibi paslandığı için yüzeyinde ince bir oksit tabakası oluşur ve bu tabaka alttaki metali zamanla yok eder.",
+          "Alüminyum demir gibi paslandığı için yüzeyinde neredeyse hemen ince bir oksit tabakası oluşur ve bu tabaka alttaki metali zamanla tamamen yok eder.",
           "Yüzeyinde ince bir oksit tabakası oluşmadıkça alüminyum demir kadar hızlı paslanır.",
           "Alüminyumun yüzeyinde oksit tabakası oluşması uzun sürdüğünden metal demirden daha geç paslanır.",
           "Alüminyum demirin paslandığı şekilde paslanmaz, çünkü yüzeyinde neredeyse hemen ince bir oksit tabakası oluşur ve alttaki metali korur.",
@@ -5018,7 +5018,7 @@
         "options": [
           "Ses hava ya da su gibi bir ortamda yayılamadığı için boşlukta parçacıklar titreşimi birbirine aktarır.",
           "Ses boşlukta yayılamaz, çünkü titreşimi birbirine aktarabilen parçacıkları olan hava ya da su gibi bir ortama ihtiyaç duyar.",
-          "Ses boşlukta da yayılabilir, ancak hava ya da su gibi bir ortamda parçacıklar titreşimi daha hızlı aktarır.",
+          "Ses boşlukta da yayılabilir, ancak hava ya da su gibi bir ortamda titreşimi birbirine aktaran parçacıklar sayesinde çok daha hızlı yayılır.",
           "Hava ya da su gibi bir ortamın parçacıkları titreşimi birbirine aktaramadığı sürece ses boşlukta yayılır.",
           "Ses boşlukta yayılamadığından, hava ya da su gibi ortamlardaki parçacıklar titreşimi kendi başlarına üretir."
         ],
@@ -5127,7 +5127,7 @@
         "options": [
           "Nehir kıyılarındaki genç ağaçlar yeniden büyüdüğünde geyik sayısı azaldı ve kurtlar yetmiş yıl sonra milli parka geri döndü.",
           "Kurtlar milli parka geri getirilmeseydi geyik sayısı azalır ve nehir kıyılarındaki genç ağaçlar yeniden büyürdü.",
-          "Kurtlar yetmiş yıl sonra milli parka getirildiğinde geyik sayısı arttı, bu yüzden nehir kıyılarındaki genç ağaçlar büyüyemedi.",
+          "Kurtlar yetmiş yıl sonra milli parka geri getirildiğinde geyik sayısı hızla arttı ve bu yüzden nehir kıyılarındaki genç ağaçlar bir daha eskisi gibi büyüyemedi.",
           "Geyik sayısının azalması için kurtlar milli parka getirildi, ancak nehir kıyılarındaki genç ağaçlar yine de büyümedi.",
           "Kurtlar yetmiş yıl sonra milli parka geri getirildiğinde geyik sayısı azaldı ve bu da nehir kıyılarındaki genç ağaçların yeniden büyümesine olanak tanıdı."
         ],
@@ -5708,7 +5708,7 @@
           "Gökbilimciler uzak bir gezegen yıldızının önünden geçtiğinde, yıldızın ışığının gezegenin büyüklüğü kadar azaldığını ölçmüşlerdir.",
           "Gökbilimciler uzak bir gezegenin büyüklüğünü, gezegen yıldızının önünden geçtiğinde yıldızın ışığının ne kadar azaldığını ölçerek tahmin edebilir.",
           "Uzak bir gezegenin yıldızının önünden geçmesi, gökbilimcilerin yıldızın büyüklüğünü ölçmesini zorlaştırır.",
-          "Gökbilimciler yıldızın ışığı azaldığında uzak bir gezegenin onun önünden geçip geçmediğini ölçerek gezegenin uzaklığını tahmin eder.",
+          "Gökbilimciler yıldızın ışığı azaldığında uzak bir gezegenin onun önünden geçip geçmediğini ölçerek gezegenin yıldızına olan uzaklığını tahmin eder.",
           "Gökbilimcilerin uzak bir gezegenin büyüklüğünü tahmin edebilmesi için yıldızın ışığının hiç azalmaması gerekir."
         ],
         "answer": 1,
@@ -6386,7 +6386,7 @@
         "options": [
           "If the kinetic energy of an object doubles, its speed increases fourfold, so accidents at high speed are slightly more destructive.",
           "Accidents at high speed are much more destructive because the speed of an object doubles when its kinetic energy increases.",
-          "Although the kinetic energy of an object increases fourfold when its speed doubles, accidents at high speed are not more destructive.",
+          "Although the kinetic energy of an object increases fourfold when its speed doubles, accidents at high speed are not more destructive than others.",
           "If the speed of an object doubles, its kinetic energy increases fourfold, which is why accidents at high speed are much more destructive.",
           "Even if the speed of an object doubled, its kinetic energy would stay the same, which is why accidents at high speed are rare."
         ],
@@ -6493,7 +6493,7 @@
       {
         "q": "Türkçe cümlenin en yakın İngilizce çevirisini seçin.",
         "options": [
-          "Because coral reefs cover about a quarter of the ocean floor, they provide a home for less than one per cent of marine species.",
+          "Because coral reefs cover about a quarter of the ocean floor, they provide a home for less than one per cent of all known marine species.",
           "Although coral reefs cover less than one per cent of the ocean floor, they provide a home for about a quarter of all marine species.",
           "Coral reefs, which provide a home for most marine species, cover more than one per cent of the ocean floor.",
           "Although about a quarter of marine species live on the ocean floor, coral reefs cover less than one per cent of it.",
@@ -6727,7 +6727,7 @@
         "q": "Türkçe cümlenin en yakın İngilizce çevirisini seçin.",
         "options": [
           "Catalysts lower the energy needed for a chemical reaction, so they are used up completely and change into new substances by the end of it.",
-          "Although catalysts remain unchanged at the end of a reaction, they slow it down by increasing the energy needed for it to take place.",
+          "Although catalysts themselves remain unchanged at the end of a chemical reaction, they slow it down by increasing the amount of energy needed for it to take place.",
           "Catalysts speed up a chemical reaction by lowering the energy needed for it to take place, but they themselves remain unchanged at the end of the reaction.",
           "A chemical reaction can only take place if catalysts are added to lower its energy, which is why they change during the reaction.",
           "By speeding up a chemical reaction, catalysts may raise the energy needed for it, but some of them are changed at the end of the reaction."
@@ -6898,7 +6898,7 @@
         "q": "Türkçe cümlenin en yakın İngilizce çevirisini seçin.",
         "options": [
           "Light bends as it passes from water into glass because it slows down, and this makes it possible for lenses to magnify images.",
-          "Light slows down as it passes from glass into water because it bends, which makes it impossible for lenses to magnify images.",
+          "Light slows down as it passes from glass into water because it bends, which makes it impossible for lenses to magnify any images.",
           "Although light slows down when it passes from water into glass, it does not bend, so lenses cannot magnify images.",
           "Because lenses magnify images, light slows down and bends as it passes from water into glass.",
           "Light may bend as it passes from water into glass if it speeds up, and this allows lenses to make images smaller."
@@ -7017,7 +7017,7 @@
         "q": "Türkçe cümlenin en yakın İngilizce çevirisini seçin.",
         "options": [
           "Because the production of many fruits and vegetables has fallen seriously, bee populations that depend on them for food are declining at a rapid rate.",
-          "Even if the decline in bee populations continues at its current rate, the production of fruits and vegetables pollinated by insects will not be affected.",
+          "Even if the decline in bee populations continues at its current rate, the production of fruits and vegetables that depend on insects for pollination will not be affected.",
           "Unless bee populations decline at their current rate, many fruits and vegetables that depend on insects for pollination will stop being produced.",
           "If the decline in bee populations continues at its current rate, the production of many fruits and vegetables that depend on insects for pollination may fall seriously.",
           "The decline in bee populations, which has continued at a steady rate, has already reduced the production of all fruits and vegetables seriously."
@@ -7074,7 +7074,7 @@
         "q": "Türkçe cümlenin en yakın İngilizce çevirisini seçin.",
         "options": [
           "Astronomers usually accept a discovery before they observe several transits and confirm it with another method.",
-          "Astronomers usually accept a discovery first and only then confirm it by observing several transits with the same method.",
+          "Astronomers usually accept a discovery first and only afterwards try to confirm it by observing several transits with the same method.",
           "Astronomers usually wait to observe several transits and to confirm the result with another method before they accept a discovery.",
           "Astronomers never wait to observe several transits or to use another method, because a single transit is enough.",
           "Astronomers usually wait to observe a single transit and to confirm it with the same method before they accept a discovery."

@@ -89,14 +89,14 @@ with sync_playwright() as p:
     check(len(d0.get('gset') or []) > 0, 'günlük set oluştu')
     pg.click('a.ek-link'); pg.wait_for_timeout(900)
     ks = pg.locator('ul.ek-list li').evaluate_all("ls => ls.map(l => l.dataset.ek)")
-    check(ks == ['kart', 'yeni', 'karisik', 'hata', 'kg', 'cumle', 'paragraf', 'okuma', 'kisa', 'cikmis'], f'Ek çalış satırları: {ks}')
+    check(ks == ['kart', 'yeni', 'karisik', 'hata', 'sec'], f'Ek çalış satırları: {ks}')
     check(pg.inner_text('#topTitle') == 'Ek çalış', 'Ek çalış başlığı')
     pg.screenshot(path=f'{SH}/m-ek.png', full_page=True); check(not ow(), 'telefon: Ek çalış taşma yok')
     hrefs = pg.locator('ul.ek-list li a').evaluate_all("as => as.map(a => a.getAttribute('href'))")
     for hr in hrefs:
         pg.goto(BASE + hr); pg.wait_for_timeout(900)
-        if 'Hata:' in pg.inner_text('#view') or pg.locator('#view h2, #view .opt, #view .nf-head, #view .card, #view .gobtn').count() == 0: check(False, f'Ek: {hr} açılmadı')
-    check(len(hrefs) >= 8, f'Ek çalış bağlantıları açılıyor ({len(hrefs)})')
+        if 'Hata:' in pg.inner_text('#view') or pg.locator('#view h2, #view .opt, #view .nf-head, #view .card, #view .gobtn, #view .mrow').count() == 0: check(False, f'Ek: {hr} açılmadı')
+    check(len(hrefs) >= 3 and '#/calis' in hrefs, f'Ek çalış bağlantıları açılıyor ({len(hrefs)})')
     # Ek karışık set: 3 bölümden, etiketli; bitince görev işaretlenmez
     go('gramer/ek', 1500)
     tags, n = [], 0

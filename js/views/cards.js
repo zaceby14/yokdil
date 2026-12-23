@@ -1,6 +1,6 @@
 // Kartlar: SRS tekrarı, liste (ara/filtre/düzenle/sil), manuel ekleme
 import * as store from '../store.js';
-import { h, esc, uid, toast, noteParts, dayKey, flip } from '../util.js';
+import { h, esc, uid, toast, noteParts, dayKey, flip, POS_TR } from '../util.js';
 import { dueCards, newQueue, cardFromWord, review, previewLabel, GRADES, GRADE_TR, stats } from '../srs.js';
 import { markKnown, unKnow, level, isGraduated, skipWord } from '../vocab.js';
 import { swipe } from '../swipe.js';
@@ -18,14 +18,13 @@ import { inLadder, hardAgain, needWrite, writeResult, useWrite, WRITE_MAX, tally
 import { typoOk, blank } from '../memory.js';
 import { setCtx } from '../ctx.js';
 import { goBtn, menu, row, fold } from '../ui.js';
-import { nextTaskBtn, cardMin, NEW_VIEWS } from '../tasks.js';
+import { nextTaskBtn, cardMin, newMin } from '../tasks.js';
 import { loadStars, hasStars, starOf, starsEl, starRow, STAR_TIP } from '../stars.js';
 
 const SRC = ['Ikigai', 'More to Read', 'Diğer'];
 // Kaynak adı ekranda (veri değeri aynı kalır)
 const SRC_TR = { 'Çekirdek': 'Sık kelime listesi', 'Hata': 'Yanlış cevaptan', 'Notlarım': 'Notlarım' };
 const srcName = s => SRC_TR[s] || s;
-const POS_TR = { n: 'isim', v: 'fiil', adj: 'sıfat', adv: 'zarf', conj: 'bağlaç', prep: 'edat', phr: 'öbek' };
 const STATE_TR = { new: 'Yeni', learning: 'Öğreniliyor', relearn: 'Unuttuğun', review: 'Tekrarda', known: 'Biliyorum' };
 const stateTr = c => isGraduated(c) ? 'Öğrenildi' : STATE_TR[c.state || 'new'] || c.state;
 
@@ -58,7 +57,7 @@ async function home(root) {
   const ec = await exCounts();
   const exRow = (k, sub) => ec[k] ? row('#/kartlar/' + k, EX[k], sub) : h('div.mrow.dim', h('span.m-txt', h('b', EX[k]), h('span.m-sub', 'kart çalıştıkça açılır')));
   const ladder = store.all('cards').filter(inLadder).length;
-  const rep = ['#/kartlar/calis', `Tekrar · ${due} kart`, `~${cardMin(due)} dk`], nw = ['#/kartlar/yeni', `Yeni kelime · ${nq}`, `~${cardMin(nq * NEW_VIEWS)} dk`];
+  const rep = ['#/kartlar/calis', `Tekrar · ${due} kart`, `~${cardMin(due)} dk`], nw = ['#/kartlar/yeni', `Yeni kelime · ${nq}`, `~${newMin(nq)} dk`];
   const nWrite = store.all('cards').filter(c => needWrite(c)).length, r = dayRec(), ad = adaptNew(store.all('cards'), dayKey());
   root.append(
     due ? goBtn(...rep, '.go-rep') : nq ? goBtn(...nw, '.go-new') : h('div.card.done-day', h('b', 'Kartlar bugünlük bitti ✓')),
@@ -159,7 +158,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     );
     const back = h('div.back.hidden',
       h('div.ftr', { lang: wmode || rev ? 'en' : null }, wmode || rev ? card.word : card.tr || '—'),
-      card.pos || card.tags?.length ? h('div.chips.centerx', card.pos ? h('span.small.muted', card.pos + ' ') : null, (card.tags || []).filter(t => t !== 'fen').map(t => h('span.chip.small', t))) : null,
+      card.pos || card.tags?.length ? h('div.chips.centerx', card.pos ? h('span.small.muted', (POS_TR[card.pos] || card.pos) + ' ') : null, (card.tags || []).filter(t => t !== 'fen').map(t => h('span.chip.small', t))) : null,
       card.syn?.length ? h('div', h('b', 'Eş: '), card.syn.join(', ')) : null,
       card.coll ? h('div', h('b', 'Kalıp: '), card.coll) : null,
       ...confPartners(card).map(p => h('div.conf-box', '⚠ Karıştırma: ', h('b', { lang: 'en' }, p.word), ' = ', p.tr)),
