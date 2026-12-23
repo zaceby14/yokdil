@@ -14,7 +14,7 @@ import { emptyData } from './hub.js';
 import { goBtn, menu, row, fold } from '../ui.js';
 import { getPack, reading as getReading } from '../pack.js';
 import { rItem } from '../qbank.js';
-import { suggestLevel, readRecs, pickReading, readingDone, isOther } from '../readpick.js';
+import { suggestLevel, readRecs, nextReading, readingDone, isOther } from '../readpick.js';
 import { glossMap, chipMeaning } from '../vocab.js';
 export { suggestLevel, readRecs };
 
@@ -54,8 +54,7 @@ async function list(root) {
   const done = await readingDone();
   const mine = store.all('texts').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const recs = readRecs();
-  const last = [...recs].sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-  const { next, sg } = pickReading({ ps, rs, done, recs, lastGizli: !!last?.gizli });
+  const next = await nextReading().catch(() => null), sg = suggestLevel(recs); // Bugün'deki okuma göreviyle aynı parça
   const pli = p => h('li' + (done.has(p.id) ? '.done' : ''), h('a', { href: '#/okuma/p/' + p.id },
     h('b', (done.has(p.id) ? '✓ ' : '') + p.title), h('span.small.muted', `${topicName(p.topic) || ''} · ${p.words || '?'} kelime`)));
   const lv = [[1, 'Kolay'], [2, 'Orta'], [3, 'Zor']].map(([n, t]) => { const xs = ps.filter(p => (+p.level || 1) === n), d = xs.filter(p => done.has(p.id)).length;

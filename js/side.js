@@ -88,3 +88,10 @@ export function closeSide(fromPop) {
 // Geri tuşu paneli kapatır (oturum bozulmaz)
 addEventListener('popstate', () => { if (isOpen()) closeSide(true); });
 addEventListener('hashchange', () => { if (isOpen()) { pushed = false; closeSide(true); } });
+
+// Yan panelde ya da kural kartında ders bağlantısı: soruyu bırakmadan panelde açılır
+if (typeof document !== 'undefined') document.addEventListener('click', e => {
+  const a = e.target.closest?.('a.lsn');
+  if (!a || !a.closest('.side-panel, #sidePanel, .wcard, .minirule, .fb, .explain')) return;
+  e.preventDefault(); openLesson(decodeURIComponent(a.getAttribute('href').split('/').pop()));
+});

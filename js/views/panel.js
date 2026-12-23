@@ -42,15 +42,14 @@ function vocabBox(st, goal, left, limit, core, top5, frac, top45) {
       h('div.goalbar.thin', h('i', { style: `width:${(top45.known / Math.max(1, top45.total) * 100).toFixed(1)}%` }))) : null,
     h('div.row.between', h('div', h('span.big', v.studied), h('span.muted', ' çalıştığın kelime')),
       h('a.btn.small', { href: '#/kartlar/tara' }, 'Tara')),
-    h('div.small.vocab-solid', 'Sağlam (iyi bildiğin): ', h('b', v.solid), ` · hedef ${goal}`),
+    h('div.small.vocab-solid', 'İyi bildiğin: ', h('b', v.solid), ` · hedef ${goal}`),
     h('div.goalbar.two', h('i.studied', { style: `width:${pc(v.studied)}%` }), h('i', { style: `width:${pc(v.solid)}%` }),
       v.todayGoal ? h('span.goal-line', { style: `left:${pc(v.todayGoal)}%`, title: 'bugünün ara hedefi' }) : null),
-    v.todayGoal ? h('div.small.muted.vocab-today', `Dikey çizgi: bugün olman gereken yer (${v.todayGoal} sağlam kelime)`) : null,
-    h('div.small.muted', `Biliyorum ${st.known} · Öğrenildi ${st.grad} · Kalıcı ${st.mature} · Öğreniliyor ${st.learning}`),
+    v.todayGoal ? h('div.small.muted.vocab-today', `Çizgi: bugün olman gereken yer (${v.todayGoal})`) : null,
     core?.total && false ? h('div.core-seen', h('div.small', 'Sık kelime listesi: ', h('b', `${core.seen}/${core.total}`), ' görüldü'),
       h('div.goalbar.thin', h('i', { style: `width:${(core.seen / core.total * 100).toFixed(1)}%` }))) : null,
     top5 && !top45 ? h('div.small.star5', '5★ kelimeler: ', h('b', `${top5.known}/${top5.total}`), ' biliyor') : null,
-    left > 0 ? h('div.small.vocab-proj', `Günde ${limit} yeni kelimeyle sınavda ≈ ${v.proj} çalışılmış kelime`,
+    left > 0 ? h('div.small.vocab-proj', `Günde ${limit} yeni kelimeyle sınava kadar ≈ ${v.proj} kelime çalışmış olursun`,
       v.needPerDay ? h('span', ' · hedefe yetişmek için günde ', h('b', v.needPerDay), ' yeni ya da ', h('a', { href: '#/kartlar/tara' }, 'Kelime tara')) : null) : null);
 }
 
@@ -113,30 +112,24 @@ const lessonId = k => LES.get(k) || LES.get(TOPIC_LESSON[k]) || LES.get(TYPE_LES
 const openN = k => store.all('mistakes').filter(m => !m.solved && matches(m, k)).length;
 const ruleBtn = k => h('button.btn.small.act-rule', { type: 'button', onclick: () => openRule(k) }, 'Kuralı oku');
 const practiceBtn = k => h('a.btn.small.act-5', { href: '#/gramer/pratik/' + enc(k) }, '5 soru çöz');
-function moreMenu(k, { full = false } = {}) {
-  const n = openN(k), lid = lessonId(k);
-  const items = [
-    full ? null : h('button.more-i', { type: 'button', onclick: () => openRule(k) }, 'Kuralı oku'),
-    full ? null : h('a.more-i', { href: '#/gramer/pratik/' + enc(k) }, '5 soru çöz'),
-    n ? h('a.more-i.act-wrongs', { href: '#/gramer/yanlis/' + enc(k) }, `Yanlışlarım (${n})`) : h('span.more-i.muted', 'Açık yanlış yok'),
-    lid ? h('a.more-i', { href: '#/dersler/' + enc(lid) }, 'Dersi tam ekran aç') : null
-  ];
-  const d = h('details.more', h('summary', { 'aria-label': 'Diğer eylemler', title: 'Diğer' }, '⋯'), h('div.more-menu', items));
-  d.addEventListener('toggle', () => { if (d.open) document.querySelectorAll('details.more[open]').forEach(x => x !== d && (x.open = false)); });
-  return d;
-}
 const barCls = v => v >= 0.75 ? 'good' : v >= 0.5 ? 'mid' : 'bad';
-// Satır: ad + çubuk + % · zayıfsa (< %70) 2 düğme; diğer eylemler ⋯
+// Satır: ad + % + çubuk. Dokununca açılır: Kuralı oku · 5 soru çöz · Yanlışlarım · Dersi aç
 function actRow(r) {
   const k = normKey(r.k), weak = r.value < WEAK_AT && (r.n == null || r.n >= 3); // 1–2 soruyla zayıf denmez
   const kk = store.get('progress', 'kkart:' + k);
   const ac = kk?.firstAt && k !== 'paragraf' && k !== 'okuma' ? afterCard(store.all('grammarLog'), k, kk.firstAt) : null;
-  return h('li.arow' + (weak ? '.weak' : ''), { 'data-key': k },
-    h('div.arow-top', h('span.arow-l', r.label), h('span.arow-v', `%${Math.round(r.value * 100)}`, r.trend != null ? h('span.small.trend' + (r.trend >= 0.05 ? '.up' : r.trend <= -0.05 ? '.down' : ''), ' ' + trendText(r.trend)) : null, r.n ? h('span.small.muted', ` (son ${r.n})`) : null), moreMenu(k, { full: weak })),
-    r.all > r.n ? h('div.small.muted.arow-all', `toplam %${Math.round(r.allV * 100)} · ${r.all} soru`) : null,
-    h('div.arow-bar', h('i.' + barCls(r.value), { style: `width:${Math.max(2, r.value * 100).toFixed(0)}%` })),
-    cardEffect(ac),
-    weak ? h('div.arow-acts', ruleBtn(k), practiceBtn(k)) : null);
+  const n = openN(k), lid = lessonId(k);
+  const d = h('details.arow-d',
+    h('summary',
+      h('div.arow-top', h('span.arow-l', r.label), h('span.arow-v', `%${Math.round(r.value * 100)}`, r.trend != null ? h('span.small.trend' + (r.trend >= 0.05 ? '.up' : r.trend <= -0.05 ? '.down' : ''), ' ' + trendText(r.trend)) : null)),
+      h('div.arow-bar', h('i.' + barCls(r.value), { style: `width:${Math.max(2, r.value * 100).toFixed(0)}%` }))),
+    h('div.arow-in',
+      h('div.small.muted.arow-all', [r.n ? `son ${r.n} soru` : '', r.all > r.n ? `toplam %${Math.round(r.allV * 100)} · ${r.all} soru` : ''].filter(Boolean).join(' · ')),
+      cardEffect(ac),
+      h('div.arow-acts', ruleBtn(k), practiceBtn(k)),
+      n || lid ? h('div.arow-more', n ? h('a.act-wrongs', { href: '#/gramer/yanlis/' + enc(k) }, `Yanlışlarım (${n})`) : null, lid ? h('a.act-lesson', { href: '#/dersler/' + enc(lid) }, 'Dersi aç') : null) : null));
+  d.addEventListener('toggle', () => { if (d.open) d.closest('ul')?.querySelectorAll('details.arow-d[open]').forEach(x => x !== d && (x.open = false)); });
+  return h('li.arow' + (weak ? '.weak' : ''), { 'data-key': k }, d);
 }
 // Kural kartı etkisi: iki tarafta ≥5 soru varsa "kart öncesi %X → sonrası %Y"; yoksa yalnız sonrası
 export const EFFECT_MIN = 5;
@@ -147,7 +140,11 @@ export function effectText(ac) {
   return `Kural kartından sonra: %${p(ac.after)} (${ac.after.n} soru)`;
 }
 const cardEffect = ac => { const t = effectText(ac); return t ? h('div.small.muted.after-card' + (/öncesi/.test(t) ? '.effect' : ''), t) : null; };
-const actList = rs => rs.length ? h('ul.arows', rs.map(actRow)) : h('p.muted.small', 'Veri yok');
+// En zayıf 6 konu görünür; gerisi "Diğer konular" altında
+export const TOP_ROWS = 6;
+const actList = rs => !rs.length ? h('p.muted.small', 'Biraz soru çözünce burada görünür.')
+  : rs.length <= TOP_ROWS + 1 ? h('ul.arows', rs.map(actRow))
+  : h('div', h('ul.arows', rs.slice(0, TOP_ROWS).map(actRow)), fold('Diğer konular', `${rs.length - TOP_ROWS} konu`, h('ul.arows', rs.slice(TOP_ROWS).map(actRow)), { cls: '.arows-rest' }));
 
 export default async function render(root) {
   const seed = await seedUser();
@@ -155,7 +152,7 @@ export default async function render(root) {
   const gt = acc(l => (l.kind === 'gramer' || l.kind === 'ders' || isX(l)) && TOPICS[l.topic], l => l.topic);
   const types = acc(l => !!typeOf(l), typeOf);
   const rows = (m, nm) => Object.entries(m).map(([k, x]) => ({ k, label: nm(k), value: x.c / x.n, n: x.n, all: x.all, allV: x.allV, trend: x.trend }))
-    .sort((a, b) => a.value - b.value);
+    .sort((a, b) => (a.n < 3) - (b.n < 3) || a.value - b.value); // 1–2 soruluk konu en zayıf sayılmaz, sona gider
   const hinted = store.all('grammarLog').filter(l => l.hint && l.correct).length;
   const lapsed = store.all('cards').filter(c => c.lapses > 0).sort((a, b) => b.lapses - a.lapses).slice(0, 8);
   const days = Object.fromEntries(store.all('days').map(d => [d.id, d]));
@@ -177,13 +174,13 @@ export default async function render(root) {
   for (const l of lsAll) { LES.set(l.id, l.id); const t = lessonTopic(l); if (t && !LES.has(t)) LES.set(t, l.id); }
   const best = pri[0] ? { key: pri[0].k, value: pri[0].value, n: pri[0].n } : null;
   root.append(
-    h('div.stat3', h('div.streak', h('b', wk7() + '/7'), h('span', 'gün çalıştın')), h('a.known-count', { href: '#/kartlar' }, h('b', st.knowTotal || 0), h('span', 'net kelime')),
+    h('div.stat3', h('div.streak', h('b', wk7() + '/7'), h('span', 'gün çalıştın')), h('a.known-count', { href: '#/kartlar' }, h('b', st.knowTotal || 0), h('span', 'bildiğin kelime')),
       h('a', { href: '#/dersler' }, h('b', `${lsAll.filter(l => store.get('progress', 'ders:' + l.id)?.read).length}/${lsAll.length}`), h('span', 'ders bitti'))),
     best ? goBtn('#/gramer/pratik/' + enc(normKey(best.key)) + '/kural', topicName(normKey(best.key)), [best.value != null ? `en zayıf konun · %${Math.round(best.value * 100)} doğru` : 'buradan başla', 'ders + 5 soru'].join(' · '), '.best1') : h('p.muted', 'Biraz soru çözünce eksiklerin burada belirir.'),
     weak.length > 1 ? [h('h3', 'Sonra bunlar'), menu(weak.slice(1).map(w => row('#/gramer/pratik/' + enc(normKey(w.k)) + '/kural', w.label, [w.value != null ? `%${Math.round(w.value * 100)} doğru` : '', w.trend != null ? trendText(w.trend) : '', 'ders + 5 soru'].filter(Boolean).join(' · '), { cls: '.weak-row' })))] : null,
     h('p.small.muted.screen-why', 'Sınavda çok çıkan ve son cevaplarında zorlandığın konular.'),
     ups.length ? h('p.small.risers', '↑ Güçlenenler: ', ups.map(u => `${topicName(u.k)} (+${Math.round(u.trend * 100)})`).join(' · ')) : null,
-    menu(fold('Puan ve denemeler', 'tahmini puan, deneme sonuçları', mockBox, { cls: '.mock-fold' }), fold('Kelime durumum', `${st.knowTotal || 0} net · hedef ${+store.settings().vocabGoal || progVocab(await program())}`, vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4)), { cls: '.vocab-fold' }),
+    menu(fold('Puan ve denemeler', 'tahmini puan, deneme sonuçları', mockBox, { cls: '.mock-fold' }), fold('Kelime durumum', `${st.knowTotal || 0} iyi bildiğin · hedef ${+store.settings().vocabGoal || progVocab(await program())}`, vocabBox(st, +store.settings().vocabGoal || progVocab(await program()), await daysToExam(), await newLimit(), core, top5, await progFrac(), topStarKnown(await words(), store.all('cards'), await loadStars(), isKnownLevel, 4)), { cls: '.vocab-fold' }),
     // İkincil bölümler: "Ayrıntı ▸" altında (kapalı)
     fold('Ayrıntılar', 'konu konu doğruluk, hata nedenleri, unuttuğun kelimeler', [
       sec('Gramer konu doğruluğu', actList(rows(gt, topicName)),
@@ -193,7 +190,7 @@ export default async function render(root) {
         reasonBox || h('p.small.muted', 'Yanlış bir sorunun altında "Neden?" çipine dokun; burada toplanır.'), reasonBox ? reasonAct(A.errorReasons, lapsed, best) : null) : null,
       sec('En çok unuttuğun kelimeler', lapsedBox(lapsed)),
       readLine(),
-      sec('Son 8 hafta', h('div.center', { html: heatmap(act) }), h('p.small.muted.center', `Koyu kare = çok çalışılan gün · odak: son 7 günde ${focusWeek} dk`))], { cls: '.more-detail' }),
+      sec('Son 8 hafta', h('div.center', { html: heatmap(act) }), h('p.small.muted.center', `Renkli kare = çalıştığın gün · odak: son 7 günde ${focusWeek} dk`))], { cls: '.more-detail' }),
     row('#/notlar', 'Notlarım', `${store.all('notes').filter(n => n.kind === 'quick' && !n.done).length} açık not`), row('#/ayarlar', 'Ayarlar', 'hedef, tema, senkron', { cls: '.set-row' }))
   );
   drawMocks(mockBox);

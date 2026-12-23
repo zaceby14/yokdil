@@ -57,6 +57,14 @@ function goalLine() {
   return h('a.goalline.small', { href: '#/eksikler' }, `Son tam deneme ${Math.round(g.score)} · hedef ${g.goal} · `, h('b', g.q ? `fark ${g.q} soru` : 'hedefte'));
 }
 
+// İlk açılış: site ne yapar, nereden başlanır (bir kez; çalışması olan kullanıcıya hiç çıkmaz)
+const firstVisit = () => !store.get('progress', 'tanitim') && !store.all('grammarLog').length && !store.all('sessions').length && !store.all('days').some(d => d.reviews || d.answered || d.newDone);
+const introCard = draw => h('section.card.intro', h('h3', 'Nasıl çalışır?'),
+  h('ol', h('li', 'Bu ekrandaki sıradaki işe dokun. Bitince sonrakine geçersin.'),
+    h('li', 'Yanlış yaptığın sorular ve öğrendiğin kelimeler birkaç gün sonra kendiliğinden geri gelir.'),
+    h('li', 'Belli bir konu istersen Çalış, nasıl gittiğini görmek istersen Durumum.')),
+  h('button.btn.wide.intro-ok', { type: 'button', onclick: () => { store.put('progress', { id: 'tanitim', at: Date.now() }); draw(); } }, 'Tamam'));
+
 export default async function render(root) {
   const today = dayKey();
   const w = await week();
@@ -96,7 +104,7 @@ export default async function render(root) {
     const phaseNew = !w.beforeStart && prevW && prevW.phase !== w.phase && diffDays(addDays(w.prog.start, (w.n - 1) * 7), today) < 3;
     const tour = rr.busy ? 0 : tourCards().length;
     // Günün soruları görevi bittiyse onun yarım-oturumunu "Devam" olarak gösterme
-    const open = openSessions().filter(o => !(o.id === 'gunluk:' + today && rr.tasks?.gramer)).slice(0, 2);
+    const open = openSessions().filter(o => !(o.id === 'gunluk:' + today && rr.tasks?.gramer) && !tasks.some(t => t.go === o.route)).slice(0, 2);
     const { work, brk } = lens();
     // ▶ odak: yalnız Ayarlar → "Görevle birlikte odak sayacı" açıksa (varsayılan kapalı); yoksa sade ›
     const focusBtn = k => store.settings().focusOnTask !== true ? h('a.chev.task-go', { href: T[k]?.go || '#/bugun', 'aria-label': 'göreve git' }, '›') : h('button.btn.play', { 'aria-label': 'odakla başla', title: `${work} dk odak`, onclick: () => { startFocus(k, T[k]?.label || ''); location.hash = T[k]?.go || '#/bugun'; draw(); } }, '▶');
@@ -121,11 +129,10 @@ export default async function render(root) {
     const info = [
       ap ? h('a.banner.apply.' + ap.kind, { href: 'https://ais.osym.gov.tr', target: '_blank', rel: 'noopener' }, h('b', apText), h('span.small', ' · ÖSYM AİS ↗')) : null,
       fin.on ? h('div.banner.final', h('b', left === 0 ? 'Bugün sınav.' : `Son ${left} gün.`), ` Tekrar + deneme + hata tekrarı. Yeni kelime: ${nlNow ? 'en fazla ' + nlNow : 'yok'}.`) : null,
-      !getToken() ? h('a.banner', { href: '#/ayarlar' }, 'Çıkmış sorular + senkron için GitHub anahtarını gir → Ayarlar') : null,
       !rr.busy && dueInfo().comeback && !tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('div.banner.comeback', h('b', 'Hoş geldin!'), ` Birikmiş tekrarları günlere böldüm. Bugün yalnız kart + günün soruları yeter (~15 dk).`) : null,
       ...(w.prog.notes || []).filter(n => n.date === today).map(n => h('div.banner', `${fmtDate(n.date)}: ${n.text}`)),
       weekdayHint() ? h('div.note', w.weekend || weekdayHint()) : null,
-      phaseNew ? h('div.banner.phase', `Yeni faz: ${w.phase} · günde ${w.newWords ?? '-'} yeni kelime`) : null,
+      phaseNew && !firstVisit() ? h('div.banner.phase', `Yeni dönem: ${w.phase} · günde ${w.newWords ?? '-'} yeni kelime`) : null,
     ].filter(Boolean);
     const eds = [...edGroups.map(g => {
         const gi = (A.examDay || []).filter(x => x?.items?.length).indexOf(g);
@@ -146,12 +153,14 @@ export default async function render(root) {
     root.innerHTML = '';
     root.append(
       h('div.hero.today-head', 'Sınava ', h('b.big', left > 0 ? left : 0), ' gün'),
+      firstVisit() && !fin.on ? introCard(draw) : null,
       res[0], info[0],
       ...eds,
       optT.length && tasks.some(t => t.key === 'deneme' || t.key === 'kisa') ? h('p.small.muted.mockday-note', 'Deneme günü: kart tekrarı + deneme yeter.') : null,
       h('ul.tasks.path', mainT.map((t, i) => pathLi(t, i, t === firstT))),
       mainT.length && mainT.every(t => t.done) && !rr.busy ? h('div.card.done-day', h('b', 'Bugün bitti ✓'), h('p.small', 'Yatmadan 1 dk: bugünkü yeni kelimelere bir göz at, sonra telefonu bırak. Uyku tekrar yapar.'), freeBtn()) : null,
       daySummary(rr, today),
+      !getToken() && !firstVisit() ? h('a.small.muted.key-line', { href: '#/ayarlar' }, 'Başka cihazda devam etmek ve çıkmış soruları görmek için: Ayarlar ›') : null,
       menu(
         fold('Diğer', 'yoğun gün, ek çalış, haftanın planı', [
           res.slice(1), info.slice(1),

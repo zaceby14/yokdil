@@ -37,7 +37,7 @@ with sync_playwright() as p:
         check(ok_h and has_card, f'{lid}: "ÖSYM tipi örnek" bloğu var')
         check(lis >= 5, f'{lid}: en az 5 şık (A-E) liste olarak render ({lis})')
         check('Cevap:' in txt and ans in txt, f'{lid}: doğru cevap işaretli ({ans})')
-        check('Çeldirici' in txt, f'{lid}: çeldirici açıklaması var')
+        check('Sık yapılan hata' in txt, f'{lid}: çeldirici açıklaması var')
         check('<b>' in html, f'{lid}: **kalın** markdown render oldu')
     pg.goto(BASE + '#/dersler/relative'); pg.wait_for_timeout(400)
     pg.screenshot(path=f'{SH}/osym-ornek-relative.png', full_page=True)

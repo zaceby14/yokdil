@@ -143,7 +143,7 @@ with sync_playwright() as p:
     check(page.locator('a.best1').count() == 1, 'Durumum: en zayıf konu tek düğme')
     row = page.locator(f'.arow.weak[data-key="{T}"]').first
     check(row.count() == 1 and row.locator('.arow-acts .btn').count() == 2, f'zayıf konu satırında 2 düğme ({T})')
-    mx = ev("Math.max(...[...document.querySelectorAll('.arow')].map(r => r.querySelectorAll(':scope > .arow-acts .btn').length), 0)")
+    mx = ev("Math.max(...[...document.querySelectorAll('.arow')].map(r => r.querySelectorAll('.arow-acts .btn').length), 0)")
     check(mx <= 2, f'satır başına en fazla 2 düğme ({mx})')
     check(page.locator(f'.arow[data-key="{T}"] .after-card').count() >= 1, 'kural kartından sonraki doğruluk küçük bilgi olarak')
     ov = ev("(() => { const vw = document.documentElement.clientWidth; return [...document.querySelectorAll('main .arow *, main .best1 *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > vw + 1).length; })()")
@@ -151,6 +151,8 @@ with sync_playwright() as p:
     shot('eksikler', True)
     page.locator('.best1').screenshot(path=f'{SHOTS}/eksikler-ust.png')
     # Kuralı oku → yan panel kural kartı + 5 soru
+    check(not row.locator('.act-rule').is_visible(), 'konu satırı kapalı: düğmeler dokununca açılır')
+    row.locator('.arow-d > summary').click(); page.wait_for_timeout(200)
     row.locator('.act-rule').click(); page.wait_for_timeout(600)
     check(page.locator('#sidePanel:not(.hidden) .wcard').count() == 1 and page.locator('#sidePanel .side-practice').count() == 1, '"Kuralı oku" → yan panelde kural kartı + dersin tamamı')
     shot('eksikler-kural')
@@ -159,10 +161,10 @@ with sync_playwright() as p:
     # ⋯ → Yanlışlarım
     go('eksikler', 900)
     r2 = page.locator(f'.arow[data-key="{T}"]').first
-    r2.locator('details.more > summary').click(); page.wait_for_timeout(200)
+    r2.locator('.arow-d > summary').click(); page.wait_for_timeout(200)
     shot('eksikler-menu')
     wl = r2.locator('.act-wrongs')
-    check(wl.count() == 1 and 'Yanlışlarım' in wl.inner_text(), f'⋯ menüsü: {wl.inner_text() if wl.count() else "-"}')
+    check(wl.count() == 1 and 'Yanlışlarım' in wl.inner_text(), f'satır içi: {wl.inner_text() if wl.count() else "-"}')
     wl.click(); page.wait_for_timeout(900)
     lab = page.inner_text('.qhead') if page.locator('.qhead').count() else ''
     check(page.url.endswith('#/gramer/yanlis/' + T) and 'Yanlış' in lab, f'"Yanlışlarım" → o konunun hata kutusu soruları ({lab.strip()[:40]})')
@@ -198,6 +200,7 @@ with sync_playwright() as p:
     mw = page.locator('.mock-weak .arow')
     ks = [mw.nth(i).get_attribute('data-key') for i in range(mw.count())]
     check(ks[:2] == ['cloze', 'paragraf-tamamlama'], f'deneme zayıf bölümleri eylemli: {ks}')
+    page.locator('.mock-weak .arow[data-key=cloze] .arow-d > summary').click(); page.wait_for_timeout(200)
     page.locator('.mock-weak .arow[data-key=cloze] .act-5').click(); page.wait_for_timeout(900)
     sk2 = st()['sessions'].get('pratik:cloze', {}).get('keys', [])
     check(len(sk2) >= 5 and page.locator('.opt').count() >= 2, f'deneme bölümü → 5 cloze sorusu ({len(sk2)})')
@@ -332,7 +335,7 @@ with sync_playwright() as p:
     ev("""import('./js/store.js').then(m => { m.put('mocks', { id: 'full1', date: '' + new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10) + '', name: 'Tam', sections: { bosluk: { d: 12, y: 8, b: 0 }, cloze: { d: 5, y: 5, b: 0 }, tamamlama: { d: 6, y: 5, b: 0 }, 'en-tr': { d: 3, y: 3, b: 0 }, 'tr-en': { d: 3, y: 3, b: 0 }, paragraf: { d: 3, y: 3, b: 0 }, ilgisiz: { d: 3, y: 3, b: 0 }, okuma: { d: 10, y: 5, b: 0 } } }); })""")
     go('eksikler', 900)
     txt = page.inner_text('main')
-    check('çalıştığın kelime' in txt and 'Sağlam' in txt, 'Eksikler: "çalıştığın kelime" + "Sağlam" çerçevesi')
+    check('çalıştığın kelime' in txt and 'İyi bildiğin' in txt, 'Eksikler: "çalıştığın kelime" + "İyi bildiğin" çerçevesi')
     check(page.locator('.chart .goalT').count() == 1 and 'Hedef 70' in txt, 'deneme grafiğinde hedef çizgisi (70)')
     check('null' not in txt, 'Eksikler: "null" yazısı yok')
     shot('kurul-eksikler', True)

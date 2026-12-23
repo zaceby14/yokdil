@@ -4,7 +4,7 @@ import { h, uid, lemmas, toast } from './util.js';
 import { local, online } from './lookup.js';
 import { enrich, wordIndex } from './data.js';
 import { coreHits, unknownHit, glossMap, level } from './vocab.js';
-const TAG_TR = { remzi: 'Remzi Hoca listesi', zafer: 'Zafer Hoca listesi' };
+const HOCA = { remzi: 'Remzi Hoca listesi', zafer: 'Zafer Hoca listesi' };
 import { speak, canSpeak } from './speak.js';
 import { loadStars, starsEl } from './stars.js';
 
@@ -150,7 +150,7 @@ export function tappable(text, opts = {}) {
     const stEl = starsEl(card?.word || entry?.word || base);
     if (stEl) info.append(stEl, ' ');
     if (card) info.append(h('span.chip.ok', 'Kartta var'), ' ');
-    if (entry) info.append(h('span.chip', 'Sık kelime'), ' ', entry.pos ? `(${entry.pos}) ` : '', entry.coll ? 'Kalıp: ' + entry.coll : '', ...(entry.tags || []).filter(t => TAG_TR[t]).map(t => h('span.chip.small', TAG_TR[t])));
+    if (entry) info.append(h('span.chip', 'Sık kelime'), ' ', entry.pos ? `(${entry.pos}) ` : '', entry.coll ? 'Kalıp: ' + entry.coll : '', ...(entry.tags || []).filter(t => HOCA[t]).map(t => h('span.chip.small', HOCA[t])));
     if (gTr) info.append(h('span.chip.ok', 'Parçanın sözlükçesi'), ' ');
     sheet.append(
       h('div.sheet-head', wIn,

@@ -249,7 +249,7 @@ with sync_playwright() as p:
     check(det.count() == 1, 'Durumum: Ayrıntılar katlı bölümü')
     shot('eksikler', True)
     eff = page.locator(f'.arow[data-key="{T}"] .after-card.effect')
-    check(eff.count() >= 1 and re.search(r'öncesi %\d+ → sonrası %\d+', eff.first.inner_text()), f'kural kartı etkisi: {eff.first.inner_text() if eff.count() else "-"}')
+    check(eff.count() >= 1 and re.search(r'öncesi %\d+ → sonrası %\d+', eff.first.text_content()), f'kural kartı etkisi: {eff.first.text_content() if eff.count() else "-"}')
     shot('eksikler-ayrinti', True)
 
     # 13) Arayüz dili: iç terim / jargon yok (Bugün, Kartlar, Sorular, Deneme, Eksikler (açık), Ayarlar (açık), Okuma, Notlar)

@@ -1,6 +1,6 @@
 // Kartlar: SRS tekrarı, liste (ara/filtre/düzenle/sil), manuel ekleme
 import * as store from '../store.js';
-import { h, esc, uid, toast, noteParts, dayKey, flip, POS_TR } from '../util.js';
+import { h, esc, uid, toast, noteParts, dayKey, flip, POS_TR, TAG_TR } from '../util.js';
 import { dueCards, newQueue, cardFromWord, review, previewLabel, GRADES, GRADE_TR, stats } from '../srs.js';
 import { markKnown, unKnow, level, isGraduated, skipWord } from '../vocab.js';
 import { swipe } from '../swipe.js';
@@ -25,8 +25,8 @@ const SRC = ['Ikigai', 'More to Read', 'Diğer'];
 // Kaynak adı ekranda (veri değeri aynı kalır)
 const SRC_TR = { 'Çekirdek': 'Sık kelime listesi', 'Hata': 'Yanlış cevaptan', 'Notlarım': 'Notlarım' };
 const srcName = s => SRC_TR[s] || s;
-const STATE_TR = { new: 'Yeni', learning: 'Öğreniliyor', relearn: 'Unuttuğun', review: 'Tekrarda', known: 'Biliyorum' };
-const stateTr = c => isGraduated(c) ? 'Öğrenildi' : STATE_TR[c.state || 'new'] || c.state;
+const STATE_TR = { new: 'Yeni', learning: 'Öğreniliyor', relearn: 'Unuttuğun', review: 'Öğreniliyor', known: 'Biliyorum' };
+const stateTr = c => isGraduated(c) ? 'Öğrenildi' : level(c) === 'mature' ? 'Oturdu' : STATE_TR[c.state || 'new'] || c.state;
 
 // Alt ekranlarda tek geri yolu
 const tabs = () => h('a.btn.small.sec-back', { href: '#/kartlar' }, '‹ Kartlar');
@@ -63,7 +63,7 @@ async function home(root) {
     due ? goBtn(...rep, '.go-rep') : nq ? goBtn(...nw, '.go-new') : h('div.card.done-day', h('b', 'Kartlar bugünlük bitti ✓')),
     !due && !nq ? freeBtn(true) : null,
     due && nq ? menu(row(...nw, { cls: '.go-new' })) : null,
-    h('p.small.muted.screen-why', `${st.knowTotal || 0} kelimeyi net biliyorsun · destende ${store.all('cards').length} kart var.`),
+    h('p.small.muted.screen-why', `${st.knowTotal || 0} kelimeyi iyi biliyorsun · destende ${store.all('cards').length} kart var.`),
     menu(
       row('#/kartlar/liste', 'Kelime listem', 'ara, düzenle'),
       row('#/kartlar/ekle', 'Kelime ekle', ''),
@@ -73,8 +73,8 @@ async function home(root) {
         gp >= GAP_MIN ? row('#/kartlar/bosluk', 'Boşluk doldurma', 'kendi kartlarınla') : h('div.mrow.dim', h('span.m-txt', h('b', 'Boşluk doldurma'), h('span.m-sub', `${gp}/${GAP_MIN} kartta açılır`))),
         row('#/kartlar/tahmin', 'Bağlamdan tahmin', 'cümleden anlamı çıkar · 10 soru', { cls: '.guess-link' }),
         exRow('yaz', 'anlamdan kelimeyi yaz'), exRow('es', 'eş anlamlısını bul'), exRow('aile', 'doğru biçimi seç'), exRow('hafiza', 'zorlandıkların + bugünkü yanlışlar')), { cls: '.pract-more' }),
-      fold('Kart durumum', `${st.learning} öğreniliyor · ${st.mature} oturmuş`, [
-        h('p.small.cstats', `Yeni ${st.new} · Öğreniliyor ${st.learning} · Oturmuş ${st.mature} · Öğrenildi ${st.grad} · Biliyorum ${st.known}`),
+      fold('Kart durumum', `${st.learning} öğreniliyor · ${st.knowTotal || 0} iyi bildiğin`, [
+        h('p.small.cstats', `Yeni ${st.new} → Öğreniliyor ${st.learning} → Oturdu ${st.mature} → Öğrenildi ${st.grad}` + (st.known ? ` · Zaten bildiğin ${st.known}` : '')),
         ad.rate != null ? h('p.small.muted.recall-rate', `Son 7 günün yenilerinden ertesi gün hatırlanan: %${Math.round(ad.rate * 100)} → günde ${ad.limit} yeni`) : null,
         nWrite ? h('p.small.muted.write-count', `✍ ${nWrite} kelime yazarak çalışılıyor (birkaç gündür hatırlamadıkların${nWrite > WRITE_MAX ? `; günde ${WRITE_MAX}` : ''})`) : null,
         r.wrote ? h('p.small.muted.write-today', `Bugün yazdığın: ${r.wrOk || 0}/${r.wrote} doğru`) : null], { cls: '.card-state' })));
@@ -150,7 +150,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     const onWrite = ok => { ({ wrote, wrOk } = tallyWrite({ wrote, wrOk }, ok)); bumpDay('wrote'); if (ok) bumpDay('wrOk'); };
     const front = wmode ? writeFront(card, en, () => doReveal(), onWrite) : h('div.flash',
       h('div.small.muted', `${queue.length + 1} kaldı · ${stateTr(card)}`),
-      rev ? h('div.fword', card.tr || '?') : h('div.fword', { lang: 'en' }, card.word,
+      rev ? h('div.fword', String(card.tr || '?').replace(/(^|[\s,;(])-(?=\S)/g, '$1-\u2060')) : h('div.fword', { lang: 'en' }, card.word,
         canSpeak() ? h('button.icon-btn.say', { type: 'button', 'aria-label': 'dinle', onclick: e => { e.stopPropagation(); speak(card.word); } }, SPK()) : null),
       rev ? revHint(card.word) : null,
       starRow(card.word),
@@ -158,7 +158,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     );
     const back = h('div.back.hidden',
       h('div.ftr', { lang: wmode || rev ? 'en' : null }, wmode || rev ? card.word : card.tr || '—'),
-      card.pos || card.tags?.length ? h('div.chips.centerx', card.pos ? h('span.small.muted', (POS_TR[card.pos] || card.pos) + ' ') : null, (card.tags || []).filter(t => t !== 'fen').map(t => h('span.chip.small', t))) : null,
+      card.pos || card.tags?.length ? h('div.chips.centerx', card.pos ? h('span.small.muted', (POS_TR[card.pos] || card.pos) + ' ') : null, (card.tags || []).filter(t => t !== 'fen' && t !== 'edat' && !(t === 'baglac' && card.pos === 'conj')).map(t => h('span.chip.small', TAG_TR[t] || t))) : null,
       card.syn?.length ? h('div', h('b', 'Eş: '), card.syn.join(', ')) : null,
       card.coll ? h('div', h('b', 'Kalıp: '), card.coll) : null,
       ...confPartners(card).map(p => h('div.conf-box', '⚠ Karıştırma: ', h('b', { lang: 'en' }, p.word), ' = ', p.tr)),
@@ -195,7 +195,7 @@ async function session(root, kind = 'tekrar', ids = []) {
     const doReveal = () => { if (open) return; open = true; flip(box, () => { back.classList.remove('hidden'); grades.classList.remove('hidden'); reveal.remove(); knowBtn?.remove(); hint.classList.remove('hidden'); }); };
     const reveal = wmode ? h('span') : h('button.btn.primary.wide.big-btn', { onclick: doReveal }, 'Göster');
     const knowBtn = isNew && !wmode ? h('button.btn.wide.know', { onclick: () => knowIt(card) }, 'Biliyorum, gösterme') : null;
-    const hint = h('p.small.muted.center.hidden', '← Tekrar · kaydır · İyi →');
+    const hint = h('p.small.muted.center.hidden', store.all('days').reduce((a, d) => a + (d.reviews || 0), 0) < 60 ? 'Hatırlamadıysan Tekrar · hatırladıysan İyi' : '← Tekrar · kaydır · İyi →');
     const box = h('div.card.flashcard', card.check ? h('span.chip.small.ok', 'haftalık kontrol') : null, practice ? h('span.chip.small', sel ? 'seçili kelime' : 'bir kez daha') : null, front, back);
     // Tek el: karta dokun = göster; açıkken sağa = İyi, sola = Tekrar
     unsw = swipe(box, { tap: () => !wmode && doReveal(), right: () => open && grade('good'), left: () => open && grade('again') });

@@ -41,7 +41,7 @@ export async function typeRows(keys) {
     return h('li' + (items.length ? '' : '.dim') + (yds ? '.yds-only' : ''), { 'data-type': k }, h('a', { href: items.length ? '#/alistirma/' + k : null },
       h('b', TYPES[k] || k), yds ? h('span.chip.small', 'YDS ek · YÖKDİL\'de yok') : null, thisWeek.has(k) ? h('span.chip.ok.small', 'bu hafta') : null, weak.has(k) && done > 0 && !yds ? h('span.chip.bad.small', 'zayıf') : null,
       TYPE_DESC[k] ? h('span.small.type-desc', TYPE_DESC[k]) : null,
-      h('span.small.muted', `${typeLabel(k) ? typeLabel(k) + ' · ' : ''}${done}/${items.length} · %${pct}`),
+      h('span.small.muted', `${typeLabel(k) ? typeLabel(k) + ' · ' : ''}${items.length} soru${done ? ` · ${done} çözüldü` : ''}`),
       h('span.prog', h('i', { style: `width:${pct}%` }))));
   }));
 }

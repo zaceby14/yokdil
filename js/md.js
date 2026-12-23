@@ -1,7 +1,7 @@
 // Küçük güvenli markdown: **kalın**, - liste, | tablo |. Önce HTML kaçışı yapılır.
 import { esc } from './util.js';
 
-const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((#\/dersler\/[\w-]+)\)/g, '<a class="lsn" href="$2">$1</a>');
 
 export function md(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n');

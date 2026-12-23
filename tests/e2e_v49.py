@@ -1,5 +1,5 @@
 # v49: gün sınırı 04:00 (00:30 önceki güne sayılır, 04:30 yeni gün) · günlük sette 5 tip sorusu (9 soru) · sınav uzunluğunda sorular
-import os, datetime, json
+import os, datetime, json, re
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import openfold
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8765/'); SH = '/home/claude/shots/v49'; os.makedirs(SH, exist_ok=True)
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     check(r['tset'] == 5 and r['total'] == 9, f"günlük set: 9 soru, 5 tip sorusu ({r})")
     pg.goto(BASE + '#/bugun')
     pg.wait_for_timeout(800)
-    check('9 soru' in pg.inner_text('li[data-task="gramer"]') and '12 dakika' in pg.inner_text('li[data-task="gramer"]'), 'Bugün: gramer 9 soru · ~12 dk')
+    check('9 soru' in pg.inner_text('li[data-task="gramer"]') and re.search(r'12 (dk|dakika)', pg.inner_text('li[data-task="gramer"]')), 'Bugün: gramer 9 soru · ~12 dk')
     # 2) 00:30 → hâlâ 30 Kasım (önceki gün); kart 'İyi' → vadesi 1 Aralık 04:00
     ev("import('./js/plan.js').then(P => P.tick('gramer'))")
     c.clock.set_system_time(datetime.datetime(2026, 12, 1, 0, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=3))))

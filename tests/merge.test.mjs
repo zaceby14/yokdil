@@ -1180,7 +1180,7 @@ console.log(`\n${n} test geçti`);
   if (ls.length < 40) throw new Error('ders sayısı az: ' + ls.length);
   for (const l of ls) {
     const hs = (l.blocks || []).map(b => b.h);
-    for (const need of ['Çeldirici / sık hata', "ÖSYM'de nasıl çıkar", '📓 Deftere']) {
+    for (const need of ['Sık yapılan hata', "ÖSYM'de nasıl çıkar", '📓 Deftere']) {
       if (!hs.includes(need)) throw new Error(`${l.id} bloğu eksik: ${need}`);
     }
     const nb = l.blocks.find(b => b.h === '📓 Deftere');

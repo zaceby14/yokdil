@@ -67,7 +67,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
     root.innerHTML = '';
     const moved = lastTitle && lastTitle !== title; lastTitle = title;
     const st = stepper(title); if (st && moved) st.classList.add('moved');
-    root.append(tabs(''), ...(st ? [st] : []), h('div.nf-head', h('b', title), h('span.small.muted', ' ' + sub)), ...body);
+    root.append(tabs(''), ...(st ? [st] : []), h('div.nf-head', h('b' + (st ? '.nf-dup' : ''), title), h('span.small.muted', ' ' + sub)), ...body);
     window.scrollTo(0, 0);
   };
   const sentFor = (x, n) => x.sents.length ? x.sents[n % x.sents.length] : null;
@@ -82,7 +82,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
     if (i >= g.length) return recall(g);
     const x = g[i], c = x.card;
     const s0 = sentFor(x, 0);
-    const sub = `grup ${gi + 1}/${groups.length} · ${i + 1}/${g.length}`;
+    const sub = `grup ${gi + 1}/${groups.length} · kelime ${i + 1}/${g.length}`;
     // Şıklar aynı sözcük türünden olsun (yoksa cevap türünden belli olur); bulunamazsa tahmin adımı atlanır
     const pos = c.pos || idx.get(c.word.toLowerCase())?.pos || '';
     const g0 = s0 && pos ? buildGuess({ word: c.word.toLowerCase(), tr: c.tr, pos }, x.sents, pool.filter(w => w.pos === pos)) : null;
@@ -107,7 +107,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
       const ask = h('div', h('div.card.nf-sent', { lang: 'en', html: markHtml(guess.q, c.word) }), h('p.small', 'Cümleden tahmin et: işaretli kelime ne demek?'), opts);
       const done = k => {
         const ok = k === guess.answer;
-        showCard(h('p.small.' + (ok ? 'good-t' : 'muted') + '.nf-guess', k < 0 ? 'Bilmiyordun, sorun değil: şimdi öğren.' : ok ? 'Doğru tahmin ✓' : 'Tahmin tutmadı; yanlış tahmin bile öğrenmeye yardım eder.'));
+        showCard(h('p.small.' + (ok ? 'good-t' : 'muted') + '.nf-guess', k < 0 ? 'Bilmiyordun, sorun değil: şimdi öğren.' : ok ? 'Doğru tahmin ✓' : 'Tutmadı. Yanlış tahmin de öğretir.'));
       };
       guess.options.forEach((o, k) => opts.append(h('button.opt', { type: 'button', onclick: () => done(k) }, h('span', o))));
       opts.append(h('button.btn.small.nf-dunno', { type: 'button', onclick: () => done(-1) }, 'Bilmiyorum'));
@@ -120,7 +120,7 @@ export default async function newFlow(root, tabs, { ek = false } = {}) {
         const options = shuffle([c.tr, ...dist]);
         const answer = options.indexOf(c.tr);
         const opts = h('div.opts');
-        const done = k => showCard(h('p.small.' + (k === answer ? 'good-t' : 'muted') + '.nf-guess', k < 0 ? 'Bilmiyordun, sorun değil: şimdi öğren.' : k === answer ? 'Doğru tahmin ✓' : 'Tahmin tutmadı; yanlış tahmin bile öğrenmeye yardım eder.'));
+        const done = k => showCard(h('p.small.' + (k === answer ? 'good-t' : 'muted') + '.nf-guess', k < 0 ? 'Bilmiyordun, sorun değil: şimdi öğren.' : k === answer ? 'Doğru tahmin ✓' : 'Tutmadı. Yanlış tahmin de öğretir.'));
         options.forEach((o, k) => opts.append(h('button.opt', { type: 'button', onclick: () => done(k) }, h('span', o))));
         opts.append(h('button.btn.small.nf-dunno', { type: 'button', onclick: () => done(-1) }, 'Bilmiyorum'));
         frame('Tanış', sub + ' · önce tahmin',

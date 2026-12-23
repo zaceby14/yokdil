@@ -103,7 +103,6 @@ export default async function render(root) {
       sync.isPackOnly() ? h('p.small.packonly', 'Bu cihaz davet bağlantısıyla açıldı: çıkmış sorular var, senkron kapalı (ilerleme yalnız bu cihazda).') : null,
       h('p.small.muted', 'Anahtar yalnız bu cihazda kalır. Soru metinleri senkrona girmez.'));
   root.append(
-    hasKey ? null : keyBox,
     h('section.card.set-basic',
       h('h3', 'Temel'),
       h('div.field', h('span', 'Hedef puan'), tgt), h('p.small.muted', 'Deneme grafiğindeki çizgi. ', h('a', { href: '#/dersler/arac/net' }, 'Kaç doğru gerekir? ›')),
@@ -116,7 +115,7 @@ export default async function render(root) {
           h('p.small.muted', '15 haftalık program bu tarihten başlar (1. hafta). Başka biri kullanıyorsa kendi tarihlerini girsin.'));
       })()
     ),
-    hasKey ? keyBox : null,
+    keyBox,
     sync.getToken() && !sync.isPackOnly() ? shareBox() : null,
     (() => {
       const sk = skippedWords();

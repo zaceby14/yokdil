@@ -3,7 +3,8 @@ import * as store from '../store.js';
 import { lessons, aids } from '../data.js';
 import { h, topicName } from '../util.js';
 import { md } from '../md.js';
-import { week } from '../plan.js';
+import { week, tick, dayRec, updateDay } from '../plan.js';
+import { nextTaskBtn } from '../tasks.js';
 import { answer } from '../mistakes.js';
 import { runQuiz } from '../quiz.js';
 import { lItem, lessonTopic } from '../qbank.js';
@@ -91,19 +92,43 @@ function defterRehberi(root) {
 
 const norm = s => String(s || '').toLocaleLowerCase('tr-TR');
 
+// Örnekler: anahtar kelime gizli. Önce aklından söyle, sonra dokun (okumak yerine hatırlama)
+export function exampleStep(b) {
+  const items = String(b.md || '').split('\n').map(x => x.trim()).filter(x => /^[-*] /.test(x)).map(x => x.slice(2));
+  return h('section.card.lesson.exstep', h('h3', 'Örnekler: önce sen tamamla'),
+    h('p.small.muted', 'Boşluğa ne gelir? Aklından söyle, sonra dokun.'),
+    h('div.exqs', items.map(t => {
+      const [en, tr = ''] = t.split(' → ');
+      const parts = en.split(/\*\*(.+?)\*\*/).map((x, k) => k % 2 ? h('span.exb', x) : x);
+      const q = h('button.exq', { type: 'button', 'aria-label': 'örnek: cevabı göster', onclick: () => { q.classList.add('open'); q.removeAttribute('aria-label'); } },
+        h('span.exq-en', { lang: 'en' }, parts), tr ? h('span.exq-tr', tr) : null);
+      return q;
+    })));
+}
+
 function lesson(root, l, ls = []) {
-  const read = () => store.patch('progress', 'ders:' + l.id, { read: true, at: Date.now() });
+  const read = () => { store.patch('progress', 'ders:' + l.id, { read: true, at: Date.now() }); if (!dayRec().dersId) updateDay({ dersId: l.id }); tick('ders'); };
   const qbox = h('div');
   setCtx({ type: 'ders', key: 'ders:' + l.id, label: 'Ders · ' + l.title });
   const sid = 'ders:' + l.id;
   const startTest = async btn => {
     btn?.remove();
+    root.querySelector('.read-btn')?.remove(); act.dataset.used = 1;
+    root.classList.add('testing'); // testte yalnız soru: başlık, adım çubuğu ve yan bilgiler gizli
     // Sonda bu konudan 2 çıkmış soru (paket varsa): sınavda nasıl sorulduğunu gör
     const xs = inProgress(sid) ? [] : (await pickX([lessonTopic(l)], 2)).map(p => p.make());
     runQuiz(qbox, [...l.checks.map((_, i) => lItem(l, i)), ...xs], {
       sid, name: 'Ders testi · ' + l.title, source: 'Ders',
       onAnswer: (it, ok, k, m) => answer(it.key, ok, it.info, m),
-      onEnd: () => read(), noNext: true
+      onEnd: async ({ right, total }) => {
+        read(); root.classList.remove('testing');
+        const low = right < total * 0.6;
+        const nb = await nextTaskBtn('ders');
+        qbox.append(h('div.lesson-end',
+          l.formula ? h('div.formula', h('b.small', 'Aklında kalsın'), h('div', l.formula)) : null,
+          low ? h('button.btn.primary.wide.again-rule', { type: 'button', onclick: () => { qbox.innerHTML = ''; go(0); } }, 'Kuralı bir daha oku') : null,
+          low && nb ? (nb.classList.remove('primary'), nb) : nb));
+      }, noNext: true
     });
   };
   // Adım adım: her ekranda tek bölüm. Yan bilgiler (ÖSYM'de nasıl çıkar, deftere, notun) son ekranda katlı
@@ -127,15 +152,16 @@ function lesson(root, l, ls = []) {
     prevB.classList.toggle('hidden', !i);
     skipB.classList.toggle('hidden', i >= steps.length - 2);
     box.innerHTML = ''; act.innerHTML = '';
+    if (!act.isConnected && act.dataset.used) root.append(act); // testten sonra "Kuralı bir daha oku"
     if (b) {
-      box.append(...[i === 0 && l.formula ? h('div.formula', l.formula) : null, ...lessonBlocks({ blocks: b })].filter(Boolean));
+      box.append(...b.flatMap(x => x.h === 'Örnekler' ? [exampleStep(x)] : lessonBlocks({ blocks: [x] })));
       act.append(h('button.btn.primary.wide.lnext', { type: 'button', onclick: () => go(i + 1) }, i + 1 < groups.length ? 'Anladım' : n ? 'Anladım, sorulara geç' : 'Anladım'));
     } else {
-      const test = h('div.lesson-test', h('h3', n ? `${n} soruyla dene` : 'Ders bitti'), n ? null : h('p', 'Okuduysan bitir.'), qbox);
+      const test = h('div.lesson-test', h('h3', n ? `${n} soruyla dene` : 'Ders bitti'), n ? h('p.small.muted.test-why', 'Bakmadan cevapla: hatırlamaya çalışmak, tekrar okumaktan daha kalıcıdır.') : h('p', 'Okuduysan bitir.'), qbox);
       box.append(test, menu(side.map(x => fold(x.h.replace('📓 ', ''), '', h('div.lesson', { html: md(x.md) }), { cls: '.lesson-part' })),
         nx ? row('#/dersler/' + encodeURIComponent(nx.id), 'Sıradaki ders', nx.title, { cls: '.next-row' }) : null));
-      const done = h('button.btn.wide.read-btn', { type: 'button', onclick: () => { read(); location.hash = '#/dersler'; } }, n ? 'Okudum, testi sonra çözerim' : 'Okudum');
-      if (n) act.append(h('button.btn.primary.wide', { type: 'button', onclick: () => { act.remove(); startTest(); } }, 'Teste başla'));
+      const done = h('button.btn.wide.read-btn', { type: 'button', onclick: () => { read(); location.hash = document.body.dataset.from === 'bugun' ? '#/bugun' : '#/dersler'; } }, n ? 'Okudum, testi sonra çözerim' : 'Okudum');
+      if (n) act.append(h('button.btn.primary.wide', { type: 'button', onclick: () => { act.dataset.used = 1; act.remove(); startTest(); } }, 'Teste başla'));
       box.append(done);
     }
     window.scrollTo(0, 0);

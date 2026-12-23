@@ -48,7 +48,7 @@ const blockMd = (l, re) => (l?.blocks || []).find(b => re.test(String(b?.h || ''
 const kisaca = l => blockMd(l, /^kısaca$/i);
 // Saf: md içinden ilk n madde ("- " ile başlayan satırlar)
 export const bullets = (md, n = 9) => String(md || '').split('\n').map(x => x.trim()).filter(x => /^[-*] /.test(x)).slice(0, n).map(x => x.replace(/^[-*] /, ''));
-const tuzak = l => bullets(blockMd(l, /tuza/i), 2);
+const tuzak = l => bullets(blockMd(l, /tuza|sık (yapılan )?hata/i), 2);
 const ornek = l => bullets(blockMd(l, /^örnek/i), 1)[0] || '';
 const nasil = l => blockMd(l, /^senin notun$/i);
 const li = (xs, cls = '') => xs.length ? h('ul.wc-list' + cls, xs.map(x => h('li', { html: md(x).replace(/^<p>|<\/p>$/g, '') }))) : null;
@@ -61,7 +61,7 @@ export function ruleCardEl(d, { onSnooze, full, compact } = {}) {
     h('div.wc-head', h('b', d.name)),
     d.formula ? h('div.wc-formula', d.formula) : null,
     li(k),
-    tz.length ? h('div.wc-trap', h('b.small', 'Tuzak'), li(compact ? tz.slice(0, 1) : tz, '.trap')) : null,
+    tz.length && !compact ? h('div.wc-trap', h('b.small', 'Tuzak'), li(tz, '.trap')) : null,
     !compact && (ex || how) ? h('details.wc-more', h('summary.small', 'Örnek ve çözüm yolu ▸'),
       ex ? h('div.small.wc-ex', { lang: 'en', html: '✓ ' + md(ex).replace(/^<p>|<\/p>$/g, '') }) : null,
       how ? h('div.small.wc-how', { html: md(how) }) : null) : null,

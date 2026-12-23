@@ -115,6 +115,7 @@ function navDir(prev, next) {
 function navigate() {
   const prev = lastHash, next = location.hash;
   lastHash = next;
+  document.body.dataset.from = parts(prev)[0]; // nereden gelindi (ders bitince günün yoluna dönmek için)
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return route();
   if (!document.startViewTransition) return route(true);

@@ -86,7 +86,7 @@ with sync_playwright() as p:
 
     page.goto(BASE + '#/eksikler'); page.wait_for_timeout(400)
     txt = page.inner_text('main')
-    learning = re.search(r'Öğreniliyor (\d+)', page.locator('.vocab').inner_text()).group(1)
+    learning = str(page.evaluate("import('./js/srs.js').then(S => S.stats().learning)"))
     check(int(learning) > 0, f'panelde öğreniliyor/olgun sayısı: {learning}')
     page.screenshot(path=f'{SHOTS}/akis-panel-kart.png', full_page=True)
 
@@ -1007,7 +1007,7 @@ with sync_playwright() as p:
     page.goto(BASE + '#/eksikler'); page.wait_for_timeout(500)
     txt = page.inner_text('main')
     check('İpucuyla doğru' in txt or len(logs) == 1, 'Eksikler: ipucuyla doğru ayrı')
-    check('yeni kelimeyle sınavda' in txt and 'Hedefe günde' not in txt, 'Eksikler: tek sayı (günlük limitle)')
+    check('yeni kelimeyle sınava kadar' in txt and 'Hedefe günde' not in txt, 'Eksikler: tek sayı (günlük limitle)')
 
     # Araçlar ve formula
     page.goto(BASE + '#/dersler'); page.wait_for_timeout(500)
@@ -1027,7 +1027,7 @@ with sync_playwright() as p:
     sw = ev("document.documentElement.scrollWidth")
     check(sw <= 392, f'zaman tablosu ekrana sığıyor ({sw})')
     page.goto(BASE + '#/dersler/baglac-zitlik'); page.wait_for_timeout(500)
-    check(page.locator('main .formula').count() == 1, 'ders sayfası: 30 sn formül kutusu')
+    check(page.locator('main .formula').count() == 0 and 'Kısaca' in page.inner_text('main'), 'ders sayfası: Kısaca ile başlar, formül testten sonra')
     check(ev("document.documentElement.scrollWidth") <= 392, 'ders tabloları ekrana sığıyor')
     shot('v6-ders-formul', True)
 
@@ -1375,7 +1375,7 @@ with sync_playwright() as p:
     page.click('a.rule-tasks'); page.wait_for_timeout(700)
     check('#/gramer/pratik/baglac-zitlik/kural' in page.url and page.locator('.wcard, .rulecard').count() >= 1, 'öncelik görevi → kural kartı + 5 soru')
     go('eksikler', 700)
-    check('Bağlaç: zıtlık' in page.inner_text('.best1') and 'Quantifier' not in ' '.join(page.locator('.weak-row').all_inner_texts()), 'Eksikler "1 şey" = Bugün görevi; az çıkan konu yok')
+    check('Bağlaç: zıtlık' in page.inner_text('.best1') and 'Miktar' not in ' '.join(page.locator('.weak-row').all_inner_texts()), 'Eksikler "1 şey" = Bugün görevi; az çıkan konu yok')
 
     # E) Dersler: gruplar + arama + yeni konu adları
     go('dersler', 600)

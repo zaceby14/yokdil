@@ -133,14 +133,14 @@ export function lemmas(w) {
 }
 
 export const TOPICS = {
-  'baglac-zitlik': 'Bağlaç: zıtlık', 'baglac-neden-amac': 'Bağlaç: neden/amaç', 'edat-esdizim': 'Edat & eşdizim',
-  'zaman-uyumu': 'Zaman uyumu', 'relative': 'Relative clause', 'gerund-infinitive': 'Gerund / infinitive',
-  'passive': 'Passive', 'kosul-wish': 'If / wish', 'noun-clause': 'Noun clause', 'karsilastirma': 'Karşılaştırma',
-  'either-neither': 'Either / neither', 'quantifier': 'Quantifier', 'modal': 'Modal', 'participle': 'Participle',
-  'inversion': 'Inversion', 'referans': 'Referans', 'kelime': 'Kelime',
-  'zaman-ifadeleri': 'Zaman ifadeleri', 'baglac-master': 'Bağlaç master', 'despite-although': 'Despite / although',
+  'baglac-zitlik': 'Bağlaç: zıtlık', 'baglac-neden-amac': 'Bağlaç: neden/amaç', 'edat-esdizim': 'Edatlar ve kalıplar',
+  'zaman-uyumu': 'Zaman uyumu', 'relative': 'Relative clause (which, that)', 'gerund-infinitive': 'Gerund / infinitive',
+  'passive': 'Edilgen yapı (passive)', 'kosul-wish': 'If / wish', 'noun-clause': 'İsim cümlesi (that, whether)', 'karsilastirma': 'Karşılaştırma',
+  'either-neither': 'Either / neither', 'quantifier': 'Miktar sözcüğü (few, much)', 'modal': 'Modal (must, may)', 'participle': 'Participle (Ving / V3)',
+  'inversion': 'Devrik yapı (inversion)', 'referans': 'Referans (this, that of)', 'kelime': 'Kelime',
+  'zaman-ifadeleri': 'Zaman ifadeleri', 'baglac-master': 'Bütün bağlaçlar', 'despite-although': 'Despite / although',
   'so-such-too-enough': 'so/such · too/enough', 'edat-ving': 'Edat + Ving', 'sifat-fiil-edat': 'Sıfat/fiil + edat',
-  'preposition-which': 'Edat + which', 'subjunctive': 'Subjunctive', 'cumle-tamamlama-kurallari': 'Cümle tamamlama kuralları',
+  'preposition-which': 'Edat + which', 'subjunctive': 'Subjunctive (that + V1)', 'cumle-tamamlama-kurallari': 'Cümle tamamlama kuralları',
   'as-like-such-as': 'as / like / such as', 'kelime-turu': 'Kelime türü', 'onek-sonek': 'Ön ek / son ek', 'cift-bosluk': 'Çift boşluk',
   'phrasal-verbs': 'Phrasal verb', 'strateji': 'Strateji', 'kelime-tahmini': 'Kelime tahmini', 'karisik': 'Karışık'
 };
@@ -152,6 +152,8 @@ export const DRILL_TYPES = {
 };
 
 // Tüm soru tipleri (sınav sırası)
+// Kelime etiketleri: ekranda Türkçe
+export const TAG_TR = { remzi: 'Remzi Hoca', zafer: 'Zafer Hoca', awl: 'akademik', phrasal: 'phrasal verb', baglac: 'bağlaç', cikmis: 'çıkmışta geçti', zitlik: 'zıtlık', amac: 'amaç', kosul: 'koşul', sonuc: 'sonuç', ornek: 'örnek' };
 export const POS_TR = { n: 'isim', v: 'fiil', adj: 'sıfat', adv: 'zarf', conj: 'bağlaç', prep: 'edat', phr: 'öbek' };
 export const TYPES = {
   'bosluk': 'Cümlede boşluk', 'cloze': 'Cloze (boşluklu paragraf)', 'cumle-tamamlama': 'Cümle tamamlama', 'ceviri-en-tr': 'Çeviri İng→Tr',
